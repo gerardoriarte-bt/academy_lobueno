@@ -5,4 +5,4 @@ abrir código**.
 
 | Hilo | Estado | Actualizado | Decisión pendiente |
 |---|---|---|---|
-| [academia-v1](academia-v1.md) | Spec aprobado; V0 visual hecho; S1 listo para arrancar | 2026-11-30 | Arrancar S1; D9 (backups) antes del piloto |
+| [academia-v1](academia-v1.md) | S1 (9/10, falta I24) + S2 mergeados; demo local andando con marca Academy LoBueno | 2026-11-30 | Push; cerrar I24 (2 tests); checker de S2; arrancar S3 |
