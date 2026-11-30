@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/content-check.ts --solo-internos && next build",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
@@ -15,7 +15,8 @@
     "db:up": "docker compose up -d --wait academia-postgres",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node --env-file-if-exists=.env.local node_modules/drizzle-kit/bin.cjs migrate",
-    "db:seed": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local scripts/seed.ts"
+    "db:seed": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local scripts/seed.ts",
+    "content:check": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/content-check.ts"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",
@@ -24,11 +25,17 @@
     "lucide-react": "^1.84.0",
     "next": "16.4.6",
     "next-auth": "4.24.15",
+    "next-mdx-remote": "^6.0.0",
     "postgres": "^4.1.1",
     "radix-ui": "^1.8.1",
     "react": "19.3.0",
     "react-dom": "19.3.0",
-    "tailwind-merge": "^3.7.1"
+    "remark-mdx": "^3.1.1",
+    "remark-parse": "^11.0.0",
+    "tailwind-merge": "^3.7.1",
+    "unified": "^11.0.5",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

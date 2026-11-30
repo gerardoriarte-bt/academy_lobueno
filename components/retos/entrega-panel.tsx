@@ -5,13 +5,13 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { RichText } from "@/components/ui/rich-text";
-import type { Reto } from "@/lib/fixtures/tipos";
+import type { RetoMeta } from "@/lib/content/tipos";
 
 /**
  * UI de entrega (V0): no sube nada. TODO(S4): subida real a lib/storage con
  * validación de tipo y tamaño en el servidor, y evento `entrega_enviada`.
  */
-export function EntregaPanel({ entrega }: { entrega: Reto["entrega"] }) {
+export function EntregaPanel({ entrega }: { entrega: RetoMeta["entrega"] }) {
   const [archivo, setArchivo] = useState<string | null>(null);
   const [texto, setTexto] = useState("");
   const [enviada, setEnviada] = useState(false);

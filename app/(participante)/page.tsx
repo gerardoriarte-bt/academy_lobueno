@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { getRetos } from "@/lib/content/retos";
+import { aMeta } from "@/lib/content/tipos";
 import { RetoCard } from "@/components/retos/reto-card";
 import { buttonVariants } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
@@ -10,15 +12,16 @@ import {
   proximoReto,
   retoQueFalta,
 } from "@/lib/fixtures/participante";
-import { RETOS } from "@/lib/fixtures/retos";
 import { cn } from "@/lib/utils";
 
 export default function InicioPage() {
-  const proximo = proximoReto();
+  const retos = getRetos().map(aMeta);
+  const troncoComun = retos.filter((r) => r.recorrido === "tronco-comun");
+  const proximo = proximoReto(retos);
   const hechos = proximo ? (yo.pasosHechos[proximo.id] ?? []) : [];
   const siguientePaso = proximo?.pasos.find((p) => !hechos.includes(p.id));
   const completados = yo.retosCompletados.length;
-  const recientes = RETOS.filter((r) => ["completado", "en-curso"].includes(estadoDeReto(r)));
+  const recientes = retos.filter((r) => ["completado", "en-curso"].includes(estadoDeReto(r, retos)));
 
   return (
     <div className="space-y-10">
@@ -53,8 +56,8 @@ export default function InicioPage() {
         </h2>
         <ProgressBar
           valor={completados}
-          maximo={RETOS.length}
-          etiqueta={`${completados} de ${RETOS.length} retos`}
+          maximo={troncoComun.length}
+          etiqueta={`${completados} de ${troncoComun.length} retos`}
           nombre="Progreso del tronco común"
         />
         <p className="mt-2 text-sm text-neutral-700">Solo tú ves tu avance.</p>
@@ -72,7 +75,7 @@ export default function InicioPage() {
         <ul className="grid gap-4 sm:grid-cols-2">
           {recientes.map((r) => (
             <li key={r.id}>
-              <RetoCard reto={r} estado={estadoDeReto(r)} retoPrevio={retoQueFalta(r)} acento={false} />
+              <RetoCard reto={r} estado={estadoDeReto(r, retos)} retoPrevio={retoQueFalta(r, retos)} acento={false} />
             </li>
           ))}
         </ul>

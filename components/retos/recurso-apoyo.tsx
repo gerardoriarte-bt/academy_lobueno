@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { Icon } from "@/components/ui/icon";
 import { IDIOMA_LABEL, TIPO_RECURSO_LABEL, type TipoRecurso } from "@/lib/content/taxonomia";
-import type { Recurso } from "@/lib/fixtures/tipos";
+import type { Recurso } from "@/lib/content/tipos";
 
 const ICONO: Record<TipoRecurso, LucideIcon> = {
   guia: BookOpen,

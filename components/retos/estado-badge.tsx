@@ -1,4 +1,4 @@
-import { Check, Circle, CircleDot, Lock } from "lucide-react";
+import { Check, Circle, CircleDot, Clock, Lock } from "lucide-react";
 import type { EstadoReto } from "@/lib/fixtures/tipos";
 import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
@@ -32,6 +32,13 @@ export function EstadoBadge({ estado, acento = true }: { estado: EstadoReto; ace
         <span className="inline-flex items-center gap-2 text-sm font-semibold text-neutral-900">
           <Icon as={Circle} />
           Disponible
+        </span>
+      );
+    case "proximamente":
+      return (
+        <span className="inline-flex items-center gap-2 text-sm font-semibold text-neutral-700">
+          <Icon as={Clock} />
+          Próximamente
         </span>
       );
     case "bloqueado":

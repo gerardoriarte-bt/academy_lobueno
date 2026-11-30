@@ -1,15 +1,11 @@
 "use client";
 
-import { Check, ChevronDown, LifeBuoy, Play } from "lucide-react";
+import { Check, ChevronDown, LifeBuoy } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { DeberiasVer } from "@/components/ui/callout-deberias-ver";
 import { Icon } from "@/components/ui/icon";
-import { RichText } from "@/components/ui/rich-text";
 import { CONTACTO_GER } from "@/lib/fixtures/participante";
-import type { Paso } from "@/lib/fixtures/tipos";
 import { cn } from "@/lib/utils";
-import { RecursoApoyo } from "./recurso-apoyo";
 
 /**
  * Paso desplegable: `<button aria-expanded>` real. El estado vive en el padre
@@ -26,7 +22,8 @@ export function PasoDesplegable({
   onMarcarHecho,
   onDesmarcar,
 }: {
-  paso: Paso;
+  /** `contenido` es el MDX del paso ya renderizado en el servidor. */
+  paso: { id: string; titulo: string; contenido: React.ReactNode };
   numero: number;
   total: number;
   abierto: boolean;
@@ -75,34 +72,7 @@ export function PasoDesplegable({
         </button>
       </h3>
       <div id={panelId} hidden={!abierto} className="space-y-4 px-4 pb-5 sm:px-5 sm:pl-[68px]">
-        {paso.texto.map((p, i) => (
-          <p key={i} className="max-w-[70ch] text-neutral-700">
-            <RichText texto={p} />
-          </p>
-        ))}
-        {paso.videoDescripcion && (
-          <figure className="overflow-hidden rounded-block border border-neutral-200">
-            {/* MOCK (V0): aquí va el video mp4/webm sin audio (S3). */}
-            <div className="flex aspect-video items-center justify-center bg-neutral-100 text-neutral-600">
-              <Icon as={Play} size={32} />
-            </div>
-            <figcaption className="bg-neutral-0 px-4 py-3 text-sm text-neutral-700">
-              Video sin audio: {paso.videoDescripcion}
-            </figcaption>
-          </figure>
-        )}
-        <DeberiasVer>
-          <RichText texto={paso.deberiasVer} />
-        </DeberiasVer>
-        {paso.recursos && paso.recursos.length > 0 && (
-          <ul className="space-y-2">
-            {paso.recursos.map((r) => (
-              <li key={r.titulo}>
-                <RecursoApoyo recurso={r} />
-              </li>
-            ))}
-          </ul>
-        )}
+        <div className="space-y-4">{paso.contenido}</div>
         <div className="flex flex-wrap gap-3">
           {hecho ? (
             <Button variant="secondary" onClick={onDesmarcar}>

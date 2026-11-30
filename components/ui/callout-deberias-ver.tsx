@@ -8,7 +8,7 @@ export function DeberiasVer({ children }: { children: React.ReactNode }) {
       <Icon as={Eye} className="mt-0.5" />
       <div>
         <p className="font-semibold">Deberías ver</p>
-        <p>{children}</p>
+        <div>{children}</div>
       </div>
     </div>
   );

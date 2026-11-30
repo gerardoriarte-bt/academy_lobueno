@@ -59,7 +59,7 @@ pnpm lint && pnpm typecheck   # typecheck = next typegen + tsc --noEmit
 pnpm db:generate    # genera una migración desde db/schema.ts
 pnpm db:migrate     # aplica migraciones
 pnpm db:seed        # deja a SUPERADMIN_EMAIL como superadmin en la allowlist (idempotente)
-pnpm content:check  # valida frontmatter de retos + links de recursos
+pnpm content:check  # valida retos (I8), links internos (I9) y externos con lychee; CONTENT_CHECK_EXTERNAL=0 salta los externos
 ```
 
 Si un comando todavía no existe, crealo en el slice que lo necesita y actualizá esta lista.

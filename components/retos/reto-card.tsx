@@ -3,11 +3,12 @@ import { Clock, Gauge, Tag } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { CATEGORIA_LABEL, NIVEL_LABEL } from "@/lib/content/taxonomia";
-import type { EstadoReto, Reto } from "@/lib/fixtures/tipos";
+import type { RetoMeta } from "@/lib/content/tipos";
+import type { EstadoReto } from "@/lib/fixtures/tipos";
 import { cn } from "@/lib/utils";
 import { EstadoBadge } from "./estado-badge";
 
-const CTA: Record<Exclude<EstadoReto, "bloqueado">, string> = {
+const CTA: Record<Exclude<EstadoReto, "bloqueado" | "proximamente">, string> = {
   completado: "Repasar",
   "en-curso": "Continuar",
   disponible: "Empezar",
@@ -24,13 +25,14 @@ export function RetoCard({
   retoPrevio,
   acento = true,
 }: {
-  reto: Reto;
+  reto: RetoMeta;
   estado: EstadoReto;
   /** Reto que falta terminar para abrir este. */
-  retoPrevio?: Reto;
+  retoPrevio?: RetoMeta;
   acento?: boolean;
 }) {
-  const bloqueado = estado === "bloqueado";
+  const proximamente = estado === "proximamente";
+  const bloqueado = estado === "bloqueado" || proximamente;
   return (
     <article
       className={cn(
@@ -64,7 +66,9 @@ export function RetoCard({
       {bloqueado ? (
         // TODO(S3): gate server-side (I4). Esto solo refleja el estado.
         <p className="inline-flex items-start gap-2 text-sm font-medium text-neutral-900">
-          Se abre al terminar{retoPrevio ? ` «${retoPrevio.titulo}»` : " el reto anterior"}.
+          {proximamente
+            ? "Lo estamos preparando. Pronto podrás hacerlo."
+            : `Se abre al terminar${retoPrevio ? ` «${retoPrevio.titulo}»` : " el reto anterior"}.`}
         </p>
       ) : (
         <div className="mt-1">

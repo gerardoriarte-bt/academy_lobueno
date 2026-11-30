@@ -1,21 +1,23 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Mdx } from "@/components/retos/mdx";
 import { RetoDetalle } from "@/components/retos/reto-detalle";
 import { buttonVariants } from "@/components/ui/button";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { ErrorMessage } from "@/components/ui/error-message";
+import { getGlosario, getReto, getRetos } from "@/lib/content/retos";
+import { aMeta } from "@/lib/content/tipos";
 import {
   CONTACTO_GER,
   PARTICIPANTE_EJEMPLO,
   estadoDeReto,
   retoQueFalta,
 } from "@/lib/fixtures/participante";
-import { RETOS, getReto } from "@/lib/fixtures/retos";
 import { cn } from "@/lib/utils";
 
 export function generateStaticParams() {
-  return RETOS.map((r) => ({ slug: r.slug }));
+  return getRetos().map((r) => ({ slug: r.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/reto/[slug]">): Promise<Metadata> {
@@ -25,8 +27,12 @@ export async function generateMetadata({ params }: PageProps<"/reto/[slug]">): P
 
 export default async function RetoPage({ params }: PageProps<"/reto/[slug]">) {
   const { slug } = await params;
-  const reto = getReto(slug);
-  if (!reto) notFound();
+  const completo = getReto(slug);
+  if (!completo) notFound();
+
+  const retos = getRetos().map(aMeta);
+  const reto = aMeta(completo);
+  const estado = estadoDeReto(reto, retos);
 
   const migas = [
     { etiqueta: "Inicio", href: "/" },
@@ -36,8 +42,36 @@ export default async function RetoPage({ params }: PageProps<"/reto/[slug]">) {
 
   // TODO(S3): gate server-side (I4). Hoy el estado sale de datos de ejemplo y solo
   // refleja el bloqueo; el servidor tiene que negar el acceso, no la interfaz.
-  if (estadoDeReto(reto) === "bloqueado") {
-    const previo = retoQueFalta(reto);
+  if (estado === "proximamente") {
+    return (
+      <div>
+        <Breadcrumbs migas={migas} />
+        <h1 className="mb-6 text-3xl font-bold sm:text-4xl">{reto.titulo}</h1>
+        <ErrorMessage
+          titulo="Este reto todavía no está listo"
+          quePaso="Lo estamos preparando y todavía no se puede hacer."
+          queHacer="Sigue con el reto que tienes en curso. Cuando este se abra, lo verás en el catálogo."
+          aQuien={
+            <>
+              Si tienes dudas, escríbele a {CONTACTO_GER.nombre}:{" "}
+              <a href={`mailto:${CONTACTO_GER.correo}`} className="font-medium underline underline-offset-2">
+                {CONTACTO_GER.correo}
+              </a>
+              .
+            </>
+          }
+          accion={
+            <Link href="/catalogo" className={cn(buttonVariants({ variant: "primary" }))}>
+              Volver al catálogo
+            </Link>
+          }
+        />
+      </div>
+    );
+  }
+
+  if (estado === "bloqueado") {
+    const previo = retoQueFalta(reto, retos);
     return (
       <div>
         <Breadcrumbs migas={migas} />
@@ -72,6 +106,14 @@ export default async function RetoPage({ params }: PageProps<"/reto/[slug]">) {
       <Breadcrumbs migas={migas} />
       <RetoDetalle
         reto={reto}
+        pasos={completo.pasos.map((p) => ({
+          id: p.id,
+          titulo: p.titulo,
+          contenido: <Mdx fuente={p.fuente} />,
+        }))}
+        siAlgoFalla={completo.siAlgoFallaFuente && <Mdx fuente={completo.siAlgoFallaFuente} />}
+        paraIrMasAlla={completo.paraIrMasAllaFuente && <Mdx fuente={completo.paraIrMasAllaFuente} />}
+        glosario={getGlosario()}
         pasosHechosIniciales={PARTICIPANTE_EJEMPLO.pasosHechos[reto.id] ?? []}
       />
     </div>
