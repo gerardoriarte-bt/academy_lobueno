@@ -49,7 +49,7 @@ export function RetoDetalle({
 
   return (
     <GlosarioProvider entradas={glosario}>
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px] xl:gap-12">
       <div className="min-w-0 space-y-8">
         <header>
           <h1 className="text-3xl font-bold sm:text-4xl">{reto.titulo}</h1>

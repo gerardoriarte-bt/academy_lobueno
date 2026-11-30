@@ -13,7 +13,7 @@ export default async function AccesoPage() {
       <header>
         <h1 className="text-3xl font-bold sm:text-4xl">Acceso</h1>
         <p className="mt-2 text-lg text-neutral-700">
-          Quién puede entrar a Academia IA. Los cambios se aplican en la siguiente pantalla que abra la persona.
+          Quién puede entrar a Academy LoBueno. Los cambios se aplican en la siguiente pantalla que abra la persona.
         </p>
       </header>
 

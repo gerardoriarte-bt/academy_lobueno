@@ -1,4 +1,4 @@
-# Academia IA · Buentipo
+# Academy LoBueno (Academia IA · Buentipo)
 
 Plataforma interna de capacitación en IA para el equipo de Buentipo / Grupo LoBueno.
 La gente aprende haciendo **retos de 30 a 60 minutos**, paso a paso, con instrucciones

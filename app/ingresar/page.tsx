@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Ingresar" };
 export default function IngresarPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   return (
     <PantallaSimple
-      titulo="Ingresa a Academia IA"
+      titulo="Ingresa a Academy LoBueno"
       descripcion="Usa la cuenta de Google de tu trabajo. Si es tu primera vez, Ger tiene que haberte invitado antes."
     >
       <Suspense fallback={null}>

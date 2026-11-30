@@ -3,6 +3,8 @@ import { MessageSquare } from "lucide-react";
 import type { ReactNode } from "react";
 import { NavLinks, type NavItem } from "@/components/ui/app-nav";
 import { Icon } from "@/components/ui/icon";
+import { Marca } from "@/components/shell/marca";
+import { NOMBRE_PLATAFORMA } from "@/lib/marca";
 
 /** Barra en neutral-950 + contenido + pie con "Comentario". */
 export function AppShell({
@@ -29,14 +31,15 @@ export function AppShell({
       <header className="bg-neutral-950">
         <nav
           aria-label="Principal"
-          className="mx-auto flex w-full max-w-page flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 py-2 sm:px-6"
+          className="mx-auto flex w-full max-w-page flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 py-2 sm:px-6 lg:px-10"
         >
           <Link
             href="/"
-            className="font-display text-lg font-bold text-neutral-0"
+            aria-label={etiqueta ? `${NOMBRE_PLATAFORMA} · ${etiqueta}` : NOMBRE_PLATAFORMA}
+            className="inline-flex min-h-11 items-center"
           >
-            Academia IA
-            {etiqueta && <span className="ml-2 text-sm font-medium text-neutral-300">{etiqueta}</span>}
+            <Marca sobreOscuro />
+            {etiqueta && <span className="ml-3 text-sm font-medium text-neutral-300">{etiqueta}</span>}
           </Link>
           <div className="flex flex-wrap items-center gap-1">
             <NavLinks items={items} />
@@ -44,12 +47,12 @@ export function AppShell({
           </div>
         </nav>
       </header>
-      <main id="contenido" className="mx-auto w-full max-w-page flex-1 px-4 py-8 sm:px-6 sm:py-10">
+      <main id="contenido" className="mx-auto w-full max-w-page flex-1 px-4 py-8 sm:px-6 lg:px-10 sm:py-10">
         {children}
       </main>
       <footer className="border-t border-neutral-200 bg-neutral-0">
-        <div className="mx-auto flex w-full max-w-page flex-wrap items-center justify-between gap-3 px-4 py-4 text-sm text-neutral-700 sm:px-6">
-          <p>Academia IA · Buentipo</p>
+        <div className="mx-auto flex w-full max-w-page flex-wrap items-center justify-between gap-3 px-4 py-4 text-sm text-neutral-700 sm:px-6 lg:px-10">
+          <p>{NOMBRE_PLATAFORMA}</p>
           {/* TODO(S7): abrir el formulario de comentario global. Por ahora sin acción. */}
           <button
             type="button"

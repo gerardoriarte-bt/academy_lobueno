@@ -72,7 +72,7 @@ export default function InicioPage() {
             Ver el catálogo completo
           </Link>
         </div>
-        <ul className="grid gap-4 sm:grid-cols-2">
+        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {recientes.map((r) => (
             <li key={r.id}>
               <RetoCard reto={r} estado={estadoDeReto(r, retos)} retoPrevio={retoQueFalta(r, retos)} acento={false} />

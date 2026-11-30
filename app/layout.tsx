@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
 import "./globals.css";
+import { NOMBRE_PLATAFORMA } from "@/lib/marca";
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
@@ -17,7 +18,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: { default: "Academia IA", template: "%s · Academia IA" },
+  title: { default: NOMBRE_PLATAFORMA, template: `%s · ${NOMBRE_PLATAFORMA}` },
   description: "Aprende a usar IA en tu trabajo con retos de 30 a 60 minutos, paso a paso.",
 };
 

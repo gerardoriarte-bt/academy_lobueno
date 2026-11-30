@@ -103,7 +103,7 @@ export function CatalogoClient({ items }: { items: ItemCatalogo[] }) {
       ) : (
         <>
         <h2 className="sr-only">Retos</h2>
-        <ul className="grid gap-4 sm:grid-cols-2">
+        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {visibles.map(({ reto, estado, retoPrevio }) => (
             <li key={reto.id}>
               <RetoCard reto={reto} estado={estado} retoPrevio={retoPrevio} />

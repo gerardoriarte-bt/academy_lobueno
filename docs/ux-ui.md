@@ -93,7 +93,9 @@ Contrastes calculados con la fórmula WCAG 2.1. **Ningún color fuera de esta ta
 - Base 4 px, grilla de 8. Padding de tarjeta 20 a 28 px.
 - Radios: 8 inputs y botones · 12 pasos y tarjetas · 16 bloques grandes · píldora en chips.
 - **Bordes en lugar de sombras.** Sombra solo en popovers, menús y modales.
-- Contenedor máximo 1120 px. Página de reto: columna principal + aside (avance, entrega,
+- Contenedor máximo 1440 px (padding 16 · 24 · 40 px), para aprovechar pantallas anchas; el
+  texto corrido sigue limitado a 70 caracteres. Catálogo: 1, 2 o 3 columnas según el ancho.
+  Página de reto: columna principal + aside de 360 px (avance, entrega,
   ayuda). En mobile, el aside va debajo del contenido.
 
 ## 6. Componentes clave
@@ -126,3 +128,8 @@ respetar `prefers-reduced-motion`.
 
 Gradientes, glassmorphism, sombras pesadas, emojis como íconos, dos CTA naranjas en la misma
 vista, texto `neutral-400`, rankings o puntos, confeti, modales para cosas que caben en la página.
+
+## Marca
+
+Nombre de la plataforma: **Academy LoBueno** (constante en `lib/marca.ts`). Logo: `public/LobuenoLogo.png`
+(gris oscuro sobre transparente; sobre la barra `neutral-950` se invierte a blanco). Componente `components/shell/marca.tsx`.
