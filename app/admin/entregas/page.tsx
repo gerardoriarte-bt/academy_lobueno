@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import { requireSuperadmin } from "@/lib/auth/dal";
 import { ColaEntregas } from "@/components/retos/cola-entregas";
 
 export const metadata: Metadata = { title: "Entregas · Admin" };
 
-// Datos de ejemplo (V0). El guard server-side de /admin llega en S1-backend.
-export default function EntregasPage() {
+// Datos de ejemplo (V0; los reales llegan en S3/S4). Ya detrás del guard de /admin (I2).
+export default async function EntregasPage() {
+  await requireSuperadmin();
   return (
     <div className="space-y-6">
       <header>

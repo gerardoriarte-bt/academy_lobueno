@@ -42,6 +42,16 @@ actualizado: 2026-11-30
   (destino D9 lo decide Ger); B9 → deuda 1.b ("por ahora no preocuparnos"). Las menores M1–M5
   entraron como D5–D8 y mutaciones nuevas en §3.
 - Repo en GitHub: `gerardoriarte-bt/academy_lobueno`, rama `claude/feature/academia-ia-v1`.
+- **S1 en curso, NO CERRADO** (2 corridas del checker). Cambio de next-auth v5 beta a **v4.24.15**
+  por OK explícito del dueño ("usa la más estable", 2026-11-30); adapter propio sobre Drizzle.
+  Driver `postgres` aprobado por el dueño. 2ª corrida: hueco crítico de enlace de cuentas OAuth
+  con sesión abierta → nuevos I24 (enlace de cuentas) e I25 (atributos de cookie), origen checker.
+  3ª corrida: 9 de 10 cerrados; I24 se saltaba por variantes de cookie → 4ª vuelta del maker con
+  defensa estructural (unique `(user_id, provider)` + `linkAccount` restringido).
+- **Prioridad del dueño (2026-11-30): "poder mostrar la plataforma como funciona, luego nos
+  aseguramos del resto".** S2 arrancó en paralelo en un worktree aislado (base `737e8b7`), con
+  contenido real (retos 1 y 2 en MDX como borrador para Ger). **Deuda:** el checker de S2 corre
+  después del merge, no antes.
 
 ## Decisión pendiente
 - **Arrancar S1 · Acceso, base y eventos** (maker → checker). Necesita de Ger: cliente OAuth

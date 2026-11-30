@@ -1,19 +1,22 @@
+import { Suspense } from "react";
 import { AppShell } from "@/components/shell/app-shell";
+import { BotonSalir } from "@/components/shell/boton-salir";
+import { SoloSuperadmin } from "@/components/admin/solo-superadmin";
 
 const ITEMS = [
   { href: "/admin/personas", etiqueta: "Personas" },
   { href: "/admin/entregas", etiqueta: "Entregas" },
+  { href: "/admin/acceso", etiqueta: "Acceso" },
   { href: "/", etiqueta: "Ir a la academia" },
 ];
 
-/**
- * NOTA (V0): este layout NO protege nada. El guard server-side de /admin
- * (sesión + rol superadmin, también en cada /api/admin/*) llega en S1-backend.
- */
+/** El guard de /admin vive en `SoloSuperadmin` (I2). Cada página y cada /api/admin/* lo repite. */
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
-    <AppShell items={ITEMS} etiqueta="Admin">
-      {children}
+    <AppShell items={ITEMS} etiqueta="Admin" acciones={<BotonSalir />}>
+      <Suspense fallback={<p role="status" className="text-neutral-700">Cargando…</p>}>
+        <SoloSuperadmin>{children}</SoloSuperadmin>
+      </Suspense>
     </AppShell>
   );
 }

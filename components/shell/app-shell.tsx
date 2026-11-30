@@ -8,11 +8,14 @@ import { Icon } from "@/components/ui/icon";
 export function AppShell({
   items,
   etiqueta,
+  acciones,
   children,
 }: {
   items: NavItem[];
   /** Texto pequeño junto a la marca (p. ej. "Admin"). */
   etiqueta?: string;
+  /** Acciones al final de la barra (p. ej. "Salir"). */
+  acciones?: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -35,7 +38,10 @@ export function AppShell({
             Academia IA
             {etiqueta && <span className="ml-2 text-sm font-medium text-neutral-300">{etiqueta}</span>}
           </Link>
-          <NavLinks items={items} />
+          <div className="flex flex-wrap items-center gap-1">
+            <NavLinks items={items} />
+            {acciones}
+          </div>
         </nav>
       </header>
       <main id="contenido" className="mx-auto w-full max-w-page flex-1 px-4 py-8 sm:px-6 sm:py-10">

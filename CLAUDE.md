@@ -29,7 +29,7 @@ pendiente antes de abrir código**.
 - **Next.js** (App Router) + **TypeScript** en modo estricto
 - **Tailwind CSS** con los tokens de `docs/ux-ui.md`; componentes base **shadcn/ui** (Radix) re-tematizados
 - **PostgreSQL** + **Drizzle ORM**, migraciones versionadas en `db/migrations/`
-- **Auth.js** con Google OAuth (Google Workspace) + allowlist **por email** en la base. La allowlist
+- **next-auth v4** (`4.24.15`, sesiones en base de datos, adapter propio sobre Drizzle en `lib/auth/adapter.ts`) con Google OAuth (Google Workspace) + allowlist **por email** en la base. La allowlist
   y los roles no dependen del proveedor: más adelante se suma email y contraseña sin rehacer nada (D2).
 - **Contenido de retos en MDX** dentro del repo (`content/retos/`), validado con **Zod** en build
 - **Archivos de entregas** en almacenamiento S3-compatible (MinIO en Coolify) detrás de `lib/storage`
@@ -42,18 +42,23 @@ fuera de esta lista** sin anotarlo en el hilo y pedir OK.
 
 Aprobadas además (2026-11-30): tooling MDX (`next-mdx-remote` o `@next/mdx` + remark/unified
 para validar el cuerpo), cliente S3 (`@aws-sdk/client-s3` + presigner), `lucide-react`, parser
-YAML (`yaml`) para el glosario, `@axe-core/playwright`. También las dependencias que traen
+YAML (`yaml`) para el glosario, `@axe-core/playwright`, driver `postgres` (postgres.js) para
+Drizzle (OK del dueño 2026-11-30). También las dependencias que traen
 de base Next.js y shadcn/ui (Radix, `class-variance-authority`, `clsx`, `tailwind-merge`).
 
 ## Comandos
 
 ```bash
-pnpm dev            # entorno local
-pnpm test           # Vitest (unidad + integración)
+pnpm db:up          # Postgres local en Docker (puerto 54340; bases academia, academia_test, academia_e2e)
+pnpm dev            # entorno local (copia .env.example a .env.local primero)
+pnpm test           # Vitest (unidad + integración contra el Postgres de Docker: requiere pnpm db:up)
 pnpm build          # build de producción (Playwright lo corre solo)
-pnpm test:e2e       # Playwright + axe-core (construye y levanta la app en :3100)
+pnpm test:e2e       # Playwright + axe-core: 1) build de producción SIN login de pruebas (:3101, test:e2e:prod)
+                    # 2) app completa con login de prueba (:3100, test:e2e:app, base academia_e2e). Dos builds.
 pnpm lint && pnpm typecheck   # typecheck = next typegen + tsc --noEmit
+pnpm db:generate    # genera una migración desde db/schema.ts
 pnpm db:migrate     # aplica migraciones
+pnpm db:seed        # deja a SUPERADMIN_EMAIL como superadmin en la allowlist (idempotente)
 pnpm content:check  # valida frontmatter de retos + links de recursos
 ```
 

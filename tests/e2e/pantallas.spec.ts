@@ -1,15 +1,26 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { entrarComo, PARTICIPANTE, SUPERADMIN } from "./helpers";
 
-const PANTALLAS = [
-  { nombre: "Inicio", ruta: "/" },
-  { nombre: "Catálogo", ruta: "/catalogo" },
-  { nombre: "Reto (en curso)", ruta: "/reto/tu-primer-bot" },
-  { nombre: "Reto (bloqueado)", ruta: "/reto/automatiza-un-mail" },
-  { nombre: "Nivelación", ruta: "/nivelacion" },
-  { nombre: "Admin · Personas", ruta: "/admin/personas" },
-  { nombre: "Admin · Entregas", ruta: "/admin/entregas" },
+type Quien = "participante" | "admin" | null;
+const PANTALLAS: { nombre: string; ruta: string; quien: Quien }[] = [
+  { nombre: "Inicio", ruta: "/", quien: "participante" },
+  { nombre: "Catálogo", ruta: "/catalogo", quien: "participante" },
+  { nombre: "Reto (en curso)", ruta: "/reto/tu-primer-bot", quien: "participante" },
+  { nombre: "Reto (bloqueado)", ruta: "/reto/automatiza-un-mail", quien: "participante" },
+  { nombre: "Nivelación", ruta: "/nivelacion", quien: "participante" },
+  { nombre: "Admin · Personas", ruta: "/admin/personas", quien: "admin" },
+  { nombre: "Admin · Entregas", ruta: "/admin/entregas", quien: "admin" },
+  { nombre: "Admin · Acceso", ruta: "/admin/acceso", quien: "admin" },
+  { nombre: "Ingresar", ruta: "/ingresar", quien: null },
+  { nombre: "Pide acceso", ruta: "/pide-acceso", quien: null },
+  { nombre: "Sin permiso", ruta: "/sin-permiso", quien: null },
 ];
+
+// Las pantallas del participante exigen sesión (S1): todo el archivo entra como participante.
+test.beforeEach(async ({ context }) => {
+  await entrarComo(context, PARTICIPANTE);
+});
 const ANCHOS = [375, 1280];
 
 async function sinViolaciones(page: Page) {
@@ -26,7 +37,11 @@ for (const ancho of ANCHOS) {
   for (const p of PANTALLAS) {
     test(`axe + sin scroll horizontal · ${p.nombre} · ${ancho}px`, async ({ page }) => {
       await page.setViewportSize({ width: ancho, height: 800 });
+      if (p.quien === "admin") await entrarComo(page.context(), SUPERADMIN);
+      if (p.quien === null) await page.context().clearCookies();
       await page.goto(p.ruta);
+      // Que no haya terminado en otra pantalla (p. ej. /ingresar) por una sesión que no entró.
+      expect(new URL(page.url()).pathname).toBe(p.ruta);
       await expect(page.locator("h1")).toBeVisible();
       await sinViolaciones(page);
       const desborda = await page.evaluate(

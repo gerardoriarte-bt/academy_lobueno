@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1796062053422,
+      "tag": "0000_s1_acceso_base_eventos",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796074062908,
+      "tag": "0001_i24_una_cuenta_por_proveedor",
+      "breakpoints": true
+    }
+  ]
+}

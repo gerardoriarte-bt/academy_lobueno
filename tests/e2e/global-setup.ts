@@ -1,0 +1,20 @@
+import { drizzle } from "drizzle-orm/postgres-js";
+import { migrate } from "drizzle-orm/postgres-js/migrator";
+import postgres from "postgres";
+
+export const SUPERADMIN = "ger-e2e@academia.test";
+export const PARTICIPANTE = "participante-e2e@academia.test";
+
+/** Deja la base e2e migrada, vacía y con una persona de cada rol. */
+export default async function globalSetup() {
+  const url =
+    process.env.E2E_DATABASE_URL ?? "postgres://academia:academia_local@localhost:54340/academia_e2e";
+  const sql = postgres(url, { max: 1, onnotice: () => {} });
+  try {
+    await migrate(drizzle(sql), { migrationsFolder: "db/migrations" });
+    await sql`truncate table events, sessions, accounts, verification_tokens, allowlist, users restart identity cascade`;
+    await sql`insert into allowlist (email, rol) values (${SUPERADMIN}, 'superadmin'), (${PARTICIPANTE}, 'participante')`;
+  } finally {
+    await sql.end();
+  }
+}

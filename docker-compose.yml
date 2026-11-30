@@ -1,0 +1,24 @@
+# Postgres local de Academia IA. Puerto propio: 54340.
+# No usa ni toca los puertos de otros proyectos (5433, 54329, 55433).
+services:
+  academia-postgres:
+    image: postgres:17-alpine
+    container_name: academia-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: academia
+      POSTGRES_PASSWORD: academia_local
+      POSTGRES_DB: academia
+    ports:
+      - "127.0.0.1:54340:5432"
+    volumes:
+      - academia_pgdata:/var/lib/postgresql/data
+      - ./docker/init-bases.sql:/docker-entrypoint-initdb.d/init-bases.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U academia -d academia"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  academia_pgdata:

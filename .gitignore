@@ -44,3 +44,6 @@ next-env.d.ts
 /playwright-report/
 /test-results/
 !.env.example
+
+# worktrees de agentes
+/.claude/worktrees/

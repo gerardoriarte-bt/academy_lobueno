@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import { requireSuperadmin } from "@/lib/auth/dal";
 import { PERSONAS_EJEMPLO } from "@/lib/fixtures/admin";
 
 export const metadata: Metadata = { title: "Personas · Admin" };
 
 // Datos de ejemplo (V0). El guard server-side llega en S1-backend.
-export default function PersonasPage() {
+export default async function PersonasPage() {
+  await requireSuperadmin();
   return (
     <div className="space-y-6">
       <header>

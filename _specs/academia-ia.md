@@ -77,7 +77,7 @@ Ordenados por severidad × probabilidad de bug. Plan y fechas: `docs/plans/2026-
 0. **V0 · Capa visual** — ✅ hecho (2026-11-30): tokens, componentes y pantallas con datos mock.
    Cubre la parte visual de I15/I16; S1 la conecta a datos reales.
 1. **S1 · Acceso, base y eventos** — Auth con allowlist y sesiones en BD (D5), roles, seed del
-   superadmin, protección de `/admin`, **`lib/events`** (B1). Invariantes: I1, I2, I13, I15, I16, I17, I22, I23.
+   superadmin, protección de `/admin`, **`lib/events`** (B1). Invariantes: I1, I2, I13, I15, I16, I17, I22, I23, I24, I25.
 2. **S2 · Contenido y catálogo** — Schema de retos (Zod), `content:check`, catálogo con filtros
    por categoría, nivel y área, estados de tarjeta. Invariantes: I8, I9.
 3. **S3 · Reto y progreso** — Página de reto, pasos desplegables, marcar hecho, recursos de
@@ -121,6 +121,8 @@ Ordenados por severidad × probabilidad de bug. Plan y fechas: `docs/plans/2026-
 | I21 | Todo "Me trabé" aparece en el panel (Personas) con persona, reto, paso, motivo y hora en menos de 1 minuto, y nunca es anónimo. | Se guarda sin `paso_id`, o la vista filtra los `user_id` nulos | alto | B5 |
 | I22 | Desactivar un email o cambiarle el rol tiene efecto en la siguiente request del servidor. El email se compara en minúsculas y sin espacios; se exige `email_verified`; no se enlazan cuentas automáticamente por email. | El rol se lee de un JWT: un participante degradado sigue entrando a `/admin` | crítico | B6 |
 | I23 | Siempre existe al menos un superadmin activo. El primero sale de `SUPERADMIN_EMAIL` en el seed. | El endpoint de cambio de rol deja degradar o desactivar al último superadmin | alto | B7 |
+| I24 | Una cuenta de un proveedor (Google hoy) solo se enlaza al usuario cuyo email coincide con el email verificado del perfil. Iniciar sesión con otra cuenta en un navegador donde ya hay sesión abierta **nunca** enlaza esa cuenta al usuario de la sesión. El gate usa siempre el email del perfil actual, no el de la fila guardada. **Defensa estructural (3ª corrida del checker):** un usuario tiene como máximo una cuenta por proveedor (unique `(user_id, provider)` en la base) y `linkAccount` solo enlaza a un usuario sin cuentas de ese proveedor, sin importar qué cookies lleguen. | next-auth v4 llama `linkAccount` con el `userId` de la sesión abierta: Bea entra en el equipo de Ger y queda como superadmin | crítico | checker S1 |
+| I25 | La cookie de sesión sale con `HttpOnly`, `SameSite=Lax` y, en producción, `Secure` (con prefijo `__Secure-`). Lo mismo para cualquier cookie que cree la app. | `httpOnly: false` o `secure: false` en la config de cookies y ningún test lo nota | alto | checker S1 |
 
 ### Qué inyecta el checker (mutation dirigido)
 
@@ -147,6 +149,8 @@ Ordenados por severidad × probabilidad de bug. Plan y fechas: `docs/plans/2026-
 - **I21**: guardar "Me trabé" sin `paso_id` → el test de la vista Personas debe ponerse rojo.
 - **I22**: leer el rol de la sesión cacheada → degradar a un admin y pedir `/admin` debe dar 403 en el test.
 - **I23**: quitar el chequeo del último superadmin → el test que lo degrada debe ponerse rojo.
+- **I24**: permitir `linkAccount` con sesión abierta y email distinto → el flujo "Bea entra con Ger logueado" debe ponerse rojo (fila nueva en `accounts` para Ger).
+- **I25**: `httpOnly: false` o `secure: false` en las cookies → el test que lee el `Set-Cookie` del build de producción debe ponerse rojo.
 
 ## 4. Condición de corte por slice
 
@@ -168,8 +172,8 @@ Un slice se cierra SOLO cuando sus tests:
 
 | Inv | Test | Pasa actual | Rojo al mutar | Cerrado |
 |---|---|---|---|---|
-| I1 | | ⬜ | ⬜ | ⬜ |
-| I2 | | ⬜ | ⬜ | ⬜ |
+| I1 | `tests/integration/acceso.test.ts` + `auth-config.test.ts` (config real y flujo OAuth contra el handler) + `test-login.test.ts` + `tests/e2e/acceso.spec.ts` «I1» + `tests/e2e-prod/produccion.spec.ts`. Checker 2026-11-30 (3ª corrida): mueren gate apagado en `callbacks.ts` (8 rojos), `profile?.email_verified !== false` (2 rojos: m07 en acceso y en el flujo OAuth; el sobreviviente de la 2ª ya está cubierto), gate sin `activo` (3 rojos) y `createUser` sin barrera (1 rojo) | ✅ | ✅ | ✅ |
+| I2 | `tests/integration/admin-guard.test.ts` (proxy, cada `page.tsx`, cada `/api/admin/*`, server actions) + `admin-layout.test.ts` + e2e «I2». Checker 2026-11-30 (3ª corrida): mueren guard sin comparar rol (10 rojos), `exigirSuperadminEnApi` deja pasar al «prohibido» (1 rojo) y proxy que deja pasar `/admin` sin mirar la decisión (2 rojos) | ✅ | ✅ | ✅ |
 | I3 | | ⬜ | ⬜ | ⬜ |
 | I4 | | ⬜ | ⬜ | ⬜ |
 | I5 | | ⬜ | ⬜ | ⬜ |
@@ -180,17 +184,19 @@ Un slice se cierra SOLO cuando sus tests:
 | I10 | | ⬜ | ⬜ | ⬜ |
 | I11 | | ⬜ | ⬜ | ⬜ |
 | I12 | | ⬜ | ⬜ | ⬜ |
-| I13 | | ⬜ | ⬜ | ⬜ |
+| I13 | `tests/integration/eventos.test.ts` + e2e «I13». Solo `login` y `lib/events` en S1. Checker 2026-11-30 (3ª corrida): mueren `createdAt` del cliente pasado al insert (1 rojo), sin `onConflictDoNothing` (2 rojos) y `userId: null` en el insert (1 rojo) | ✅ | ✅ | ✅ |
 | I14 | | ⬜ | ⬜ | ⬜ |
-| I15 | | ⬜ | ⬜ | ⬜ |
-| I16 | | ⬜ | ⬜ | ⬜ |
-| I17 | | ⬜ | ⬜ | ⬜ |
+| I15 | `tests/e2e/pantallas.spec.ts` (axe a 375/1280) + `tests/e2e/acceso.spec.ts` (axe en 403 y en Acceso). Checker 2026-11-30 (3ª corrida, build limpio): muere `--color-neutral-700: #f97316` (23 rojos; los axe en 1–2 s). Ojo: en esa corrida varios tests se colgaron 15,4 min por un problema del entorno, no del código | ✅ | ✅ | ✅ |
+| I16 | `tests/e2e/pantallas.spec.ts` + `acceso.spec.ts` «I16 · ingreso con teclado» y «e77 · Salir con teclado». Checker 2026-11-30 (3ª corrida): muere `tabIndex={-1}` en «Salir» (e77: `toBeFocused() failed`; el sobreviviente de la 2ª ya está cubierto) | ✅ | ✅ | ✅ |
+| I17 | `tests/integration/eventos.test.ts`. Solo `login` y `lib/events` en S1. Checker 2026-11-30 (3ª corrida): mueren quitar `registrarEvento` de `createSession` (4 rojos), clave aleatoria por llamada (2 rojos) y clave `login:${userId}` (2 rojos) | ✅ | ✅ | ✅ |
 | I18 | | ⬜ | ⬜ | ⬜ |
 | I19 | | ⬜ | ⬜ | ⬜ |
 | I20 | | ⬜ | ⬜ | ⬜ |
 | I21 | | ⬜ | ⬜ | ⬜ |
-| I22 | | ⬜ | ⬜ | ⬜ |
-| I23 | | ⬜ | ⬜ | ⬜ |
+| I22 | `tests/integration/acceso.test.ts` «I22» + `sesion-rol.test.ts` + `auth-config.test.ts` + e2e «I22». Checker 2026-11-30 (3ª corrida): mueren rol desde `users.rol` (2 rojos), sesión sin `allowlist.activo` (2 rojos), email sin minúsculas (11 rojos), `allowDangerousEmailAccountLinking: true` (1 rojo) y sesión sin vencimiento (1 rojo). El hueco de enlace con sesión abierta pasa a I24 | ✅ | ✅ | ✅ |
+| I23 | `tests/integration/superadmin.test.ts`. Checker 2026-11-30 (3ª corrida): mueren quitar el chequeo del último superadmin (5 rojos), `n < 1` en vez de `n <= 1` (5 rojos) y quitar el bloque de respaldo del seed (2 rojos m53; el sobreviviente de la 2ª ya está cubierto) | ✅ | ✅ | ✅ |
+| I24 | `auth-config.test.ts` «I24 · enlace de cuentas con sesión abierta» + `acceso.test.ts` «I24 · el gate usa el email del PERFIL». Checker 2026-11-30 (3ª corrida): mueren la mutación del spec (1 rojo), gate con `user.email` (1 rojo), callback sin leer la cookie (1 rojo) y comparación sin normalizar (1 rojo en el login legítimo). **INVARIANTE ROTO, sin test:** `tokenDesdeCookieHeader` toma la PRIMERA cookie de `COOKIES_DE_SESION`, mientras que next-auth lee SOLO `cookies.sessionToken.name` (y sus trozos `<nombre>.N`). (a) Con `next-auth.session-token=basura` ANTES de `__Secure-next-auth.session-token=<Ger>` (en producción; en dev, al revés), el callback no ve la sesión, pero next-auth sí → `linkAccount(B → Ger)`. (b) Con solo `next-auth.session-token.0=<token>`, igual. Probado en el flujo OAuth contra el handler real (config dev y producción) y luego Bea entra sin cookies **como Ger**. En el servidor real (build, `next start`), el callback devuelve `true` con esas cookies y `/api/auth/session` ve a Ger. Falta: un test con cookie basura de la otra variante y con cookie troceada `.0`. El callback tiene que leer la misma cookie que next-auth | ✅ | ❌ | ❌ |
+| I25 | `auth-config.test.ts` «I25» (dev y `NODE_ENV=production` simulado) + `tests/e2e-prod/produccion.spec.ts` «I25» (build de producción real) + `tests/e2e/acceso.spec.ts` «I25 · cookie del login de prueba». Checker 2026-11-30 (3ª corrida): mueren `httpOnly: false` (Vitest 2 rojos + e2e-prod), `secure: false` (Vitest + e2e-prod), `sameSite: "none"` (Vitest 2 rojos), quitar `cookies:` de `authOptions` (Vitest + e2e-prod), `enProduccion()` leyendo `APP_ENV` (Vitest), `enProduccion()` con `process.env.NODE_ENV` literal (inlineado: Vitest y e2e-prod verdes, pero e2e:app 8 rojos porque el build sale con cookies `__Secure-`; no debilita producción) y `httpOnly: false` en `/api/test-login` (e2e 1 rojo) | ✅ | ✅ | ✅ |
 
 ### Hallazgos del challenger
 Corrida 2026-11-30 (incluye la línea de corte del piloto del 9-dic). Estado: **resueltos** —
