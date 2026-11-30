@@ -5,4 +5,4 @@ abrir código**.
 
 | Hilo | Estado | Actualizado | Decisión pendiente |
 |---|---|---|---|
-| [academia-v1](academia-v1.md) | Plan del piloto (9-dic) aprobado; F0 en curso | 2026-11-30 | Resolver BLOQUEANTES del challenger antes de S1 |
+| [academia-v1](academia-v1.md) | Spec aprobado; V0 visual hecho; S1 listo para arrancar | 2026-11-30 | Arrancar S1; D9 (backups) antes del piloto |

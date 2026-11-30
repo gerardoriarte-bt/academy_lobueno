@@ -37,16 +37,22 @@ actualizado: 2026-11-30
 - M4 excluir al superadmin de los KPIs; sin "re-bloquear" en v1.
 - M5 gate de toma 1 server-side; borrador parcial que no es toma.
 
+- **Bloqueantes resueltos (2026-11-30)**, spec en `aprobado`: B1, B4, B5, B6 y B7 aceptados
+  tal cual → I17, I20–I23; B2 → I18; B3 + D4 → MinIO, I19; B8 → gate del piloto en §5
+  (destino D9 lo decide Ger); B9 → deuda 1.b ("por ahora no preocuparnos"). Las menores M1–M5
+  entraron como D5–D8 y mutaciones nuevas en §3.
+- Repo en GitHub: `gerardoriarte-bt/academy_lobueno`, rama `claude/feature/academia-ia-v1`.
+
 ## Decisión pendiente
-- Aceptar o ajustar las propuestas de B1–B9 (pasan a invariantes I17–I24 + B8 en §5) y pasar
-  el spec a `aprobado` antes de S1-backend. Mínimo innegociable para el 9-dic: B1, B2, B8 y B9.
-- Preguntas para el dueño: texto de autorización de datos (Ley 1581) que legal pueda dar;
-  D4 antes del jue 3-dic (el challenger recomienda MinIO); fecha para validar la nivelación
-  con 3 personas; cuántos retos publicados el 9-dic (mínimo 1 y 2).
+- **Arrancar S1 · Acceso, base y eventos** (maker → checker). Necesita de Ger: cliente OAuth
+  de Google Workspace y Postgres local/staging. Para desarrollo alcanza Postgres en Docker.
+- D9: destino de los backups (gate del piloto: sin restauración probada no se lanza).
+- OK a las deudas E1–E7 del challenger (arriba) — no bloquean S1.
 - D3 (feedback anónimo) antes de S7 completo (~14-dic).
+- Track de contenido: fecha para validar la nivelación con 3 personas; retos 1 y 2 publicados el 9-dic.
 
 ## Por qué frené
-- Construyendo V0 (visual) mientras se deciden los BLOQUEANTES.
+- Spec aprobado; S1 listo para arrancar.
 
 ## Descartado y por qué
 - **Desbloquear al aprobar Ger:** convierte al superadmin en cuello de botella de 15 personas.

@@ -67,7 +67,7 @@ app/
   admin/                panel del superadmin (resumen, personas, retos, entregas, feedback)
   api/                  endpoints (todos con auth + authz en el servidor)
 content/
-  retos/                <orden>-<slug>.mdx
+  retos/                <recorrido>-<orden>-<slug>.mdx
   recursos/muestras/    documentos de ejemplo NO confidenciales para los retos
   glosario.yml          términos con explicación en lenguaje simple
 db/                     schema.ts, migrations/

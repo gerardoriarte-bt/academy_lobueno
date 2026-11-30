@@ -1,7 +1,7 @@
 # Spec: Academia IA · Buentipo (v1)
 branch: claude/feature/academia-ia-v1
 fecha: 2026-11-30
-estado: draft  ← pasa a "aprobado" recién después del challenger
+estado: aprobado (2026-11-30, después del challenger; B1–B7 → invariantes, B8 → gate de §5, B9 → deuda 1.b)
 
 ## 0. Resumen
 
@@ -47,6 +47,7 @@ estado: draft  ← pasa a "aprobado" recién después del challenger
 | Recordatorios automáticos | Se pueden disparar desde n8n leyendo la base | Después del piloto |
 | Saltear retos según el nivel | Se decidió desbloqueo en orden | Cuando haya datos de los más rápidos |
 | Registro con email y contraseña | Todo el grupo usa Google Workspace; suma hashing, verificación de email y recuperación de contraseña | Cuando entre alguien sin cuenta de Workspace |
+| **B9 · Autorización de tratamiento de datos (Ley 1581)** antes de la nivelación, y procedimiento de supresión | Decisión del dueño (2026-11-30): "por ahora no preocuparnos". **Riesgo aceptado:** los datos del piloto (nivelación, P10, "Me trabé", capturas, actividad) se recolectan sin autorización registrada. Para que sumarla después sea barato, el modelo de `users` deja lugar a `autorizacion_version` y `autorizacion_fecha` (nulos) | Antes de abrir la plataforma fuera del piloto, o antes si legal lo pide |
 
 ## 1.c Decisiones
 
@@ -56,32 +57,40 @@ estado: draft  ← pasa a "aprobado" recién después del challenger
 |---|---|
 | D1 | **El siguiente reto se desbloquea al enviar la entrega.** La revisión de Ger es asincrónica (aprobar / pedir ajuste) y no frena el avance. |
 | D2 | **Login con Google Workspace** (OAuth) + allowlist **por email**, no por dominio, así entran personas de cualquier empresa del grupo. Más adelante se suma registro con email y contraseña (ver 1.b): la capa de auth se diseña desde S1 para que agregar ese método no cambie usuarios, roles ni allowlist. |
+| D4 | **Capturas en MinIO** (Coolify), bucket privado, URLs firmadas de vida corta, solo para el dueño y el superadmin. Reglas de archivo en I19. |
+| D5 | **Sesiones en base de datos** (no JWT): rol y estado de la allowlist se leen en cada request (I22). |
+| D6 | **Zona horaria `America/Bogota`**, semana de lunes a domingo, en todos los KPIs, alertas y "hace N días". |
+| D7 | **El superadmin queda fuera de los KPIs y las alertas** (también hace los retos). No existe "re-bloquear" en v1. |
+| D8 | Archivos de retos: `content/retos/<recorrido>-<orden>-<slug>.mdx`. El área del usuario sale de P1 de la toma más reciente, mapeada a `lib/content/taxonomia.ts` ("Project management" → `pm`, "Otra" → sin rama: ve solo retos `areas: [todas]`). |
 
 ### Pendientes (resolver antes del slice indicado)
 
 | # | Decisión | Recomendación por defecto | Antes de |
 |---|---|---|---|
 | D3 | ¿El feedback puede ser anónimo? | Sí, opcional en cada envío, sin ningún vínculo con la persona (I14). "Me trabé" nunca es anónimo: Ger necesita saber a quién ayudar. | S7 |
-| D4 | ¿Dónde se guardan las capturas de las entregas? | MinIO en Coolify, bucket privado, URLs firmadas de vida corta. | S4 |
+| D9 | ¿Dónde van los backups diarios de Postgres y MinIO, fuera del VPS? (B8) | Backups programados de Coolify a un S3 externo (R2 o Backblaze) | **Piloto (9-dic)**: sin restauración probada no se lanza |
 
 ## 2. Slices
 
-Ordenados por severidad × probabilidad de bug.
+Ordenados por severidad × probabilidad de bug. Plan y fechas: `docs/plans/2026-11-30-piloto.md`.
 
-1. **S1 · Acceso y base** — Auth con allowlist, roles, protección de `/admin`, layout con
-   tokens de diseño, shell de navegación. Invariantes: I1, I2, I15, I16.
+0. **V0 · Capa visual** — ✅ hecho (2026-11-30): tokens, componentes y pantallas con datos mock.
+   Cubre la parte visual de I15/I16; S1 la conecta a datos reales.
+1. **S1 · Acceso, base y eventos** — Auth con allowlist y sesiones en BD (D5), roles, seed del
+   superadmin, protección de `/admin`, **`lib/events`** (B1). Invariantes: I1, I2, I13, I15, I16, I17, I22, I23.
 2. **S2 · Contenido y catálogo** — Schema de retos (Zod), `content:check`, catálogo con filtros
    por categoría, nivel y área, estados de tarjeta. Invariantes: I8, I9.
 3. **S3 · Reto y progreso** — Página de reto, pasos desplegables, marcar hecho, recursos de
-   apoyo, desbloqueo secuencial, desbloqueo manual. Invariantes: I4, I5, I6, I7.
-4. **S4 · Entregas y revisión** — Subida de captura, cola de revisión, aprobar / pedir ajuste.
-   Invariantes: I3, I5.
-5. **S5 · Nivelación** — Encuesta, scoring, línea base inmutable, re-tomas, recomendación de
-   ruta. Invariantes: I3, I10, I11.
-6. **S6 · Eventos y panel superadmin** — Catálogo de eventos, KPIs, vistas por persona y por
-   reto, alertas, export. Invariantes: I12, I13.
-7. **S7 · Feedback** — Rating al terminar un reto, "Me trabé" por paso, comentario global,
-   seguimiento de uso real a los 7 días, bandeja admin. Invariantes: I3, I14.
+   apoyo, desbloqueo secuencial, desbloqueo manual, "Me trabé" (evento + vista en Personas).
+   Invariantes: I4, I5, I6, I7, I17, I21.
+4. **S4 · Entregas y revisión** — Subida de captura a MinIO (D4), cola de revisión, aprobar /
+   pedir ajuste, reenvío. Invariantes: I3, I5, I19, I20.
+5. **S5 · Nivelación** — Encuesta, scoring versionado, línea base inmutable con respuestas
+   crudas. **Piloto: solo toma 1**; re-tomas y recomendación de ruta después. Invariantes: I3, I10, I11, I18.
+6. **S6 · Panel superadmin** — **Piloto: Personas (con "Me trabé"), Entregas y Acceso.**
+   Después: KPIs, vista por reto, alertas, export. Invariantes: I12.
+7. **S7 · Feedback** — Después del piloto: rating al terminar un reto, comentario global,
+   uso real a los 7 días, bandeja admin. ("Me trabé" se adelantó a S3.) Invariantes: I3, I14.
 
 ## 3. Invariantes — EL ORÁCULO
 
@@ -105,6 +114,13 @@ Ordenados por severidad × probabilidad de bug.
 | I14 | El feedback anónimo no guarda `user_id` ni nada que lo vincule (tampoco en eventos ni logs). | Se emite `feedback_enviado` con el `user_id` del anónimo | alto | base |
 | I15 | Contraste AA en todo texto; ningún estado se comunica solo con color (siempre texto o ícono). | Texto en naranja `#F97316` sobre blanco (2.8:1) | medio | base |
 | I16 | Todos los flujos del participante se completan con teclado y funcionan a 375 px de ancho. | Desplegable hecho con `div` + `onClick` | medio | base |
+| I17 | Toda acción del catálogo de eventos que existe en producción emite su evento desde el día en que existe la acción. La `idempotency_key` sale de la acción del cliente (UUID por intento), no de `(user, paso)`, así marcar → desmarcar → marcar son 3 eventos y un reintento del mismo intento es 1. | El endpoint de marcar paso guarda el progreso pero no llama a `lib/events` | alto | B1 |
+| I18 | Toda toma de nivelación guarda las respuestas crudas, `cuestionario_version` y `scoring_version`. El Δ entre tomas se calcula recalculando ambas con el mismo `scoring_version`. Un borrador a medias no es una toma; el gate de toma 1 es server-side. | Se guarda solo `nivel`; al cambiar un umbral, el Δ de una persona sin cambios reales sale ≠ 0 | alto | B2 |
+| I19 | Una entrega `imagen` acepta solo png/jpg/webp ≤ 5 MB (validado por contenido, no por extensión), se le borran los metadatos EXIF y se sirve solo con URL firmada de vida corta a su dueño y al superadmin. Una entrega `link` acepta solo `https://` y se renderiza con `rel="noopener noreferrer"`. Texto de usuario siempre escapado. | Se acepta `javascript:alert(1)`; una captura con GPS en EXIF se sirve desde un bucket público | crítico | B3 |
+| I20 | Estados de entrega: `enviada → aprobada` o `enviada → ajuste_pedido`; un reenvío crea una entrega **nueva** vinculada a la anterior, sin alterar la original, su comentario ni el desbloqueo. Los KPIs cuentan personas distintas. | Un unique `(user, reto)` rechaza el reenvío, o un update pisa el comentario de Ger | alto | B4 |
+| I21 | Todo "Me trabé" aparece en el panel (Personas) con persona, reto, paso, motivo y hora en menos de 1 minuto, y nunca es anónimo. | Se guarda sin `paso_id`, o la vista filtra los `user_id` nulos | alto | B5 |
+| I22 | Desactivar un email o cambiarle el rol tiene efecto en la siguiente request del servidor. El email se compara en minúsculas y sin espacios; se exige `email_verified`; no se enlazan cuentas automáticamente por email. | El rol se lee de un JWT: un participante degradado sigue entrando a `/admin` | crítico | B6 |
+| I23 | Siempre existe al menos un superadmin activo. El primero sale de `SUPERADMIN_EMAIL` en el seed. | El endpoint de cambio de rol deja degradar o desactivar al último superadmin | alto | B7 |
 
 ### Qué inyecta el checker (mutation dirigido)
 
@@ -118,7 +134,19 @@ Ordenados por severidad × probabilidad de bug.
 - **I11**: cambiar insert por upsert → el test de re-toma debe ponerse rojo.
 - **I12**: duplicar un evento a mano → el KPI recalculado debe diferir y el test debe detectarlo.
 - **I14**: incluir `user_id` en el evento de feedback anónimo → grep de tablas y logs debe encontrarlo.
-- **I15/I16**: cambiar un token a `#F97316` para texto → axe-core en CI debe fallar.
+- **I15/I16**: cambiar un token a `#F97316` para texto → axe-core en CI debe fallar. **Siempre con
+  build limpio** (`rm -rf .next`): la caché de Turbopack sirve CSS viejo y da falsos verdes.
+- **I7**: hacer que el desbloqueo espere la aprobación → el test "abre el N+1 tras enviar" debe ponerse rojo.
+- **I8**: un reto sin `<DeberiasVer>` en un paso → `pnpm content:check` debe fallar.
+- **I9**: un link interno a un archivo inexistente → `content:check` debe fallar.
+- **I13**: usar la hora que manda el cliente → test con reloj del cliente manipulado debe fallar.
+- **I17**: borrar la llamada a `lib/events` en marcar paso → el test que cuenta eventos debe ponerse rojo.
+- **I18**: guardar solo `nivel` (sin respuestas ni versiones) → el test de Δ con umbral cambiado debe ponerse rojo.
+- **I19**: aceptar `javascript:` o no borrar EXIF → tests con un link malicioso y una imagen con GPS deben fallar.
+- **I20**: unique `(user, reto)` en entregas → el test de reenvío tras ajuste debe ponerse rojo.
+- **I21**: guardar "Me trabé" sin `paso_id` → el test de la vista Personas debe ponerse rojo.
+- **I22**: leer el rol de la sesión cacheada → degradar a un admin y pedir `/admin` debe dar 403 en el test.
+- **I23**: quitar el chequeo del último superadmin → el test que lo degrada debe ponerse rojo.
 
 ## 4. Condición de corte por slice
 
@@ -132,6 +160,9 @@ Un slice se cierra SOLO cuando sus tests:
 - Reporte de axe-core sin violaciones serias en las vistas del slice.
 - `pnpm content:check` en verde (S2 en adelante).
 - Para S6: captura del panel + la query que recalcula cada KPI desde eventos.
+- **Gate del piloto (B8):** backup diario de Postgres y MinIO fuera del VPS (destino: D9) y **una
+  restauración probada** en una base limpia, con el output del restore y un conteo de filas que
+  coincida. Sin esto no se lanza.
 
 ## 6. State (memoria externa del loop)
 
@@ -153,9 +184,18 @@ Un slice se cierra SOLO cuando sus tests:
 | I14 | | ⬜ | ⬜ | ⬜ |
 | I15 | | ⬜ | ⬜ | ⬜ |
 | I16 | | ⬜ | ⬜ | ⬜ |
+| I17 | | ⬜ | ⬜ | ⬜ |
+| I18 | | ⬜ | ⬜ | ⬜ |
+| I19 | | ⬜ | ⬜ | ⬜ |
+| I20 | | ⬜ | ⬜ | ⬜ |
+| I21 | | ⬜ | ⬜ | ⬜ |
+| I22 | | ⬜ | ⬜ | ⬜ |
+| I23 | | ⬜ | ⬜ | ⬜ |
 
 ### Hallazgos del challenger
-Corrida 2026-11-30 (incluye la línea de corte del piloto del 9-dic). Estado: **pendientes de resolver**.
+Corrida 2026-11-30 (incluye la línea de corte del piloto del 9-dic). Estado: **resueltos** —
+B1–B7 → I17–I23; B3 + D4 → MinIO; B8 → gate de §5 (destino D9 pendiente); B9 → deuda 1.b por
+decisión del dueño; M1–M5 → D5–D8, I18, I17 y mutaciones de §3. E1–E7: propuestas, pendientes de OK (hilo).
 
 | # | Tipo | Hallazgo | Propuesta |
 |---|---|---|---|
