@@ -52,6 +52,12 @@ actualizado: 2026-11-30
   aseguramos del resto".** S2 arrancó en paralelo en un worktree aislado (base `737e8b7`), con
   contenido real (retos 1 y 2 en MDX como borrador para Ger). **Deuda:** el checker de S2 corre
   después del merge, no antes.
+- **S1 + S2 mergeados** (`b7f37bb`): lint, typecheck, 114 tests, content:check, e2e 5 prod + 47 app.
+  **Demo local andando:** `pnpm db:up && pnpm db:migrate && pnpm db:seed && pnpm dev`, ingreso de
+  prueba con el `SUPERADMIN_EMAIL` de `.env.local`.
+- I24 (4ª corrida del checker): sin caminos de explotación; **NO CERRADO** por 2 mutaciones sin
+  test (`onConflictDoNothing` sin target en carrera; trozos `.N` sin unir). Además el proxy y el
+  guard leen la primera cookie (mismo patrón; no explotable sin el token).
 
 ## Decisión pendiente
 - **Arrancar S1 · Acceso, base y eventos** (maker → checker). Necesita de Ger: cliente OAuth
