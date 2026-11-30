@@ -1,0 +1,59 @@
+import Link from "next/link";
+import { MessageSquare } from "lucide-react";
+import type { ReactNode } from "react";
+import { NavLinks, type NavItem } from "@/components/ui/app-nav";
+import { Icon } from "@/components/ui/icon";
+
+/** Barra en neutral-950 + contenido + pie con "Comentario". */
+export function AppShell({
+  items,
+  etiqueta,
+  children,
+}: {
+  items: NavItem[];
+  /** Texto pequeño junto a la marca (p. ej. "Admin"). */
+  etiqueta?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="flex min-h-screen flex-col">
+      <a
+        href="#contenido"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-input focus:bg-neutral-0 focus:px-4 focus:py-3 focus:text-neutral-900"
+      >
+        Saltar al contenido
+      </a>
+      <header className="bg-neutral-950">
+        <nav
+          aria-label="Principal"
+          className="mx-auto flex w-full max-w-page flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 py-2 sm:px-6"
+        >
+          <Link
+            href="/"
+            className="font-display text-lg font-bold text-neutral-0"
+          >
+            Academia IA
+            {etiqueta && <span className="ml-2 text-sm font-medium text-neutral-300">{etiqueta}</span>}
+          </Link>
+          <NavLinks items={items} />
+        </nav>
+      </header>
+      <main id="contenido" className="mx-auto w-full max-w-page flex-1 px-4 py-8 sm:px-6 sm:py-10">
+        {children}
+      </main>
+      <footer className="border-t border-neutral-200 bg-neutral-0">
+        <div className="mx-auto flex w-full max-w-page flex-wrap items-center justify-between gap-3 px-4 py-4 text-sm text-neutral-700 sm:px-6">
+          <p>Academia IA · Buentipo</p>
+          {/* TODO(S7): abrir el formulario de comentario global. Por ahora sin acción. */}
+          <button
+            type="button"
+            className="inline-flex min-h-11 items-center gap-2 text-neutral-900 underline underline-offset-2 hover:text-accent-800"
+          >
+            <Icon as={MessageSquare} size={16} />
+            Comentario
+          </button>
+        </div>
+      </footer>
+    </div>
+  );
+}

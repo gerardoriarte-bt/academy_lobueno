@@ -1,0 +1,100 @@
+@import "tailwindcss";
+
+/*
+ * Tokens de docs/ux-ui.md §3. Ningún color fuera de esta tabla.
+ * `--color-*: initial` borra la paleta por defecto de Tailwind.
+ */
+@theme {
+  --color-*: initial;
+
+  --color-neutral-0: #ffffff;
+  --color-neutral-50: #fafafa;
+  --color-neutral-100: #f4f4f5;
+  --color-neutral-200: #e4e4e7;
+  --color-neutral-300: #d4d4d8;
+  --color-neutral-400: #a1a1aa; /* solo íconos decorativos y bordes, nunca texto */
+  --color-neutral-500: #71717a;
+  --color-neutral-600: #52525b;
+  --color-neutral-700: #3f3f46;
+  --color-neutral-900: #18181b;
+  --color-neutral-950: #09090b;
+
+  --color-accent-50: #fff7ed;
+  --color-accent-100: #ffedd5;
+  --color-accent-500: #f97316; /* solo relleno del botón primario */
+  --color-accent-600: #ea580c;
+  --color-accent-700: #c2410c;
+  --color-accent-800: #9a3412;
+
+  --color-error: #b91c1c;
+
+  --font-display: var(--font-space-grotesk), system-ui, sans-serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+
+  /* Escala §4: 12 14 16 18 20 24 30 36 48 */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.875rem;
+  --text-4xl: 2.25rem;
+  --text-5xl: 3rem;
+
+  /* Radios §5 */
+  --radius-*: initial;
+  --radius-input: 8px;
+  --radius-card: 12px;
+  --radius-block: 16px;
+  --radius-pill: 9999px;
+
+  /* Sombras: solo popovers */
+  --shadow-*: initial;
+  --shadow-popover: 0 4px 16px rgb(9 9 11 / 0.12);
+
+  --container-page: 1120px;
+}
+
+html {
+  background: var(--color-neutral-50);
+  color: var(--color-neutral-900);
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.5;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  line-height: 1.15;
+  color: var(--color-neutral-900);
+}
+
+/* Foco visible: anillo de 2 px en accent-600 */
+:focus-visible {
+  outline: 2px solid var(--color-accent-600);
+  outline-offset: 2px;
+}
+/* Sobre la barra oscura el anillo también se ve (accent-600 sobre neutral-950 > 3:1 no aplica; se usa offset) */
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
