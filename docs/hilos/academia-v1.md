@@ -1,0 +1,62 @@
+# Hilo: academia-v1
+actualizado: 2026-11-30
+
+## Dónde quedó
+- Spec v1 en borrador (`_specs/academia-ia.md`) con 7 slices y 16 invariantes. Guías de UX/UI,
+  contenido, nivelación y panel admin escritas. No hay código todavía.
+- D1 y D2 resueltas: desbloqueo al enviar la entrega; login con Google Workspace + allowlist
+  por email, preparado para sumar email y contraseña después.
+- **Plan aprobado** para el piloto del **mié 9-dic-2026**: `docs/plans/2026-11-30-piloto.md`.
+  Línea de corte: S1–S4 + nivelación toma 1 + admin mínimo (Personas, Entregas, Acceso) +
+  "Me trabé" el día 1; S6 completo, S7, tomas 2/3 y ramas después.
+- F0 hecho: repo git en `claude/feature/academia-ia-v1`; subagentes (`.claude/agents/`) y
+  comandos (`.claude/commands/`) creados; dependencias extra aprobadas (anotadas en `CLAUDE.md`).
+- Challenger corrido: 9 BLOQUEANTES (B1–B9), 7 DEUDAS (E1–E7) y 5 MENORES (M1–M5), resumidos
+  en el spec §6. Todavía **no** se volvieron invariantes: el spec sigue en `draft`.
+- **V0 · Capa visual hecha** por decisión del dueño ("dejemos listo lo visual y luego
+  resolvemos lo demás"): tokens cerrados a `docs/ux-ui.md`, componentes, pantallas Inicio,
+  Catálogo, Reto, Nivelación y admin Personas/Entregas con datos mock (`lib/fixtures/`), sin
+  auth, BD ni eventos. lint, typecheck, 6 unit y 20 e2e (axe a 375/1280, teclado) en verde.
+  Mutation de I15 (texto `neutral-700` → `#F97316`): 16 rojos, restaurado → 20 verdes.
+  Marcadores `TODO(S1-backend|S3|S4|S7)` y `PLACEHOLDER(S5)` donde va lo real.
+- **Trampa encontrada:** la caché de Turbopack no invalida `globals.css`; sirvió CSS viejo y
+  dio un falso verde con la mutación aplicada. `playwright.config.ts` ahora hace `rm -rf .next`
+  antes del build. El checker tiene que construir limpio en cada mutación.
+
+### Detalle de DEUDA y MENOR del challenger (pendiente de aceptar)
+- E1 toma 2 fuera del corte → ofrecerla en el siguiente ingreso con `dias_desde_tronco`; "obligatoria" bloquea solo ramas.
+- E2 rating de cierre y uso real perdidos en el piloto → rating retroactivo marcado `retroactivo=true`.
+- E3 sin ramas el día 1 → estado vacío "Las prácticas de tu área se abren pronto"; área "Otra" ve solo retos `todas`.
+- E4 retos sin publicar → estado "Próximamente" que no rompe I7.
+- E5 I9 reescrito: internos en build; externos con lychee programado.
+- E6 anonimato con N chico → fecha truncada al día, sin evento con hora exacta, mostrar con ≥ 3.
+- E7 desbloqueos guardados como hechos; "un desbloqueo no se revierte por cambios de contenido".
+- M1 nombre de archivo `<recorrido>-<orden>-<slug>.mdx`; P1 mapeada a la taxonomía.
+- M2 sesión = la de Auth.js; `idempotency_key` por acción del cliente; zona `America/Bogota`, semana lun–dom.
+- M3 mutaciones faltantes para I7, I8, I9 e I13.
+- M4 excluir al superadmin de los KPIs; sin "re-bloquear" en v1.
+- M5 gate de toma 1 server-side; borrador parcial que no es toma.
+
+## Decisión pendiente
+- Aceptar o ajustar las propuestas de B1–B9 (pasan a invariantes I17–I24 + B8 en §5) y pasar
+  el spec a `aprobado` antes de S1-backend. Mínimo innegociable para el 9-dic: B1, B2, B8 y B9.
+- Preguntas para el dueño: texto de autorización de datos (Ley 1581) que legal pueda dar;
+  D4 antes del jue 3-dic (el challenger recomienda MinIO); fecha para validar la nivelación
+  con 3 personas; cuántos retos publicados el 9-dic (mínimo 1 y 2).
+- D3 (feedback anónimo) antes de S7 completo (~14-dic).
+
+## Por qué frené
+- Construyendo V0 (visual) mientras se deciden los BLOQUEANTES.
+
+## Descartado y por qué
+- **Desbloquear al aprobar Ger:** convierte al superadmin en cuello de botella de 15 personas.
+- **Email y contraseña en v1:** todo el grupo usa Workspace; queda como deuda en spec 1.b.
+- **Rankings, puntos y medallas:** desmotivan a perfiles no técnicos y exponen a quien va más lento.
+- **Editor web de retos:** Ger escribe MDX; un CMS es otro proyecto.
+- **Ejecutar IA dentro de la plataforma:** los retos se hacen en Gemini y n8n; evita costos y
+  manejo de datos sensibles en la plataforma.
+- **Voseo en la interfaz:** el equipo está en Colombia; se usa español neutro con tú.
+- **Los 7 slices completos para el 9-dic:** no entran en 8 días hábiles con cierre por mutation.
+  Se recorta por "¿perderlo es irreversible?", no por facilidad.
+- **Recortar gates de seguridad o el mutation para llegar al 9-dic:** si S4 no cierra el lun 7,
+  se mueve el piloto al lun 14.
