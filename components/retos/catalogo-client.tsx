@@ -17,8 +17,8 @@ import {
   type Categoria,
   type Nivel,
 } from "@/lib/content/taxonomia";
-import { estadoDeReto, retoQueFalta } from "@/lib/fixtures/participante";
-import { RETOS } from "@/lib/fixtures/retos";
+import type { RetoMeta } from "@/lib/content/tipos";
+import type { EstadoReto } from "@/lib/fixtures/tipos";
 import { RetoCard } from "./reto-card";
 
 function Grupo<T extends string | number>({
@@ -51,13 +51,16 @@ function Grupo<T extends string | number>({
   );
 }
 
-export function CatalogoClient() {
+export type ItemCatalogo = { reto: RetoMeta; estado: EstadoReto; retoPrevio?: RetoMeta };
+
+/** Los retos y su estado llegan del servidor (content/retos/*.mdx); aquí solo se filtra. */
+export function CatalogoClient({ items }: { items: ItemCatalogo[] }) {
   const [categoria, setCategoria] = useState<Categoria | null>(null);
   const [nivel, setNivel] = useState<Nivel | null>(null);
   const [area, setArea] = useState<Area | null>(null);
 
-  const visibles = RETOS.filter(
-    (r) =>
+  const visibles = items.filter(
+    ({ reto: r }) =>
       (!categoria || r.categoria === categoria) &&
       (!nivel || r.nivel === nivel) &&
       (!area || aplicaAArea(r.areas, area)),
@@ -83,7 +86,7 @@ export function CatalogoClient() {
       </section>
 
       <p role="status" className="tabular text-sm text-neutral-700">
-        Mostrando {visibles.length} de {RETOS.length} retos
+        Mostrando {visibles.length} de {items.length} retos
       </p>
 
       {visibles.length === 0 ? (
@@ -101,9 +104,9 @@ export function CatalogoClient() {
         <>
         <h2 className="sr-only">Retos</h2>
         <ul className="grid gap-4 sm:grid-cols-2">
-          {visibles.map((r) => (
-            <li key={r.id}>
-              <RetoCard reto={r} estado={estadoDeReto(r)} retoPrevio={retoQueFalta(r)} />
+          {visibles.map(({ reto, estado, retoPrevio }) => (
+            <li key={reto.id}>
+              <RetoCard reto={reto} estado={estado} retoPrevio={retoPrevio} />
             </li>
           ))}
         </ul>

@@ -1,0 +1,53 @@
+# Glosario: términos con explicación en lenguaje simple.
+# En un reto se usan como [[clave]] (por ejemplo [[prompt]]).
+# `corta` sale en el popover; `larga` aparece al tocar «Ver más».
+
+prompt:
+  termino: prompt
+  corta: El texto que le escribes a la IA para pedirle algo.
+  larga: Mientras más claro sea tu prompt (quién eres, qué necesitas y cómo lo quieres), mejor será la respuesta.
+
+rol:
+  termino: rol
+  corta: El papel que le pides a la IA que tome, por ejemplo «editora de textos».
+  larga: Decirle quién debe ser la IA cambia el tono y el nivel de detalle de lo que responde. No es magia, es darle una pista de cómo quieres que piense.
+
+contexto:
+  termino: contexto
+  corta: Los datos de tu situación que la IA no puede adivinar.
+  larga: Por ejemplo, para quién es el texto, qué pasó antes o qué restricciones tienes. Sin contexto, la IA rellena con suposiciones.
+
+formato:
+  termino: formato
+  corta: La forma en que quieres la respuesta, como la longitud o una lista.
+  larga: Puedes pedir un máximo de líneas, una tabla, una lista o un tono concreto. Si no lo pides, la IA elige por ti.
+
+alucinacion:
+  termino: alucinación
+  corta: Cuando la IA inventa un dato y lo dice con total seguridad.
+  larga: Pasa porque la IA predice palabras que suenan bien, no consulta una fuente confiable. Por eso verificas siempre los datos que importan, como cifras, fechas, nombres y citas.
+
+workflow:
+  termino: workflow
+  corta: Una receta de pasos que n8n sigue sola, de principio a fin.
+  larga: Cada workflow es una lista de cajas unidas por líneas. Tú armas la receta una vez y n8n la repite cuando la necesites.
+
+nodo:
+  termino: nodo
+  corta: Cada caja de un workflow. Hace una sola tarea.
+  larga: Por ejemplo, una caja recibe tu mensaje y otra se lo pasa a la IA. Las líneas entre cajas indican el orden.
+
+credencial:
+  termino: credencial
+  corta: La llave que permite a n8n usar un servicio por ti.
+  larga: Las credenciales las administra Ger. Nunca las cambies ni las copies; si algo falla con una, avísale.
+
+system-message:
+  termino: System Message
+  corta: Las instrucciones fijas que le das al bot antes de que alguien le escriba.
+  larga: Es el lugar donde le dices al bot quién es, qué sabe y qué no debe hacer. El bot lo lee antes de cada pregunta.
+
+bot:
+  termino: bot
+  corta: Un programa que conversa contigo y responde con ayuda de una IA.
+  larga: El bot que haces en este reto responde solo con la información que tú le das, como una política o un reglamento.

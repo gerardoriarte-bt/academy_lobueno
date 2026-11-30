@@ -3,15 +3,15 @@
 import { ChevronDown, LifeBuoy } from "lucide-react";
 import { useState } from "react";
 import { Icon } from "@/components/ui/icon";
-import { RichText } from "@/components/ui/rich-text";
 import { cn } from "@/lib/utils";
 
 /** Desplegable al final del reto, fondo accent-50, los 3 errores más comunes. */
 export function SiAlgoFalla({
-  items,
+  children,
   abierto: abiertoInicial = false,
 }: {
-  items: { titulo: string; texto: string }[];
+  /** La lista de errores, ya renderizada desde el MDX del reto. */
+  children: React.ReactNode;
   abierto?: boolean;
 }) {
   const [abierto, setAbierto] = useState(abiertoInicial);
@@ -33,15 +33,8 @@ export function SiAlgoFalla({
           />
         </button>
       </h2>
-      <div id="si-algo-falla-panel" hidden={!abierto} className="px-5 pb-5">
-        <ul className="space-y-3">
-          {items.map((it) => (
-            <li key={it.titulo}>
-              <span className="font-semibold">{it.titulo}: </span>
-              <RichText texto={it.texto} />
-            </li>
-          ))}
-        </ul>
+      <div id="si-algo-falla-panel" hidden={!abierto} className="space-y-3 px-5 pb-5 [&_ul]:text-neutral-900">
+        {children}
       </div>
     </section>
   );

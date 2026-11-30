@@ -54,7 +54,7 @@ pnpm build          # build de producción (Playwright lo corre solo)
 pnpm test:e2e       # Playwright + axe-core (construye y levanta la app en :3100)
 pnpm lint && pnpm typecheck   # typecheck = next typegen + tsc --noEmit
 pnpm db:migrate     # aplica migraciones
-pnpm content:check  # valida frontmatter de retos + links de recursos
+pnpm content:check  # valida retos (I8), links internos (I9) y externos con lychee; CONTENT_CHECK_EXTERNAL=0 salta los externos
 ```
 
 Si un comando todavía no existe, crealo en el slice que lo necesita y actualizá esta lista.

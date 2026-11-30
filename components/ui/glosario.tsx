@@ -1,13 +1,26 @@
 "use client";
 
 import { Popover } from "radix-ui";
-import { useState } from "react";
-import { GLOSARIO } from "@/lib/fixtures/glosario";
+import { createContext, useContext, useState } from "react";
+import type { Glosario as TipoGlosario } from "@/lib/content/tipos";
+
+const GlosarioContext = createContext<TipoGlosario>({});
+
+/** Entrega el glosario (content/glosario.yml, cargado en el servidor) a los términos de abajo. */
+export function GlosarioProvider({
+  entradas,
+  children,
+}: {
+  entradas: TipoGlosario;
+  children: React.ReactNode;
+}) {
+  return <GlosarioContext.Provider value={entradas}>{children}</GlosarioContext.Provider>;
+}
 
 /** Término de glosario: subrayado punteado → popover de una línea + "Ver más". */
 export function Glosario({ termino }: { termino: string }) {
   const [verMas, setVerMas] = useState(false);
-  const entrada = GLOSARIO[termino];
+  const entrada = useContext(GlosarioContext)[termino];
   if (!entrada) return <>{termino}</>;
   return (
     <Popover.Root onOpenChange={(abierto) => !abierto && setVerMas(false)}>

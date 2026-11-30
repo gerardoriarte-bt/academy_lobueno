@@ -4,34 +4,51 @@ import { Clock, Gauge, LifeBuoy, Tag } from "lucide-react";
 import { useState } from "react";
 import { Icon } from "@/components/ui/icon";
 import { ProgressBar } from "@/components/ui/progress-bar";
+import { GlosarioProvider } from "@/components/ui/glosario";
 import { RichText } from "@/components/ui/rich-text";
 import { CATEGORIA_LABEL, NIVEL_LABEL } from "@/lib/content/taxonomia";
+import type { Glosario, RetoMeta } from "@/lib/content/tipos";
 import { CONTACTO_GER } from "@/lib/fixtures/participante";
-import type { Reto } from "@/lib/fixtures/tipos";
 import { EntregaPanel } from "./entrega-panel";
 import { PasoDesplegable } from "./paso-desplegable";
 import { RecursoApoyo } from "./recurso-apoyo";
 import { SiAlgoFalla } from "./si-algo-falla";
 
 /** Contenido del reto. El avance vive en estado local (V0): no se guarda. */
-export function RetoDetalle({ reto, pasosHechosIniciales }: { reto: Reto; pasosHechosIniciales: string[] }) {
+export function RetoDetalle({
+  reto,
+  pasos,
+  siAlgoFalla,
+  paraIrMasAlla,
+  glosario,
+  pasosHechosIniciales,
+}: {
+  reto: RetoMeta;
+  /** Contenido MDX de cada paso, renderizado en el servidor (mismo orden que `reto.pasos`). */
+  pasos: { id: string; titulo: string; contenido: React.ReactNode }[];
+  siAlgoFalla?: React.ReactNode;
+  paraIrMasAlla?: React.ReactNode;
+  glosario: Glosario;
+  pasosHechosIniciales: string[];
+}) {
   const [hechos, setHechos] = useState<string[]>(pasosHechosIniciales);
   const [abierto, setAbierto] = useState<string | null>(
-    reto.pasos.find((p) => !pasosHechosIniciales.includes(p.id))?.id ?? null,
+    pasos.find((p) => !pasosHechosIniciales.includes(p.id))?.id ?? null,
   );
   const [revisados, setRevisados] = useState<string[]>([]);
-  const total = reto.pasos.length;
+  const total = pasos.length;
   const terminado = hechos.length === total;
 
   function marcarHecho(id: string) {
     setHechos((h) => (h.includes(id) ? h : [...h, id]));
-    const i = reto.pasos.findIndex((p) => p.id === id);
-    const siguiente = reto.pasos[i + 1];
+    const i = pasos.findIndex((p) => p.id === id);
+    const siguiente = pasos[i + 1];
     setAbierto(siguiente ? siguiente.id : null);
     if (siguiente) document.getElementById(`paso-btn-${siguiente.id}`)?.focus();
   }
 
   return (
+    <GlosarioProvider entradas={glosario}>
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
       <div className="min-w-0 space-y-8">
         <header>
@@ -100,7 +117,7 @@ export function RetoDetalle({ reto, pasosHechosIniciales }: { reto: Reto; pasosH
             Pasos
           </h2>
           <ol className="mt-3 space-y-3">
-            {reto.pasos.map((paso, i) => (
+            {pasos.map((paso, i) => (
               <PasoDesplegable
                 key={paso.id}
                 paso={paso}
@@ -121,14 +138,14 @@ export function RetoDetalle({ reto, pasosHechosIniciales }: { reto: Reto; pasosH
           )}
         </section>
 
-        <SiAlgoFalla items={reto.siAlgoFalla} />
+        {siAlgoFalla && <SiAlgoFalla>{siAlgoFalla}</SiAlgoFalla>}
 
-        {reto.paraIrMasAlla && (
+        {paraIrMasAlla && (
           <section aria-labelledby="mas-alla-titulo">
             <h2 id="mas-alla-titulo" className="text-xl font-bold">
               Para ir más allá
             </h2>
-            <p className="mt-2 max-w-[70ch] text-neutral-700">{reto.paraIrMasAlla}</p>
+            <div className="mt-2">{paraIrMasAlla}</div>
           </section>
         )}
       </div>
@@ -159,10 +176,11 @@ export function RetoDetalle({ reto, pasosHechosIniciales }: { reto: Reto; pasosH
             .
           </p>
           <p className="mt-2 text-sm text-neutral-700">
-            <RichText texto="Si ves un error de {{credencial}}, no la cambies: avísale a Ger." />
+            <RichText texto="Si ves un error de [[credencial]], no la cambies: avísale a Ger." />
           </p>
         </section>
       </aside>
     </div>
+    </GlosarioProvider>
   );
 }

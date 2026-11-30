@@ -5,7 +5,8 @@ const PANTALLAS = [
   { nombre: "Inicio", ruta: "/" },
   { nombre: "Catálogo", ruta: "/catalogo" },
   { nombre: "Reto (en curso)", ruta: "/reto/tu-primer-bot" },
-  { nombre: "Reto (bloqueado)", ruta: "/reto/automatiza-un-mail" },
+  { nombre: "Reto (completado, 14 pasos)", ruta: "/reto/prompts-que-sirven" },
+  { nombre: "Reto (próximamente)", ruta: "/reto/automatiza-un-mail" },
   { nombre: "Nivelación", ruta: "/nivelacion" },
   { nombre: "Admin · Personas", ruta: "/admin/personas" },
   { nombre: "Admin · Entregas", ruta: "/admin/entregas" },
@@ -49,7 +50,7 @@ test("axe con el reto desplegado (pasos, Me trabé y Si algo falla abiertos)", a
 
 test("axe con el popover de glosario abierto", async ({ page }) => {
   await page.goto("/reto/tu-primer-bot");
-  await page.getByRole("button", { name: /Paso 1 de 6/ }).click();
+  await page.getByRole("button", { name: /Paso 1 de 7/ }).click();
   await page.getByRole("button", { name: "workflow", exact: true }).click();
   await expect(page.getByText("Una receta de pasos")).toBeVisible();
   await sinViolaciones(page);
@@ -58,8 +59,8 @@ test("axe con el popover de glosario abierto", async ({ page }) => {
 test("teclado: abrir un paso con Enter, marcarlo hecho y se abre el siguiente", async ({ page }) => {
   await page.goto("/reto/tu-primer-bot");
   // El participante de ejemplo ya hizo los pasos 1 y 2: el paso 3 llega abierto.
-  const paso3 = page.getByRole("button", { name: /Paso 3 de 6/ });
-  const paso4 = page.getByRole("button", { name: /Paso 4 de 6/ });
+  const paso3 = page.getByRole("button", { name: /Paso 3 de 7/ });
+  const paso4 = page.getByRole("button", { name: /Paso 4 de 7/ });
   await expect(paso3).toHaveAttribute("aria-expanded", "true");
   await expect(paso4).toHaveAttribute("aria-expanded", "false");
 
@@ -91,17 +92,31 @@ test("el catálogo filtra, usa aria-pressed y muestra el estado vacío", async (
   await expect(page.getByText("Mostrando 4 de 4 retos")).toBeVisible();
 });
 
-test("un reto bloqueado muestra el mensaje de bloqueo y los 4 estados están en texto", async ({ page }) => {
+test("el catálogo filtra por categoría con los retos reales", async ({ page }) => {
+  await page.goto("/catalogo");
+  await page.getByRole("button", { name: "Asistentes" }).click();
+  await expect(page.getByText("Mostrando 1 de 4 retos")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Tu primer bot" })).toBeVisible();
+});
+
+test("un reto en borrador muestra «Próximamente» y los estados están en texto", async ({ page }) => {
   await page.goto("/reto/automatiza-un-mail");
-  await expect(page.getByText("Este reto todavía está bloqueado")).toBeVisible();
-  await expect(page.getByText("Termina el reto 2 para abrirlo.")).toBeVisible();
+  await expect(page.getByText("Este reto todavía no está listo")).toBeVisible();
 
   await page.goto("/catalogo");
-  // El ejemplo no tiene un reto "Disponible" (el reto 3 está bloqueado hasta terminar el 2).
-  for (const texto of ["Completado", "En curso", "Bloqueado"]) {
+  // El ejemplo no tiene un reto "Disponible" ni "Bloqueado": los retos 3 y 4 son borrador.
+  for (const texto of ["Completado", "En curso", "Próximamente"]) {
     await expect(page.getByText(texto, { exact: true }).first()).toBeVisible();
   }
-  await expect(page.getByText("Se abre al terminar «Tu primer bot».")).toBeVisible();
+  await expect(page.getByText("Lo estamos preparando. Pronto podrás hacerlo.").first()).toBeVisible();
+});
+
+test("el reto muestra el contenido real del MDX: Deberías ver, recurso y glosario", async ({ page }) => {
+  await page.goto("/reto/tu-primer-bot");
+  await expect(page.getByRole("heading", { level: 1, name: "Tu primer bot" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Documento de muestra para el bot/ }).first()).toBeVisible();
+  // El paso 3 llega abierto (los pasos 1 y 2 están hechos) y trae su «Deberías ver».
+  await expect(page.getByText("El campo «System Message» con tu texto, sin el ejemplo.")).toBeVisible();
 });
 
 test("nivelación: 10 preguntas, Atrás y resultado en lenguaje humano", async ({ page }) => {

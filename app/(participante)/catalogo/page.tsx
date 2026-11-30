@@ -1,9 +1,18 @@
 import type { Metadata } from "next";
 import { CatalogoClient } from "@/components/retos/catalogo-client";
+import { getRetos } from "@/lib/content/retos";
+import { aMeta } from "@/lib/content/tipos";
+import { estadoDeReto, retoQueFalta } from "@/lib/fixtures/participante";
 
 export const metadata: Metadata = { title: "Catálogo" };
 
 export default function CatalogoPage() {
+  const retos = getRetos().map(aMeta);
+  const items = retos.map((reto) => ({
+    reto,
+    estado: estadoDeReto(reto, retos),
+    retoPrevio: retoQueFalta(reto, retos),
+  }));
   return (
     <div className="space-y-6">
       <header>
@@ -13,7 +22,7 @@ export default function CatalogoPage() {
           qué falta para abrirlos.
         </p>
       </header>
-      <CatalogoClient />
+      <CatalogoClient items={items} />
     </div>
   );
 }
