@@ -10,11 +10,17 @@ actualizado: 2026-12-01
     unique `(user_id, provider)` + tests de carrera y de tokens troceados; proxy, guard y DAL leen
     la sesión con `tokenDeSesionActiva`. Mutación viva equivalente: T2 (orden inverso de candidatos).
   - **S2 · Contenido y catálogo:** mergeado, **sin checker todavía**.
+  - **S4 · Entregas y revisión: CERRADO** (checker 2.ª corrida, I3 I5 I19 I20). Captura a MinIO
+    (bucket privado, URL firmada 60 s, metadatos fuera en JPEG/PNG/WebP sin re-codificar; corpus de
+    420 JPEG reales sin falsos rechazos), cola de revisión real, reenvío vinculado. MinIO local en
+    :54341/:54342 (imagen fijada por digest); `pnpm db:up` crea el bucket. Variables `S3_*` en `.env.local`.
+    Deuda: marcadores JPEG reservados se conservan (sugerido: lista blanca); al quitar EXIF se pierde
+    la orientación (fotos verticales de celular se ven de costado).
   - **S3 · Reto y progreso: CERRADO** (checker 2ª corrida, I4 I5 I6 I7 I17 I21). Progreso por
     `(user, reto, paso_id)`, `lib/unlock` (abre con entrega `enviada` o desbloqueo manual con
     evento, sin bypass del superadmin), entregas mínimas texto/link (imagen = 501 hasta S4),
     «Me trabé», Admin · Personas real. Contacto desde `CONTACTO_ACCESO_EMAIL` (nunca en el repo).
-- **Verificado (checker S3):** lint, typecheck, 196 tests, e2e 5 prod + 52 app, content:check.
+- **Verificado tras mergear S4 (HEAD 5c1316f):** lint, typecheck, 254 tests, e2e 5 prod + 56 app.
 - **Demo local:** `pnpm db:up && pnpm db:migrate && pnpm db:seed && pnpm dev`; migración 0002
   aplicada en `academia`. En dev aparece el aviso de Next «uncached data during prerendering»
   (desde S1, `getUsuario` fuera de `<Suspense>`); el build de producción pasa.
@@ -28,8 +34,9 @@ actualizado: 2026-12-01
    «Tu primer agente», profundización 01 y 05, atajos) y confirmar el retiro de «Tu primer bot».
 2. Con eso: **S2b · Modelo de contenido v2** (schema, `content:check`, componentes; caminos como
    invariante nuevo I26, no I17) + checker. Incluye el checker pendiente de S2.
-3. **S4 · Entregas y revisión** (captura en MinIO, revisión, reenvío; I3 I5 I19 I20): el reto 1
-   nuevo y el 2 actual piden imagen. Test pendiente: entrega aprobada + envío desde otra pestaña → 0 filas.
+3. **S5-mín · Nivelación (toma 1)** (I3, I10, I11, I18): siguiente slice de plataforma para el piloto.
+   Después S6-mín (Personas ya está; falta Acceso + lo que pida el piloto) y deploy a Coolify
+   (MinIO por digest, usuario de servicio no root, TLS en `S3_PUBLIC_ENDPOINT`).
 4. Deudas de S3: `/eventos` sin límite y `recursoUrl` sin validar; Personas muestra los últimos 30
    «Me trabé» (decidir en S6); progreso atado a `id == slug` del archivo.
 5. Del dueño: cliente OAuth de Workspace, `CONTACTO_ACCESO_EMAIL` en producción, OK a E1–E7,
