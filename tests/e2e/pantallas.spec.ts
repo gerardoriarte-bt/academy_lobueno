@@ -103,13 +103,10 @@ test("teclado: abrir un paso con Enter, marcarlo hecho y se abre el siguiente", 
   await expect(page.getByRole("progressbar", { name: /Avance de/ })).toHaveAttribute("aria-valuenow", "3");
 });
 
-test("el catálogo filtra, usa aria-pressed y muestra el estado vacío", async ({ page }) => {
+test("el catálogo filtra con selects y muestra el estado vacío", async ({ page }) => {
   await page.goto("/catalogo");
   await expect(page.getByText("Mostrando 4 de 4 retos")).toBeVisible();
-  const chip = page.getByRole("button", { name: "3 · Avanzado" });
-  await expect(chip).toHaveAttribute("aria-pressed", "false");
-  await chip.click();
-  await expect(chip).toHaveAttribute("aria-pressed", "true");
+  await page.getByLabel("Nivel").selectOption("3");
   await expect(page.getByRole("heading", { name: "Ningún reto coincide con estos filtros" })).toBeVisible();
   await page.getByRole("main").getByRole("button", { name: "Quitar filtros" }).last().click();
   await expect(page.getByText("Mostrando 4 de 4 retos")).toBeVisible();
@@ -117,7 +114,7 @@ test("el catálogo filtra, usa aria-pressed y muestra el estado vacío", async (
 
 test("el catálogo filtra por categoría con los retos reales", async ({ page }) => {
   await page.goto("/catalogo");
-  await page.getByRole("button", { name: "Asistentes" }).click();
+  await page.getByLabel("Categoría").selectOption("asistentes");
   await expect(page.getByText("Mostrando 1 de 4 retos")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Tu primer bot" })).toBeVisible();
 });

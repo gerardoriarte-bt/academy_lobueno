@@ -36,7 +36,7 @@ export function RetoCard({
   return (
     <article
       className={cn(
-        "relative flex flex-col gap-3 rounded-card p-5 sm:p-6",
+        "relative flex h-full flex-col gap-3 rounded-card p-5",
         bloqueado && "border border-dashed border-neutral-300 bg-neutral-50",
         !bloqueado && "bg-neutral-0 hover:bg-neutral-50",
         estado === "en-curso" && (acento ? "border-2 border-accent-600" : "border-2 border-neutral-900"),
@@ -47,8 +47,8 @@ export function RetoCard({
         <p className="text-sm font-medium text-neutral-700">Reto {reto.orden}</p>
         <EstadoBadge estado={estado} acento={acento} />
       </div>
-      <h3 className="text-xl font-bold">{reto.titulo}</h3>
-      <p className={cn(bloqueado ? "text-neutral-700" : "text-neutral-900")}>{reto.resumen}</p>
+      <h3 className="text-lg font-bold sm:text-xl">{reto.titulo}</h3>
+      <p className={cn("line-clamp-3", bloqueado ? "text-neutral-700" : "text-neutral-900")}>{reto.resumen}</p>
       <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-neutral-700">
         <li className="inline-flex items-center gap-1.5">
           <Icon as={Clock} size={16} />
@@ -65,13 +65,13 @@ export function RetoCard({
       </ul>
       {bloqueado ? (
         // TODO(S3): gate server-side (I4). Esto solo refleja el estado.
-        <p className="inline-flex items-start gap-2 text-sm font-medium text-neutral-900">
+        <p className="mt-auto inline-flex items-start gap-2 border-t border-neutral-200 pt-3 text-sm font-medium text-neutral-900">
           {proximamente
             ? "Lo estamos preparando. Pronto podrás hacerlo."
             : `Se abre al terminar${retoPrevio ? ` «${retoPrevio.titulo}»` : " el reto anterior"}.`}
         </p>
       ) : (
-        <div className="mt-1">
+        <div className="mt-auto pt-1">
           <Link
             href={`/reto/${reto.slug}`}
             className={cn(
