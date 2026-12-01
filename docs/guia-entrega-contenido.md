@@ -17,7 +17,7 @@ Un **zip** con las rutas tal cual van en el repo:
 entrega-AAAA-MM-DD/
   CAMBIOS.md                          ← obligatorio (sección 7)
   content/
-    retos/<recorrido>-<orden>-<slug>.mdx
+    retos/<recorrido>-<orden>-<slug>.mdx       ← en rutas: ruta-<ruta>-<orden>-<slug>.mdx
     atajos/<slug>.mdx
     glosario.yml                      ← solo los términos NUEVOS (sección 6)
   public/
@@ -38,6 +38,7 @@ spec y a las guías.
 | Qué | Formato | Ejemplo |
 |---|---|---|
 | Archivo de reto | `content/retos/<recorrido>-<orden 2 dígitos>-<slug>.mdx` | `tronco-comun-02-tu-cuaderno-de-consulta.mdx` |
+| Archivo de reto de una ruta (nivel 3) | `content/retos/ruta-<ruta>-<orden 2 dígitos>-<slug>.mdx` | `ruta-creativa-01-tu-brandbook-en-la-web.mdx` |
 | Archivo de atajo | `content/atajos/<slug>.mdx` | `resumir-un-hilo-en-gmail.mdx` |
 | `id` del reto/atajo | kebab-case, **igual al slug**, nunca cambia | `tu-cuaderno-de-consulta` |
 | `id` de paso | kebab-case, único en todo el archivo, **nunca se reutiliza** | `subir-documentos` |
@@ -61,11 +62,13 @@ tipo: reto
 titulo: Tu cuaderno de consulta                 # corto, sin punto final
 resumen: Una frase con lo que vas a construir.
 para_que_sirve: Una frase con lo que ganas en tu trabajo.
-categoria: documentos-analisis                  # ver tabla de valores
+categorias: [documentos-analisis]               # 1 a 3, ver tabla de valores; la primera es la principal
 nivel: 1                                        # 1 | 2 | 3
 areas: [todas]                                  # [todas] o lista de áreas, sin mezclar
-recorrido: tronco-comun                         # tronco-comun | profundizacion | area
-orden: 2                                        # posición dentro del recorrido
+recorrido: tronco-comun                         # tronco-comun | profundizacion | ruta
+# ruta: creativa                                # SOLO si recorrido es ruta (nivel 3): id kebab de la ruta
+orden: 2                                        # posición dentro del recorrido (o de la ruta)
+# requiere_equipo: mac-apple                    # opcional: hoy solo mac-apple; se muestra como requisito
 duracion_min: 40                                # 30 a 60
 herramientas: [notebooklm]
 version: 1
@@ -111,9 +114,11 @@ para_aprender_mas:                              # lecturas opcionales (puede omi
 
 | Campo | Valores |
 |---|---|
-| `categoria` | `prompts-criterio` · `asistentes` · `automatizacion` · `documentos-analisis` · `contenido-creatividad` |
+| `categorias` (lista, 1 a 3) | `prompts-criterio` · `asistentes` · `automatizacion` · `documentos-analisis` · `contenido-creatividad` |
 | `areas` / `aplicaciones[].area` | `todas` (solo en `areas`) · `marketing` · `pm` · `comunicaciones` · `creativos` · `legal` · `arquitectura` |
-| `recorrido` | `tronco-comun` · `profundizacion` · `area` |
+| `recorrido` | `tronco-comun` · `profundizacion` · `ruta` |
+| `ruta` | id kebab libre (p. ej. `creativa`). Cada ruta tiene su propio `orden` 1, 2, 3… y se desbloquea en ese orden |
+| `requiere_equipo` | `mac-apple` |
 | tipo de recurso | `guia` · `video` · `plantilla` · `documento` · `herramienta` · `externo` |
 | `idioma` | `en` (omitir si es español) |
 | `herramientas` | texto libre en kebab-case: `gemini`, `notebooklm`, `gems`, `workspace-studio`, `n8n`, `claude-code`, `chatgpt`… |
@@ -122,7 +127,10 @@ para_aprender_mas:                              # lecturas opcionales (puede omi
 
 - `verificado: pendiente` → el reto aparece como «Próximamente» y no se puede abrir.
   Con fecha de hace más de 120 días, `content:check` avisa.
-- **Nivel 1 o 2:** ningún material ni lectura con `requiere_codigo: true`.
+- **Nivel 1 o 2:** ningún material ni lectura con `requiere_codigo: true`, y **nada se instala**.
+- **Nivel 3:** se puede instalar (D10), siempre pidiéndoselo a Claude Code, sin permisos de
+  administrador y explicando cada comando. Los repositorios recomendados ya los aprobó Ger (D11).
+- `recorrido: ruta` exige `ruta`; los `orden` de una misma ruta no se repiten.
 - Las `url` son `https://…` o rutas que **existen** en `public/` (si la ruta no está en el zip, falla).
 - Cada material lleva `para_que`.
 

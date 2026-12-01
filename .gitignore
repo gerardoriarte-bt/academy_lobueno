@@ -47,3 +47,6 @@ next-env.d.ts
 
 # worktrees de agentes
 /.claude/worktrees/
+
+# Zips de contenido del dueño (se integran a mano, no se versionan)
+/_entregas/

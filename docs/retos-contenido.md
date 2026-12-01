@@ -41,7 +41,10 @@ Los retos se diseñan con lo que el grupo tiene de verdad:
   administra Ger → retos de asistentes y automatización.
 
 Reglas:
-- Ningún reto le pide a la persona que pague, cree API keys o instale nada.
+- Ningún reto le pide a la persona que pague o cree API keys.
+- **Instalar:** prohibido en nivel 1 y 2. Desde el nivel 3 se permite (D10), siempre con Claude Code,
+  sin permisos de administrador y explicando cada comando; nadie instala en el computador de otro.
+  Los repositorios que recomienda un reto ya los aprobó Ger (D11).
 - Cuando se pueda, el reto enseña el **patrón** y no la marca ("un asistente que responde
   con un documento"), para que sirva con cualquier modelo.
 

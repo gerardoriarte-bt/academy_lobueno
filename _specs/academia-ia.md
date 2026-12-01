@@ -62,13 +62,16 @@ estado: aprobado (2026-11-30, después del challenger; B1–B7 → invariantes, 
 | D6 | **Zona horaria `America/Bogota`**, semana de lunes a domingo, en todos los KPIs, alertas y "hace N días". |
 | D7 | **El superadmin queda fuera de los KPIs y las alertas** (también hace los retos). No existe "re-bloquear" en v1. |
 | D8 | Archivos de retos: `content/retos/<recorrido>-<orden>-<slug>.mdx`. El área del usuario sale de P1 de la toma más reciente, mapeada a `lib/content/taxonomia.ts` ("Project management" → `pm`, "Otra" → sin rama: ve solo retos `areas: [todas]`). |
+| D10 | **Instalar está permitido desde el nivel 3** (dueño, 2026-12-01), para dar autonomía: siempre a través de Claude Code, sin permisos de administrador y explicando cada comando. Nadie instala nada en el computador de otra persona; los requisitos centrales (cuentas, licencias, usuarios de n8n, equipo de Vercel) los resuelve Ger una vez para todos. En nivel 1 y 2 sigue prohibido instalar. |
+| D11 | **Un repositorio o herramienta que recomienda un reto ya pasó por la aprobación de Ger** (dueño, 2026-12-01): la plataforma no agrega bloqueos ni avisos extra por instalarlo. |
+| D12 | **Varias categorías por reto y rutas de nivel 3** (dueño, 2026-12-01): `categorias` es una lista (1 a 3) y el catálogo filtra por cualquiera de ellas. Los retos de nivel 3 se agrupan en **rutas** (`recorrido: ruta` + `ruta: <id>`, p. ej. `creativa`), con `orden` y desbloqueo dentro de cada ruta; las rutas se abren al terminar el tronco común. Opcional `requiere_equipo` (p. ej. `mac-apple`) para mostrar el requisito; filtrar por equipo queda para después. Se implementa en S2b. |
 
 ### Pendientes (resolver antes del slice indicado)
 
 | # | Decisión | Recomendación por defecto | Antes de |
 |---|---|---|---|
 | D3 | ¿El feedback puede ser anónimo? | Sí, opcional en cada envío, sin ningún vínculo con la persona (I14). "Me trabé" nunca es anónimo: Ger necesita saber a quién ayudar. | S7 |
-| D9 | ¿Dónde van los backups diarios de Postgres y MinIO, fuera del VPS? (B8) | Backups programados de Coolify a un S3 externo (R2 o Backblaze) | **Piloto (9-dic)**: sin restauración probada no se lanza |
+| D9 | ¿Dónde van los backups diarios de Postgres y MinIO, fuera del VPS? (B8) | Backups programados de Coolify a un S3 externo (R2 o Backblaze) | **Ya no bloquea el piloto** (dueño, 2026-12-01: "lo resolvemos cuando empiecen a usarlo"); deuda a resolver con el uso real |
 
 ## 2. Slices
 
