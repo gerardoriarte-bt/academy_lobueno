@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
  * es el único rojo de la pantalla y siempre dice «lo próximo». Secundario: filete en tinta.
  */
 export const buttonVariants = cva(
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-input px-5 text-base font-semibold transition-colors duration-150 ease-out disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-600 disabled:border-neutral-200",
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-input px-5 text-base font-semibold disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-600 disabled:border-neutral-200",
   {
     variants: {
       variant: {
