@@ -17,6 +17,11 @@ function pasoTexto(p: FilaPersona): string {
   return `Paso ${p.pasoActual.numero} de ${p.pasoActual.total} · ${p.pasoActual.titulo}`;
 }
 
+function nivelTexto(p: FilaPersona): string {
+  if (p.situacion === "sin_ingreso") return "—";
+  return p.nivel ? `${p.nivel} · ${p.area}` : "Sin nivelación";
+}
+
 function trabeTexto(t: FilaMeTrabe | null, ahora: Date): string {
   if (!t) return "Ninguno";
   return `${haceTexto(t.creadoEn, ahora)} · ${t.pasoTitulo} · «${t.motivo}»`;
@@ -28,6 +33,8 @@ export default async function PersonasPage() {
   await requireSuperadmin();
   const ahora = new Date();
   const [personas, trabes] = await Promise.all([listarPersonas(), listarMeTrabe({ limite: 30 })]);
+
+  const tareas = personas.filter((p) => p.tarea);
 
   return (
     <div className="space-y-10">
@@ -50,6 +57,7 @@ export default async function PersonasPage() {
               <thead className="bg-neutral-100 text-sm text-neutral-900">
                 <tr>
                   <th scope="col" className="px-4 py-3 font-semibold">Persona</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">Nivel y área</th>
                   <th scope="col" className="px-4 py-3 font-semibold">Reto actual</th>
                   <th scope="col" className="px-4 py-3 font-semibold">Paso actual</th>
                   <th scope="col" className="px-4 py-3 font-semibold">Última actividad</th>
@@ -64,6 +72,7 @@ export default async function PersonasPage() {
                       {p.nombre}
                       <span className="block text-sm font-normal text-neutral-700">{p.email}</span>
                     </th>
+                    <td className="px-4 py-3">{nivelTexto(p)}</td>
                     <td className="px-4 py-3">{retoTexto(p)}</td>
                     <td className="px-4 py-3">{pasoTexto(p)}</td>
                     <td className="px-4 py-3">{p.ultimaActividad ? haceTexto(p.ultimaActividad, ahora) : "Sin actividad"}</td>
@@ -87,6 +96,10 @@ export default async function PersonasPage() {
                 <h2 className="text-lg font-bold">{p.nombre}</h2>
                 <p className="text-sm text-neutral-700">{p.email}</p>
                 <dl className="mt-3 space-y-2 text-sm">
+                  <div>
+                    <dt className="font-semibold">Nivel y área</dt>
+                    <dd>{nivelTexto(p)}</dd>
+                  </div>
                   <div>
                     <dt className="font-semibold">Reto actual</dt>
                     <dd>{retoTexto(p)}</dd>
@@ -113,6 +126,25 @@ export default async function PersonasPage() {
             ))}
           </ul>
         </>
+      )}
+
+      {tareas.length > 0 && (
+        <section aria-labelledby="tareas-titulo" className="space-y-3">
+          <h2 id="tareas-titulo" className="text-2xl font-bold">
+            Tareas que quieren que la IA haga
+          </h2>
+          <p className="text-neutral-700">Lo que cada persona contó al final de la nivelación. Solo lo ves tú.</p>
+          <ul className="space-y-3">
+            {tareas.map((p) => (
+              <li key={p.email} className="rounded-card border border-neutral-200 bg-neutral-0 p-4">
+                <p className="font-semibold text-neutral-900">
+                  {p.nombre} · {p.area}
+                </p>
+                <p className="mt-1 whitespace-pre-line text-neutral-900">{p.tarea}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
 
       <section aria-labelledby="trabes-titulo" className="space-y-3">

@@ -23,6 +23,11 @@ vi.mock("next/headers", () => {
     headers: async () => new Headers({ host: "localhost:3100" }),
   };
 });
+// El detalle del reto usa el router de Next: fuera de la app se sirve uno de mentira (solo para renderizar).
+vi.mock("next/navigation", async (original) => ({
+  ...(await original<typeof import("next/navigation")>()),
+  useRouter: () => ({ refresh() {}, push() {}, replace() {} }),
+}));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 // `connection()` solo existe dentro de una request de Next: aquí no hay ninguna.
 vi.mock("next/server", async (original) => ({ ...(await original<typeof import("next/server")>()), connection: async () => {} }));
@@ -196,14 +201,29 @@ describe("I4 · la PÁGINA del reto niega el contenido a quien no lo tiene desbl
     expect(await html("automatiza-un-mail")).toContain("Este reto todavía no está listo");
   });
 
-  it("un SUPERADMIN sin desbloqueo manual también ve «Este reto todavía está bloqueado» en el reto 2 (D7)", async () => {
-    const admin = await personaConSesion("ger@academia.test", "superadmin");
+  it("un SUPERADMIN sin desbloqueo manual ni nivelación abre el reto 2 y el borrador (D7); un participante no", async () => {
+    const admin = await personaConSesion("ger@academia.test", "superadmin", { nivelar: false });
     estado.token = admin.token;
     cookiesActuales.cookies = { "next-auth.session-token": admin.token };
-    const bloqueado = await html(R2.slug);
-    expect(bloqueado).toContain("Este reto todavía está bloqueado");
-    expect(bloqueado).not.toContain("Marcar como hecho");
-    expect(bloqueado).not.toContain(R2.pasos[0].titulo);
+    // Abierto = la página devuelve el detalle del reto (con sus pasos), no el aviso de bloqueo.
+    // El MDX es asíncrono y no se puede renderizar fuera de Next: se inspecciona el árbol de elementos.
+    const arbol = async (slug: string) => {
+      const { default: Pagina } = await import("../../app/(participante)/reto/[slug]/page.tsx");
+      return JSON.stringify(await Pagina({ params: Promise.resolve({ slug }) } as never));
+    };
+    const abierto = await arbol(R2.slug);
+    expect(abierto).not.toContain("Este reto todavía está bloqueado");
+    expect(abierto).toContain(R2.pasos[0].titulo);
+    const borrador = await arbol("automatiza-un-mail");
+    expect(borrador).not.toContain("Este reto todavía no está listo");
+    expect(borrador).toContain("automatiza-un-mail");
+
+    const ana = await personaConSesion("ana@academia.test");
+    estado.token = ana.token;
+    cookiesActuales.cookies = { "next-auth.session-token": ana.token };
+    const negado = await html(R2.slug);
+    expect(negado).toContain("Este reto todavía está bloqueado");
+    expect(negado).not.toContain(R2.pasos[0].titulo);
   });
 
   it("el correo de contacto de la página sale de CONTACTO_ACCESO_EMAIL; sin la variable no se escribe ningún correo", async () => {

@@ -18,10 +18,27 @@ export async function conBase<T>(fn: (sql: postgres.Sql) => Promise<T>): Promise
 export const emailUnico = (prefijo: string) =>
   `${prefijo}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}@academia.test`;
 
-/** Inicia sesión con el proveedor de pruebas (mismo gate que Google). Devuelve a dónde redirige. */
+/**
+ * Siembra la toma 1 de la nivelación DIRECTO en la base para que los e2e de S1–S4 pasen el gate (I18)
+ * sin debilitarlo. Los e2e de la nivelación en sí usan `{ nivelar: "0" }` y hacen la encuesta de verdad.
+ */
+export async function nivelarEnBase(email: string) {
+  await conBase(async (sql) => {
+    await sql`insert into nivelacion_tomas (user_id, toma, respuestas, cuestionario_version, scoring_version, nivel, uso, criterio, area)
+      select id, 1, ${sql.json({ P1: "marketing", P2: "nunca", P3: [], P4: "tal-cual", P5: "no", P6: "no-se-que-es", P7: "envio", P8: "3", P9: "no-se-empezar" })},
+        '1', '1', 1, 0, 0, 'marketing' from users where email = ${email.trim().toLowerCase()}
+      on conflict do nothing`;
+  });
+}
+
+/** Inicia sesión con el proveedor de pruebas (mismo gate que Google). Devuelve a dónde redirige. `nivelar: "0"` no siembra la toma 1. */
 export async function entrarComo(context: BrowserContext, email: string, extra: Record<string, string> = {}) {
-  const r = await context.request.post("/api/test-login", { form: { email, ...extra }, maxRedirects: 0 });
+  const { nivelar, ...form } = extra;
+  const r = await context.request.post("/api/test-login", { form: { email, ...form }, maxRedirects: 0 });
   if (r.status() >= 500) throw new Error(`test-login falló con ${r.status()}`);
+  if (nivelar !== "0" && r.status() < 400 && new URL(r.headers()["location"] ?? "http://x/").pathname === "/") {
+    await nivelarEnBase(email);
+  }
   return { status: r.status(), destino: new URL(r.headers()["location"] ?? "http://x/").pathname };
 }
 
