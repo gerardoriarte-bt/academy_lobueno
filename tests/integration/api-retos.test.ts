@@ -261,3 +261,24 @@ describe("I17 · eventos de uso que avisa el cliente", () => {
     expect(await getDb().select().from(events).where(eq(events.tipo, "desbloqueo_manual"))).toHaveLength(0);
   });
 });
+
+describe("I22 / I24 · la API de reto lee la sesión con la misma regla que el resto (token troceado en `.N` desordenados)", () => {
+  it("cookie de sesión partida en .2, .0, .1 (en ese orden) y con una cookie basura antepuesta: la sesión vale", async () => {
+    const p = await personaConSesion("ana@academia.test");
+    const t = p.token;
+    const a = Math.floor(t.length / 3);
+    const partes = [t.slice(0, a), t.slice(a, 2 * a), t.slice(2 * a)];
+    const cookie = [
+      "__Secure-next-auth.session-token=basura-que-no-es-una-sesion",
+      `next-auth.session-token.2=${partes[2]}`,
+      `next-auth.session-token.0=${partes[0]}`,
+      `next-auth.session-token.1=${partes[1]}`,
+    ].join("; ");
+    const r = await llamar("pasos", R1, { cookie, pasoId: PASO_R1, cuerpo: { hecho: true, intento: uuid() } });
+    expect(r.status).toBe(200);
+    expect(await getDb().select().from(progresoPasos)).toHaveLength(1);
+    // Y el mismo trozo sin las demás partes no es una sesión.
+    const sola = await llamar("pasos", R1, { cookie: `next-auth.session-token.0=${partes[0]}`, pasoId: PASO_R1, cuerpo: { hecho: true, intento: uuid() } });
+    expect(sola.status).toBe(401);
+  });
+});

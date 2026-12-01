@@ -1,6 +1,6 @@
 import { CONTACTO_GER } from "../contacto.ts";
 import { retosDelCatalogo, puedeAbrir } from "../unlock/index.ts";
-import { tokenDesdeCookieHeader, usuarioDesdeToken, type UsuarioSesion } from "../auth/sesion.ts";
+import { cookiesDesdeHeader, tokenDeSesionActiva, usuarioDesdeToken, type UsuarioSesion } from "../auth/sesion.ts";
 import type { RetoMeta } from "../content/tipos.ts";
 
 export const sinCache = { "cache-control": "no-store" };
@@ -11,7 +11,7 @@ export function respuesta(cuerpo: Record<string, unknown>, status: number) {
 
 /** Sesión de la request (la base se lee en cada llamada: I22). */
 export async function usuarioDeLaRequest(request: Request): Promise<UsuarioSesion | null> {
-  return usuarioDesdeToken(tokenDesdeCookieHeader(request.headers.get("cookie")));
+  return usuarioDesdeToken(await tokenDeSesionActiva(cookiesDesdeHeader(request.headers.get("cookie"))));
 }
 
 /**
