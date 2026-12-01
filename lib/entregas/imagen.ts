@@ -4,7 +4,7 @@
  *   `Content-Type` que manda el cliente.
  * - Se recorre la estructura del archivo; si no cierra, se rechaza.
  * - Se QUITAN los metadatos a mano: EXIF/XMP/comentarios (JPEG), eXIf/tEXt/zTXt/iTXt/tIME (PNG) y
- *   EXIF/XMP (WebP, ajustando la cabecera VP8X y el tamaño RIFF). Lo que no se reconoce, se descarta.
+ *   todo chunk fuera de la lista blanca (WebP, ajustando la cabecera VP8X y el tamaño RIFF). Lo que no se reconoce, se descarta.
  *   Los píxeles no se tocan: no se re-codifica nada.
  */
 
@@ -55,6 +55,7 @@ class Danado extends Error {}
 function limpiarJpeg(a: Uint8Array): Uint8Array {
   const salida: Uint8Array[] = [a.subarray(0, 2)]; // SOI
   let i = 2;
+  let vistoSos = false;
   while (true) {
     if (i + 1 >= a.length) throw new Danado();
     if (a[i] !== 0xff) throw new Danado();
@@ -73,28 +74,16 @@ function limpiarJpeg(a: Uint8Array): Uint8Array {
     }
     if (marcador === 0xd8) throw new Danado(); // SOI repetido
     if (marcador === 0xd9) {
-      // EOI antes de la imagen.
-      throw new Danado();
+      // EOI de la imagen principal: se corta AQUÍ. Todo lo que siga (una 2.ª imagen de un MPO,
+      // miniaturas, datos pegados) se descarta.
+      if (!vistoSos) throw new Danado();
+      salida.push(a.subarray(i, i + 2));
+      return unir(salida);
     }
     if (i + 3 >= a.length) throw new Danado();
     const largo = (a[i + 2] << 8) | a[i + 3];
     if (largo < 2 || i + 2 + largo > a.length) throw new Danado();
     const segmento = a.subarray(i, i + 2 + largo);
-
-    if (marcador === 0xda) {
-      // SOS: desde acá viene la imagen comprimida. Se conserva hasta el ÚLTIMO EOI y se descarta
-      // cualquier cola (datos pegados después de la imagen).
-      let fin = -1;
-      for (let j = a.length - 2; j > i + 2 + largo; j--) {
-        if (a[j] === 0xff && a[j + 1] === 0xd9) {
-          fin = j + 2;
-          break;
-        }
-      }
-      if (fin === -1) throw new Danado();
-      salida.push(segmento, a.subarray(i + 2 + largo, fin));
-      return unir(salida);
-    }
 
     const esApp = marcador >= 0xe0 && marcador <= 0xef;
     const esComentario = marcador === 0xfe;
@@ -102,7 +91,7 @@ function limpiarJpeg(a: Uint8Array): Uint8Array {
     if (esComentario) conservar = false;
     else if (esApp) {
       // JFIF (APP0), perfil de color ICC (APP2 "ICC_PROFILE") y Adobe (APP14, define el color).
-      // Todo lo demás (EXIF/XMP en APP1, IPTC en APP13, MPF, miniaturas) se va.
+      // Todo lo demás (EXIF/XMP en APP1, IPTC en APP13, MPF, miniaturas) se va, también entre scans.
       if (marcador === 0xe0) conservar = ascii(a, i + 4, 4) === "JFIF";
       else if (marcador === 0xe2) conservar = ascii(a, i + 4, 11) === "ICC_PROFILE";
       else if (marcador === 0xee) conservar = ascii(a, i + 4, 5) === "Adobe";
@@ -110,6 +99,21 @@ function limpiarJpeg(a: Uint8Array): Uint8Array {
     }
     if (conservar) salida.push(segmento);
     i += 2 + largo;
+
+    if (marcador === 0xda) {
+      vistoSos = true;
+      // Datos entrópicos: se copian tal cual hasta el próximo marcador de verdad (se saltan
+      // FF00 = byte 0xFF escapado, los RSTn y los 0xFF de relleno). Ahí el bucle decide:
+      // otro scan, tablas, APPn/COM que se descartan, o el EOI.
+      let j = i;
+      while (true) {
+        if (j + 1 >= a.length) throw new Danado();
+        if (a[j] === 0xff && a[j + 1] !== 0x00 && a[j + 1] !== 0xff && !(a[j + 1] >= 0xd0 && a[j + 1] <= 0xd7)) break;
+        j++;
+      }
+      salida.push(a.subarray(i, j));
+      i = j;
+    }
   }
 }
 
@@ -142,6 +146,10 @@ function limpiarPng(a: Uint8Array): Uint8Array {
 
 /* ------------------------------------------------------------------ WebP */
 
+// Lista blanca: solo lo que hace falta para pintar la imagen. EXIF, XMP y cualquier chunk
+// desconocido se descartan.
+const WEBP_CONSERVAR = new Set(["VP8X", "VP8 ", "VP8L", "ALPH", "ANIM", "ANMF", "ICCP"]);
+
 function limpiarWebp(a: Uint8Array): Uint8Array {
   const vista = new DataView(a.buffer, a.byteOffset, a.byteLength);
   const tamanoRiff = vista.getUint32(4, true);
@@ -157,7 +165,7 @@ function limpiarWebp(a: Uint8Array): Uint8Array {
     const conRelleno = 8 + largo + (largo % 2);
     if (i + 8 + largo > fin) throw new Danado();
     const fin_chunk = Math.min(i + conRelleno, fin);
-    if (tipo === "EXIF" || tipo === "XMP ") {
+    if (!WEBP_CONSERVAR.has(tipo)) {
       i += conRelleno;
       continue;
     }

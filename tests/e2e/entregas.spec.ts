@@ -26,6 +26,7 @@ test("S4 · captura → Ger pide un ajuste → reenvío → Ger aprueba, de punt
   browser,
   context,
 }) => {
+  test.setTimeout(90_000); // dos personas, tres cargas de imagen y axe en cada pantalla
   const email = await personaEnReto2(context);
   const prefijo = email.split("@")[0];
 

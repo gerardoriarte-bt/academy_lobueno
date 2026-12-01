@@ -4,6 +4,7 @@ import { getDb } from "../../db/index.ts";
 import { entregas, events } from "../../db/schema.ts";
 import { entregaVigente, enviarEntrega } from "../../lib/entregas/index.ts";
 import { listarColaRevision, revisarEntrega } from "../../lib/entregas/revision.ts";
+import { urlFirmada } from "../../lib/storage/index.ts";
 import { puedeAbrir, retosDelCatalogo } from "../../lib/unlock/index.ts";
 import { cerrarDb, limpiarBase, personaConSesion, retoDePrueba, uuid } from "../helpers/db.ts";
 import { aBlob, pngConMetadatos } from "../helpers/imagenes.ts";
@@ -61,6 +62,20 @@ describe("I20 · revisión de Ger: enviada → aprobada | ajuste_pedido", () => 
     const evs = await eventosDe("entrega_revisada");
     expect(evs).toHaveLength(1);
     expect(evs[0]).toMatchObject({ userId: ana.userId, retoId: R1, props: { resultado: "aprobada", admin_id: ger.userId, entrega_id: e.id } });
+  });
+
+  it("aprobar CON comentario lo guarda (y el participante lo ve)", async () => {
+    const { ana, ger, e } = await escenario();
+    expect(await revisarEntrega({ adminId: ger.userId, entregaId: e.id, resultado: "aprobada", comentario: "  Muy buen prompt  " })).toEqual({ ok: true });
+    expect((await filasDe(ana))[0]).toMatchObject({ estado: "aprobada", comentario: "Muy buen prompt" });
+    expect(await entregaVigente(ana.userId, R1)).toMatchObject({ estado: "aprobada", comentario: "Muy buen prompt" });
+  });
+
+  it("la base rechaza una fila que viola `entregas_revision_coherente` (revisada sin fecha, o enviada con fecha)", async () => {
+    const { ger, e } = await escenario();
+    await expect(getDb().update(entregas).set({ estado: "aprobada" }).where(eq(entregas.id, e.id))).rejects.toThrow();
+    await expect(getDb().update(entregas).set({ revisadaEn: new Date(), revisadaPor: ger.userId }).where(eq(entregas.id, e.id))).rejects.toThrow();
+    expect((await getDb().select().from(entregas).where(eq(entregas.id, e.id)))[0].estado).toBe("enviada");
   });
 
   it("pedir ajuste: guarda el comentario de Ger, la persona lo ve en su reto y el evento dice `ajuste_pedido`", async () => {
@@ -243,11 +258,31 @@ describe("I5 · enviar es idempotente también con la entrega ya revisada", () =
     const otraPestana = uuid();
     expect((await enviarCaptura(otraPestana)).status).toBe(200);
     expect(await getDb().select().from(entregas).where(eq(entregas.retoSlug, R2))).toHaveLength(1);
-    expect(await objetoExiste(`entregas/${ana.userId}/${otraPestana}.png`)).toBe(false);
     expect(await claves()).toEqual([captura.contenido]);
     // Y reintentar el MISMO intento de la captura original no borra su objeto.
     expect((await enviarCaptura(primera)).status).toBe(200);
     expect(await objetoExiste(captura.contenido)).toBe(true);
+  });
+});
+
+describe("I20 · el objeto de una entrega existente NUNCA se sobrescribe", () => {
+  it("aprobada + MISMO intento con OTRA imagen: el objeto servido es idéntico byte a byte", async () => {
+    const ana = await personaConSesion("ana@academia.test");
+    const ger = await personaConSesion("ger@academia.test", "superadmin");
+    await entregarR1(ana);
+    const intento = uuid();
+    const original = pngConMetadatos();
+    expect(await enviarEntrega({ userId: ana.userId, reto: reto(R2), archivo: original, intento })).toEqual({ ok: true, creada: true });
+    const [f] = await getDb().select().from(entregas).where(eq(entregas.retoSlug, R2));
+    const leer = async () => new Uint8Array(await (await fetch(await urlFirmada(f.contenido))).arrayBuffer());
+    const antes = await leer();
+    await revisarEntrega({ adminId: ger.userId, entregaId: f.id, resultado: "aprobada" });
+
+    const otra = pngConMetadatos({ relleno: 4096 }); // otra imagen distinta
+    expect(await enviarEntrega({ userId: ana.userId, reto: reto(R2), archivo: otra, intento })).toEqual({ ok: true, creada: false });
+    expect(Buffer.from(await leer()).equals(Buffer.from(antes))).toBe(true);
+    expect(await claves()).toEqual([f.contenido]);
+    expect(await getDb().select().from(entregas).where(eq(entregas.retoSlug, R2))).toHaveLength(1);
   });
 });
 

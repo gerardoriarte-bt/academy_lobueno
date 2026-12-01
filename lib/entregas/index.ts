@@ -35,7 +35,7 @@ type RetoParaEntrega = RetoRef & { entrega: { tipo: "imagen" | "link" | "texto" 
  * `entrega_enviada`. Si la última entrega está `enviada` o `aprobada` no se crea otra; solo tras
  * «pedir ajuste» se crea una NUEVA vinculada a la anterior, sin tocarla (I20).
  * Una imagen se valida por contenido, se le quitan los metadatos y se guarda en el bucket
- * privado con una clave derivada del intento (I19).
+ * privado con una clave única por subida (I19, I20).
  */
 export async function enviarEntrega(
   entrada: { userId: string; reto: RetoParaEntrega; contenido?: string; archivo?: Uint8Array | null; intento: string },
@@ -57,8 +57,9 @@ export async function enviarEntrega(
         motivo: v.motivo === "vacia" ? "archivo_requerido" : v.motivo === "muy_grande" ? "archivo_muy_grande" : v.motivo,
       };
     }
-    // La clave sale del intento: reintentar el mismo intento escribe el mismo objeto.
-    imagen = { clave: `entregas/${userId}/${intento}.${EXTENSION_POR_FORMATO[v.formato]}`, mime: v.mime, bytes: v.bytes };
+    // Clave ÚNICA por subida: nunca se sobrescribe el objeto de una entrega existente (I20), ni siquiera
+    // reintentando el mismo intento. Si la subida resulta duplicada, el objeto se borra al final.
+    imagen = { clave: `entregas/${userId}/${crypto.randomUUID()}.${EXTENSION_POR_FORMATO[v.formato]}`, mime: v.mime, bytes: v.bytes };
     contenido = imagen.clave;
   } else {
     if (!contenido) return { ok: false, motivo: "vacia" };

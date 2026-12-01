@@ -23,7 +23,7 @@ function crc32(bytes: Uint8Array): number {
   return (c ^ 0xffffffff) >>> 0;
 }
 
-const texto = (s: string) => new TextEncoder().encode(s);
+export const texto = (s: string) => new TextEncoder().encode(s);
 export const unir = (...partes: Uint8Array[]): Uint8Array => {
   const salida = new Uint8Array(partes.reduce((n, p) => n + p.length, 0));
   let pos = 0;
@@ -34,7 +34,7 @@ export const unir = (...partes: Uint8Array[]): Uint8Array => {
   return salida;
 };
 const u32be = (n: number) => new Uint8Array([(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255]);
-const u32le = (n: number) => new Uint8Array([n & 255, (n >>> 8) & 255, (n >>> 16) & 255, (n >>> 24) & 255]);
+export const u32le = (n: number) => new Uint8Array([n & 255, (n >>> 8) & 255, (n >>> 16) & 255, (n >>> 24) & 255]);
 
 function chunkPng(tipo: string, datos: Uint8Array): Uint8Array {
   const cuerpo = unir(texto(tipo), datos);
@@ -60,7 +60,7 @@ export function pngConMetadatos(opciones: { relleno?: number } = {}): Uint8Array
   );
 }
 
-const marcador = (m: number, datos: Uint8Array) => unir(new Uint8Array([0xff, m, ((datos.length + 2) >> 8) & 255, (datos.length + 2) & 255]), datos);
+export const marcador = (m: number, datos: Uint8Array) => unir(new Uint8Array([0xff, m, ((datos.length + 2) >> 8) & 255, (datos.length + 2) & 255]), datos);
 
 /** JPEG estructuralmente válido con JFIF, APP1/EXIF con GPS, APP1/XMP, APP13, un comentario y una cola. */
 export function jpegConExif(): Uint8Array {
@@ -83,7 +83,7 @@ export function jpegConExif(): Uint8Array {
 
 export const SCAN_JPEG = new Uint8Array([0x12, 0x34, 0x56, 0x78, 0x9a]);
 
-function chunkWebp(tipo: string, datos: Uint8Array): Uint8Array {
+export function chunkWebp(tipo: string, datos: Uint8Array): Uint8Array {
   return unir(texto(tipo), u32le(datos.length), datos, datos.length % 2 ? new Uint8Array(1) : new Uint8Array(0));
 }
 
