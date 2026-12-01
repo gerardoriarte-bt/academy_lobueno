@@ -5,4 +5,4 @@ abrir código**.
 
 | Hilo | Estado | Actualizado | Decisión pendiente |
 |---|---|---|---|
-| [academia-v1](academia-v1.md) | S1, S3, S4 cerrados; S5-mín y S2b mergeados sin checker (decisión del dueño); 17 retos cargados | 2026-12-01 | S5b evaluación inicial; revisar borradores; AWS |
+| [academia-v1](academia-v1.md) | Demo en línea en academy.lobueno.co (AWS); plataforma con 17 retos, evaluación v3 y diseño Lo Bueno | 2026-12-01 | Verificar tronco común; Google OAuth → producción |

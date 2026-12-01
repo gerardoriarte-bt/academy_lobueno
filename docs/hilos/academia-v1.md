@@ -2,28 +2,31 @@
 actualizado: 2026-12-01
 
 ## Dónde quedó
-- **Rama `claude/feature/academia-ia-v1`**: S1, S3 y S4 cerrados por checker. **S5-mín (nivelación toma 1)
-  y S2b (modelo de contenido v2 + contenido del dueño) mergeados SIN cierre de checker**: el dueño
-  canceló las corridas por exceso de rigor (2026-12-01). Verificado tras integrar: lint, typecheck,
-  421 tests, e2e 5 prod + 66 app, `content:check` 0 errores (3 avisos: reto de 90 min y 2 videos).
-  - Checker S5 1.ª corrida: I10, I11, I18 cerrados; los 3 huecos que dejó se arreglaron con tests
-    (I3 encuesta ajena, D7/I22 rol degradado, trigger solo cascada real). 2.ª corrida cancelada.
-  - Checker S2b cancelado al 15 %. I26 (caminos) e I27 (no re-bloquear) solo con las mutaciones del maker.
-- **Contenido:** 17 retos (tronco 4, agentes 6, creativa 4, proyectos 3), todos `verificado: pendiente`.
-  Tronco 02, 03, glosario faltante y plantilla de diseño de agentes son **borradores de Claude** para
-  revisión del dueño (`VERIFICAR` en el MDX). Demo local con `CONTENIDO_PENDIENTE_ABIERTO=1` en `.env.local`.
-- **UI:** inicio rediseñado (portada, camino, cómo funciona, rutas) y catálogo compacto agrupado por ruta.
-- **Migraciones:** 0005 = trigger S5, 0006 = S2b (renumerada al integrar).
+- **Demo en línea: https://academy.lobueno.co** (2026-12-01). Demo mínima en AWS (`infra/aws/minimo/`):
+  una EC2 t4g.small en us-east-2 con docker compose (app demo + Postgres + MinIO + Caddy), detrás de
+  CloudFront con certificado de ACM en us-east-1 (validado por CNAME en GoDaddy). Contraseña de sitio
+  (HTTP Basic) en Secrets Manager; login de prueba con botones «Superadmin (demo)» y 8 participantes
+  ficticios; banda «Demo». ~20 USD/mes encendida, ~7,5 apagada (`apagar.sh` / `encender.sh`).
+  Superadmin real cargado en la allowlist (parámetro del despliegue, no en el repo).
+- **Despliegue completo preparado, sin desplegar** (`infra/aws/academia.yaml`): ECS Fargate + ALB + RDS +
+  S3 + Secrets Manager, ~60 USD/mes. Es el destino de producción con Google OAuth.
+  Guías: `docs/deploy-aws.md` y `docs/configurar-google-oauth.md` (para TI).
+- **Plataforma** (rama `claude/feature/academia-ia-v1`): S1, S3, S4 cerrados por checker; S5-mín, S2b, S5b
+  (evaluación inicial v3: empresa, «Otra» con texto, sin Arquitectura, resultado tipo póster) mergeados con
+  verificación proporcional (decisión del dueño). Sistema de diseño Lo Bueno aplicado. Admin · Retos para
+  revisar contenido. Materiales de texto en ventana. Última verificación: 526 tests, e2e 5 + 69.
+- **Contenido:** 17 retos, todos `verificado: pendiente` (en producción no se abre ninguno hasta verificarlos).
+  Tronco 02/03, parte del glosario y la plantilla de diseño de agentes son borradores de Claude.
 
 ## Decisión pendiente
-1. **S5b · Evaluación inicial** (entrega g): **construido, falta checker**. Cuestionario v2 (E1–E17), puntaje v2,
-   perfiles, indicadores y reporte en `/admin/evaluacion` (umbral de 3 personas con supresión complementaria).
-   Sin migración. Pendiente del dueño: confirmar que la regla «cuenta personal + E10 ≤ 1» gana también sobre
-   «Avanzado»; medir el tiempo con 3 a 5 personas (si pasa de 7 min, sacar E5); tomas 2 y 3 y Δ agregado (TODO).
-2. Del dueño: revisar borradores de Claude (tronco 02/03, glosario, plantilla) y marcar `verificado`.
-3. Deploy en AWS (D16): confirmar servicios y quién administra la cuenta.
-4. Deudas: catálogo del superadmin muestra «Bloqueado» aunque D7 le abre todo; atajos sin UI;
-   pregunta de impacto no visible en Admin · Entregas; orientación EXIF; `/eventos` sin límite.
+1. **Verificar el tronco común (retos 1–4)** con la cuenta real (Admin · Retos) y marcar `verificado`.
+   Bloquea el piloto: sin eso, en producción nadie puede abrir un reto.
+2. **Google OAuth** (TI, `docs/configurar-google-oauth.md`) → desplegar producción en academy.lobueno.co
+   con `infra/aws/desplegar.sh --entorno prod` (certificado en us-east-2 para el ALB) y apagar la demo.
+3. **D9 backups de producción:** probar una restauración de RDS antes de abrir a todos.
+4. **Probar la evaluación** con 3–5 personas (< 7 min; si no, sacar E5).
+5. Deudas: atajos sin UI; pregunta de impacto no visible en Admin · Entregas; orientación EXIF;
+   `/eventos` sin límite; S6 completo (KPIs) y S7 (feedback) después del piloto; tomas 2 y 3.
 
 ## Por qué frené
 - Pedido del dueño ("documenta, seguimos luego") después de dejar la demo andando con la marca nueva.

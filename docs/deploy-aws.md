@@ -186,6 +186,13 @@ deja lo mismo).
 
 ## Demo mínima (una EC2)
 
+> **Estado (2026-12-01):** desplegada en `https://academy.lobueno.co` (stack `academia-minimo`, us-east-2).
+> Dominio propio en la demo: certificado de ACM **en us-east-1** (lo exige CloudFront), validado con un CNAME
+> en GoDaddy, y `academy` → CNAME al dominio de CloudFront (output `DominioCloudFront`). Se despliega con
+> `--dominio academy.lobueno.co --certificado-cf <ARN us-east-1>`; en actualizaciones posteriores el script
+> conserva el dominio y alinea la URL pública de la instancia.
+
+
 Alternativa **barata** a la demo de arriba, hecha solo para que los stakeholders **revisen** la plataforma. Es un stack aparte
 (`academia-minimo`) que **no toca** el despliegue completo: vive en `infra/aws/minimo/` y usa la misma imagen demo
 (`demo-<sha>`, con login de pruebas, contraseña y datos ficticios). **Nada crea recursos hasta que corras `desplegar.sh` y
