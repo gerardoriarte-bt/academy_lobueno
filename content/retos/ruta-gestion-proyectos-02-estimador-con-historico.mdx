@@ -1,0 +1,135 @@
+---
+id: estimador-con-historico
+tipo: reto
+titulo: Estimador con tu histórico
+resumen: Arma una hoja con tus proyectos cerrados y un Gem que, con un brief nuevo, busca los más parecidos y te da un rango de horas basado en lo que pasó de verdad.
+para_que_sirve: Instalar el hábito de cerrar cada proyecto con sus horas reales, cotizar con esos datos en vez de a ojo y descubrir en qué tipo de proyecto sueles quedarte corto.
+categorias: [documentos-analisis]
+nivel: 2
+areas: [pm]
+recorrido: ruta
+ruta: gestion-proyectos
+orden: 2
+duracion_min: 60
+herramientas: [google-sheets, gems, claude]
+version: 1
+verificado: pendiente      # probar ambos caminos con un histórico real de al menos 8 proyectos
+caminos:
+  - id: google
+    titulo: Con un Gem
+    requisitos: [Gemini con tu cuenta de trabajo]
+  - id: claude
+    titulo: Con un proyecto de Claude
+    requisitos: [Un plan de Claude con tu cuenta de trabajo, Conector de Google Drive activo en Claude]
+aplicaciones:
+  - area: pm
+    ejemplo: Responder en minutos cuántas horas lleva un brief nuevo, con un rango y los proyectos de los que sale.
+  - area: pm
+    ejemplo: Mostrarle a tu líder con números en qué tipo de proyecto el equipo se pasa de lo cotizado.
+  - area: pm
+    ejemplo: Preparar las preguntas para el cliente antes de cotizar, a partir de lo que se desvió en proyectos parecidos.
+antes_de_empezar:
+  - Terminé "Un tracker que la IA entiende"
+  - Tengo a mano entre 9 y 13 proyectos cerrados con sus horas cotizadas
+  - Tengo un brief real de un proyecto que todavía no cotizo
+  - Elegí mi camino y tengo acceso
+entrega:
+  instruccion: Sube una captura de la estimación de tu estimador para tu brief real y escribe al lado tu estimación a ojo.
+  tipo: imagen
+  pregunta:
+    texto: ¿Cuántos minutos por semana te ahorraría estimar así?
+    tipo: numero
+materiales:
+  - titulo: Columnas del histórico de proyectos
+    tipo: plantilla
+    url: /recursos/plantillas/historico-proyectos.txt
+    para_que: La usas en el paso 1 para armar la hoja con las columnas que el Gem necesita.
+  - titulo: Instrucciones del Gem estimador
+    tipo: plantilla
+    url: /recursos/plantillas/instrucciones-estimador.txt
+    para_que: Las pegas en el paso 3 como instrucciones de tu Gem o de tu proyecto de Claude.
+para_aprender_mas:
+  - titulo: Usar Gems en Gemini
+    tipo: guia
+    url: https://support.google.com/gemini/answer/15146780?hl=es
+    duracion_min: 5
+---
+
+{/* VERIFICAR, las etiquetas en español de «Insertar» > «Tabla dinámica» y del resumen por promedio. */}
+
+{/* VERIFICAR al grabar: que el Gem lea la hoja de Drive con la columna de desvío calculada
+    (y no solo los valores escritos a mano), el nombre en español de «Knowledge» al crear el Gem,
+    y que el proyecto de Claude lea la hoja con el conector de Drive. */}
+
+<Paso id="armar-historico" titulo="Arma tu histórico de proyectos">
+  Crea una hoja nueva llamada «Histórico de proyectos» y copia en la primera fila los
+  encabezados de la plantilla, en el mismo orden. Después carga entre 8 y 12
+  proyectos cerrados, uno por fila. Guarda uno más aparte, fuera de la hoja: lo vas a usar en el
+  paso 4.
+
+  <Recurso titulo="Columnas del histórico de proyectos" tipo="plantilla" url="/recursos/plantillas/historico-proyectos.txt" />
+  <Ojo>Si no registraste horas reales, usa tu mejor aproximación y márcala «aprox.» en notas. Un histórico solo con horas cotizadas repite tus errores de estimación.</Ojo>
+  <DeberiasVer>Entre 8 y 12 filas, cada una con horas estimadas y horas reales.</DeberiasVer>
+</Paso>
+
+<Paso id="calcular-desvio" titulo="Calcula cuánto se desvió cada proyecto">
+  En la columna J escribe el encabezado «desvío» y en J2 la fórmula `=G2/F2` (horas reales
+  sobre horas estimadas). Arrástrala hasta la última fila. Después crea un resumen con
+  «Insertar» > «Tabla dinámica»: en filas, tipo; en valores, desvío resumido como promedio.
+
+  <Ojo>Este cálculo lo hace la hoja, no la IA. Así es exacto, lo puedes revisar y se actualiza solo cuando sumes proyectos.</Ojo>
+  <DeberiasVer>Una columna de desvío y una tabla por tipo. Ese es tu primer hallazgo, por ejemplo: «En campañas digitales nos pasamos un 30 %».</DeberiasVer>
+</Paso>
+
+<Camino id="google">
+
+<Paso id="crear-gem" titulo="Crea el Gem estimador">
+  En Gemini, crea un [[gem]] nuevo llamado «Estimador». Pega las instrucciones de la plantilla
+  y completa los corchetes. En la sección de [[conocimiento]], agrega desde Drive tu hoja
+  «Histórico de proyectos».
+
+  <Recurso titulo="Instrucciones del Gem estimador" tipo="plantilla" url="/recursos/plantillas/instrucciones-estimador.txt" />
+  <Ojo>Agrega la hoja desde Drive, no la descargues para subirla. Desde Drive, el Gem lee siempre la última versión cuando sumes proyectos.</Ojo>
+  <DeberiasVer>Un Gem «Estimador» con las instrucciones completas y tu histórico como conocimiento.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Camino id="claude">
+
+<Paso id="c-proyecto" titulo="Crea el proyecto estimador en Claude">
+  En Claude, crea un proyecto llamado «Estimador». Pega en sus instrucciones las de la
+  plantilla, completa los corchetes y agrega al principio: «Antes de estimar, lee la hoja
+  Histórico de proyectos de mi Google Drive». Activa el conector de Google Drive con el botón
+  «+» > «Conectores».
+
+  <Recurso titulo="Instrucciones del Gem estimador" tipo="plantilla" url="/recursos/plantillas/instrucciones-estimador.txt" />
+  <Ojo>No subas la hoja como archivo descargado: con el conector, Claude lee la última versión cada vez que sumas proyectos.</Ojo>
+  <DeberiasVer>Un proyecto «Estimador» con las instrucciones completas, y si le preguntas «¿Qué proyectos tiene mi histórico?», los nombra.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Paso id="prueba-a-ciegas" titulo="Pruébalo con el proyecto que guardaste aparte">
+  Escríbele a tu estimador el brief del proyecto cerrado que no cargaste, como si fuera nuevo: tipo,
+  entregables y lo que sepas de la complejidad. No le digas cuántas horas llevó.
+
+  <DeberiasVer>Un rango que incluye las horas reales de ese proyecto. Si no las incluye, mira qué proyectos eligió como parecidos y por qué: ahí está lo que corregir.</DeberiasVer>
+</Paso>
+
+<Paso id="estimar-real" titulo="Estima tu brief real">
+  Antes de usar tu estimador, anota tu estimación a ojo. Después pásale el brief real y compara.
+
+  <DeberiasVer>El rango de tu estimador, los 3 proyectos de los que sale, sus supuestos y preguntas para el cliente, al lado de tu estimación a ojo.</DeberiasVer>
+</Paso>
+
+<SiAlgoFalla>
+  - **El estimador da un solo número o un rango muy estrecho:** las instrucciones no lo están frenando. Agrega al final: «Si das un solo número, la respuesta está mal».
+  - **Elige proyectos parecidos solo por el nombre:** las columnas tipo y entregables están vacías o son muy generales. Complétalas en el histórico.
+  - **Estima sin nombrar proyectos del histórico:** no está leyendo la hoja. Pregúntale «¿Qué proyectos del histórico usaste?» y, si no puede nombrarlos, vuelve a agregar la hoja en el conocimiento del Gem o revisa que el conector de Drive esté activo en Claude.
+</SiAlgoFalla>
+
+<ParaIrMasAlla>
+  Cada vez que cierres un proyecto, súmalo al histórico con sus horas reales. Con 20 proyectos,
+  pídele a tu estimador que te diga qué preguntas al cliente habrían evitado los desvíos más grandes.
+</ParaIrMasAlla>

@@ -1,0 +1,17 @@
+GUION DE ANIMACIÓN · Academia IA
+Llénalo antes de pedirle la animación a Claude Code. Cuanto más concreto, menos vueltas.
+
+PIEZA:            [Ej.: intro de marca para videos de YouTube]
+FORMATO:          [16:9 · 9:16 vertical · 1:1 cuadrado]
+DURACIÓN:         [Ej.: 6 segundos]
+MARCA:            [Usa los tokens de color y tipografía del brandbook web]
+
+ESCENAS (una línea por escena, con su duración):
+1. [0–2 s]  [Qué se ve y qué se mueve. Ej.: el logo entra desde abajo y se asienta]
+2. [2–4 s]  [Ej.: aparece la frase "_____" letra por letra]
+3. [4–6 s]  [Ej.: fondo con el color principal y el logo fijo]
+
+TEXTOS EXACTOS:   [Copia aquí todos los textos que aparecen, con sus tildes]
+RITMO:            [Suave y elegante · rápido y enérgico · otro]
+QUÉ EVITAR:       [Ej.: rebotes, giros, más de dos colores a la vez]
+VARIANTES:        [Ej.: la misma pieza en 9:16 para historias]

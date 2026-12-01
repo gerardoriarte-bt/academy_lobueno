@@ -52,8 +52,8 @@ export async function tieneToma1(userId: string, db: Db = getDb()): Promise<bool
 }
 
 /**
- * Área de la persona (D8): sale de P1 de su toma MÁS RECIENTE. Nulo si no ha respondido o si
- * eligió «Otra» (sin rama: solo ve retos `areas: [todas]`).
+ * Área de la persona (D8, D12): sale de P1 de su toma MÁS RECIENTE. Nulo si no ha respondido o si
+ * eligió «Otra». Solo sirve para destacar rutas y ejemplos recomendados: no limita nada (D12).
  */
 export async function areaDe(userId: string, db: Db = getDb()): Promise<Area | null> {
   const [fila] = await db

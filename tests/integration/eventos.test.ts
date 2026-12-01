@@ -92,10 +92,10 @@ describe("I13 / I17 · idempotencia real contra Postgres", () => {
     expect(distancia).toBeLessThan(30);
   });
 
-  it("un tipo fuera del catálogo se rechaza y el catálogo trae los 15 eventos de docs/admin-metricas.md §4", async () => {
+  it("un tipo fuera del catálogo se rechaza y el catálogo trae los 17 eventos de docs/admin-metricas.md §4", async () => {
     await expect(
       registrarEvento({ tipo: "inventado" as never, userId: null, idempotencyKey: "x" }),
     ).rejects.toThrow(/desconocido/);
-    expect(TIPOS_DE_EVENTO).toHaveLength(15);
+    expect(TIPOS_DE_EVENTO).toHaveLength(17);
   });
 });

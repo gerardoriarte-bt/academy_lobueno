@@ -1,0 +1,61 @@
+---
+tipo: reto
+id: automatiza-un-mail
+titulo: Automatiza un mail
+resumen: Un formulario que dispara un correo de respuesta sin que lo escribas tú.
+para_que_sirve: Quitarte de encima los correos repetitivos de cada semana.
+categorias: [automatizacion]
+nivel: 1
+areas: [todas]
+recorrido: tronco-comun
+orden: 3
+duracion_min: 60
+herramientas: [n8n]
+version: 1
+verificado: pendiente
+antes_de_empezar:
+  - Terminé «Tu primer bot»
+  - Tengo un correo repetitivo que quiero automatizar
+entrega:
+  instruccion: Sube una captura del correo recibido.
+  tipo: imagen
+aplicaciones:
+  - area: marketing
+    ejemplo: Una tarea de ejemplo de marketing.
+  - area: pm
+    ejemplo: Una tarea de ejemplo de project management.
+  - area: comunicaciones
+    ejemplo: Una tarea de ejemplo de comunicaciones.
+  - area: creativos
+    ejemplo: Una tarea de ejemplo de creativos.
+  - area: legal
+    ejemplo: Una tarea de ejemplo de legal.
+  - area: arquitectura
+    ejemplo: Una tarea de ejemplo de arquitectura.
+---
+
+<Paso id="duplicar-plantilla-mail" titulo="Duplica la plantilla del formulario">
+Busca el [[workflow]] «R3 · Plantilla mail» y toca «Duplicate».
+
+<Media src="/media/no-existe/falta.mp4" descripcion="Un video que todavía no se grabó" />
+
+<DeberiasVer>Tu copia en la lista de workflows.</DeberiasVer>
+</Paso>
+
+<Paso id="editar-correo" titulo="Escribe tu correo">
+Abre la caja «Send Email» y cambia el texto por el tuyo.
+
+<DeberiasVer>El texto de tu correo en la caja.</DeberiasVer>
+</Paso>
+
+<Paso id="enviar-prueba" titulo="Envíate una prueba">
+Llena el formulario con tu correo y toca «Submit».
+
+<DeberiasVer>Un correo nuevo en tu bandeja de entrada.</DeberiasVer>
+</Paso>
+
+<SiAlgoFalla>
+- **No llega el correo:** revisa la carpeta de spam y vuelve a probar.
+- **Error de [[credencial]]:** no la cambies; avísale a Ger.
+- **El formulario no abre:** guarda el workflow y actívalo con el interruptor «Active».
+</SiAlgoFalla>

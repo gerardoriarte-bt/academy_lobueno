@@ -1,0 +1,164 @@
+---
+id: radar-de-portafolio
+tipo: reto
+titulo: Radar de tu portafolio
+resumen: Construye un agente que cada lunes lee la Vista IA de todos tus proyectos, aplica tus reglas de riesgo y te deja el radar de la semana con un borrador de mensaje para cada responsable.
+para_que_sirve: Convertir tu criterio de riesgo en reglas explícitas y revisar todo tu portafolio cada semana. Así actúas antes de que el atraso llegue al cliente, sin abrir tracker por tracker.
+categorias: [automatizacion]
+nivel: 3
+areas: [pm]
+recorrido: ruta
+ruta: gestion-proyectos
+orden: 3
+duracion_min: 60
+herramientas: [google-sheets, gems, n8n, claude]
+version: 1
+verificado: pendiente      # probar ambos caminos con al menos 3 trackers reales
+caminos:
+  - id: n8n
+    titulo: Con n8n (corre solo cada lunes)
+    requisitos: [Usuario en el n8n de la Academia, Plantilla «PM · Radar» que preparó Ger]
+  - id: google
+    titulo: Con un Gem (lo corres tú cada lunes)
+    requisitos: [Gemini con tu cuenta de trabajo]
+  - id: claude
+    titulo: Con Claude (corre solo cada lunes)
+    requisitos: [Un plan pago de Claude con tu cuenta de trabajo, Conectores de Google activos en Claude]
+aplicaciones:
+  - area: pm
+    ejemplo: Abrir el lunes un resumen con las tareas vencidas, las bloqueadas y las que vencen esta semana en todos tus proyectos.
+  - area: pm
+    ejemplo: Detectar que una misma persona tiene cinco entregas la misma semana en tres proyectos distintos.
+  - area: pm
+    ejemplo: Tener listos los mensajes de seguimiento para cada responsable, revisados por ti antes de enviarlos.
+antes_de_empezar:
+  - Terminé "Un tracker que la IA entiende"
+  - Tengo la Vista IA en al menos 2 trackers de proyectos activos
+  - Elegí mi camino y tengo acceso
+entrega:
+  instruccion: Sube una captura de tu primer radar y del mensaje que aprobaste, sin nombres de personas externas.
+  tipo: imagen
+  pregunta:
+    texto: ¿Cuántos minutos por semana te ahorraría el radar?
+    tipo: numero
+materiales:
+  - titulo: Reglas de riesgo y formato del radar
+    tipo: plantilla
+    url: /recursos/plantillas/reglas-de-riesgo.txt
+    para_que: La llenas en el paso 1; son las reglas que aplica tu agente.
+  - titulo: Columnas de la Vista IA
+    tipo: plantilla
+    url: /recursos/plantillas/vista-ia-tracker.txt
+    para_que: Para escribir reglas que usen columnas que existen en todos tus trackers.
+para_aprender_mas:
+  - titulo: Usar Gems en Gemini
+    tipo: guia
+    url: https://support.google.com/gemini/answer/15146780?hl=es
+    duracion_min: 5
+  - titulo: Revisión humana antes de que un agente actúe (n8n)
+    tipo: guia
+    url: https://docs.n8n.io/advanced-ai/human-in-the-loop-tools
+    idioma: en
+    duracion_min: 10
+---
+
+{/* VERIFICAR, camino de Claude: que la tarea programada lea varias hojas compartidas con la cuenta de la persona y cree borradores en Gmail sin aprobación en cada acción. */}
+
+{/* VERIFICAR al probar: en n8n, que la plantilla «PM · Radar» lea pestañas llamadas «Vista IA»
+    de hojas compartidas con la cuenta de Google de la persona; en el Gem, que lea la pestaña
+    correcta cuando el tracker tiene varias. */}
+
+<Paso id="reglas-de-riesgo" titulo="Escribe tus reglas de riesgo">
+  Llena la plantilla con 4 a 6 reglas que hoy aplicas de cabeza cuando revisas tus proyectos.
+  Ajusta los ejemplos a tu forma de trabajar y define el número de tareas que para ti ya es
+  sobrecarga.
+
+  <Recurso titulo="Reglas de riesgo y formato del radar" tipo="plantilla" url="/recursos/plantillas/reglas-de-riesgo.txt" />
+  <Ojo>Cada regla tiene que poder comprobarse con las columnas de la Vista IA. «El cliente está molesto» no se puede comprobar; «la tarea está bloqueada» sí.</Ojo>
+  <DeberiasVer>Entre 4 y 6 reglas, cada una con las columnas que usa para comprobarse.</DeberiasVer>
+</Paso>
+
+<Paso id="mis-proyectos" titulo="Haz la lista de tus proyectos">
+  Crea una hoja llamada «Mis proyectos» con dos columnas: proyecto y link. En cada fila pega
+  el link de un tracker que ya tiene la Vista IA. La usan los caminos de n8n y de Claude; con el
+  Gem, te sirve para saber qué trackers cargar.
+
+  <DeberiasVer>Una fila por proyecto activo, cada una con el link de su tracker.</DeberiasVer>
+</Paso>
+
+<Camino id="n8n">
+
+<Paso id="n-configurar" titulo="Configura el flujo del radar">
+  Duplica el [[flujo]] «PM · Radar». Tiene un inicio programado para el lunes a las 8:00, un
+  [[nodo]] que lee «Mis proyectos», otro que lee la Vista IA de cada tracker y un [[agente]]
+  que aplica tus reglas y deja borradores en tu Gmail.
+
+  En el nodo de Google Sheets, conecta tu cuenta de Google y elige tu hoja «Mis proyectos».
+  En el agente, pega tus reglas y el formato del radar.
+
+  {/* MEDIA pendiente: <Media src="/media/radar-de-portafolio/n8n-radar.mp4" descripcion="Flujo de n8n con inicio programado, lectura de Mis proyectos, lectura de cada Vista IA, agente y borradores en Gmail" /> */}
+  <Ojo>El flujo deja borradores, no envía correos. Así ningún mensaje le llega a nadie sin que lo revises.</Ojo>
+  <DeberiasVer>El flujo con tu hoja elegida, tus reglas en el agente y el inicio programado activo.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Camino id="google">
+
+<Paso id="g-crear-gem" titulo="Crea el Gem del radar">
+  Crea un [[gem]] llamado «Radar». En las instrucciones, pega tus reglas y el formato del radar,
+  y agrega: «Usa solo la pestaña Vista IA de cada archivo. Hoy es la fecha en que te escribo».
+  En [[conocimiento]], agrega desde Drive tus trackers (hasta 10).
+
+  <Ojo>Agrégalos desde Drive y no como archivos descargados: así el Gem lee siempre la versión del día.</Ojo>
+  <DeberiasVer>Un Gem «Radar» con tus reglas y tus trackers como conocimiento.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Camino id="claude">
+
+<Paso id="c-tarea" titulo="Crea la tarea programada del radar">
+  En Claude, activa los conectores de Google Drive, Google Sheets y Gmail con el botón «+» >
+  «Conectores». Después entra a «Programadas» en la barra lateral, crea una tarea que corra los
+  lunes a las 7:30 y pega:
+
+  ```text
+  Abre mi hoja "Mis proyectos". Por cada link, lee solo la pestaña "Vista IA".
+  Aplica estas reglas de riesgo: [pega tus reglas].
+  Arma el radar con este formato: [pega el formato].
+  Crea en mi Gmail un borrador para mí con el radar y un borrador para cada responsable con su mensaje.
+  No envíes nada. Hoy es la fecha en que corres.
+  ```
+
+  <Ojo>La tarea deja borradores, no envía correos. Así ningún mensaje le llega a nadie sin que lo revises.</Ojo>
+  <DeberiasVer>Una tarea programada para los lunes con tus reglas y tu formato, en la lista de tareas programadas.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Paso id="primer-radar" titulo="Corre tu primer radar y revísalo">
+  En n8n, toca «Execute workflow» y abre el borrador del radar en tu Gmail. Con el Gem, escribe
+  «Corre el radar de hoy». Con Claude, abre la tarea programada y córrela ahora. Elige 3 alertas y compruébalas en los trackers.
+
+  <Ojo>Si una alerta no es real, corrige la regla o el dato del tracker, no el resultado del radar. Si no, el próximo lunes se repite.</Ojo>
+  <DeberiasVer>El radar con proyectos en riesgo, la regla que rompe cada uno y las 3 alertas que comprobaste.</DeberiasVer>
+</Paso>
+
+<Paso id="aprobar-mensajes" titulo="Revisa y envía un mensaje">
+  Elige el mensaje a un responsable que más te sirva esta semana. Edítalo hasta que suene como
+  tú y envíalo.
+
+  <DeberiasVer>Un mensaje enviado que salió del radar, con tus cambios.</DeberiasVer>
+</Paso>
+
+<SiAlgoFalla>
+  - **El radar no menciona un proyecto:** el link en «Mis proyectos» está mal o la pestaña no se llama exactamente «Vista IA».
+  - **Marca como vencidas tareas que ya terminaste:** el estado no dice exactamente «Hecho». Usa la lista desplegable del reto 1.
+  - **En n8n o en Claude aparece un error de permisos al leer una hoja:** tu cuenta de Google no tiene acceso a ese tracker. Pídele acceso de lector a quien lo creó.
+</SiAlgoFalla>
+
+<ParaIrMasAlla>
+  Agrega una regla con las ausencias de tu calendario del equipo, o pide que el radar compare
+  con el de la semana anterior y marque solo lo nuevo.
+</ParaIrMasAlla>

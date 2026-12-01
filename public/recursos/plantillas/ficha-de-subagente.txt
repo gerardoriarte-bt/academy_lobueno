@@ -1,0 +1,24 @@
+FICHA DE SUBAGENTE · Academia IA
+El orquestador decide a quién delegar leyendo esta ficha. Si la ficha es vaga, delega mal.
+
+NOMBRE:             [Corto y claro. Ej.: investigador]
+
+CUÁNDO USARLO (descripción que lee el orquestador):
+[Una o dos frases. Empieza por la situación. Ej.: "Úsalo cuando necesites datos
+ de las hojas de resultados de campañas. Devuelve cifras con su fuente."]
+
+QUÉ RECIBE DEL ORQUESTADOR (el encargo):
+- [Ej.: la pregunta concreta a responder]
+- [Ej.: el período o la campaña]
+
+QUÉ DEVUELVE:
+- [Ej.: máximo 5 datos, cada uno con la hoja y la fila de donde sale]
+
+HERRAMIENTAS QUE PUEDE USAR:
+- [Ej.: leer Google Sheets]   (solo las que necesita)
+
+LÍMITES:
+- [Ej.: no redacta textos finales; eso lo hace el redactor]
+- [Ej.: si no encuentra el dato, lo dice y no lo estima]
+
+MODELO:             [Ej.: uno económico; no necesita el más potente]

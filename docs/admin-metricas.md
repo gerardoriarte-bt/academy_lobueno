@@ -38,6 +38,8 @@ Si una vista no ayuda a responder una de estas preguntas, no va en v1.
 | Paso crítico | paso con más abandono (abrieron y no completaron) + más `me_trabe` + más `ayuda_abierta` |
 | Satisfacción | promedio del rating 1–5 por reto |
 | Uso real | % de "Sí" en `uso_real_respondido` |
+| Caminos elegidos | Personas por camino (`google` frente a `claude`, no herramienta por herramienta) a partir de `camino_elegido` |
+| Impacto declarado | Respuesta a la pregunta de impacto de la entrega (`entregas.impacto_respuesta`), por reto |
 | Impacto de nivelación | Δ nivel y Δ criterio entre toma 1 y toma 2, por persona y por área |
 
 ## 4. Catálogo de eventos (`lib/events`)
@@ -59,6 +61,8 @@ Todos llevan: `id`, `tipo`, `user_id` (nulo solo en feedback anónimo), `reto_id
 | `entrega_enviada` | Envío de entrega | `tipo` |
 | `entrega_revisada` | Ger aprueba o pide ajuste | `resultado` |
 | `desbloqueo_manual` | Ger desbloquea un reto | `admin_id` |
+| `reto_desbloqueado` | La regla abre un reto para la persona por primera vez (se guarda y ya no se re-bloquea, D15) | — |
+| `camino_elegido` | La persona elige o cambia el camino de un reto (D13) | `camino`, `anterior` |
 | `feedback_enviado` | Rating, comentario o comentario global | `canal`, `rating`; **sin `user_id` si es anónimo** |
 | `uso_real_respondido` | Respuesta al seguimiento a 7 días | `respuesta` |
 

@@ -1,7 +1,6 @@
 "use client";
 
-import { Lock, Search, SearchX, SlidersHorizontal, X } from "lucide-react";
-import { RUTAS_PREVIEW } from "@/lib/content/rutas-preview";
+import { Search, SearchX, SlidersHorizontal, Star, X } from "lucide-react";
 import { useId, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -13,14 +12,12 @@ import {
   CATEGORIA_LABEL,
   NIVELES,
   NIVEL_LABEL,
-  RECORRIDOS,
-  RECORRIDO_LABEL,
   aplicaAArea,
   type Area,
   type Categoria,
   type Nivel,
-  type Recorrido,
 } from "@/lib/content/taxonomia";
+import { esRecomendada, textoNiveles, type RutaConConteo } from "@/lib/content/rutas";
 import type { RetoMeta } from "@/lib/content/tipos";
 import type { EstadoReto } from "@/lib/unlock/tipos";
 import { cn } from "@/lib/utils";
@@ -28,10 +25,7 @@ import { RetoCard } from "./reto-card";
 
 export type ItemCatalogo = { reto: RetoMeta; estado: EstadoReto; retoPrevio?: RetoMeta };
 
-const DESCRIPCION_RECORRIDO: Record<Recorrido, string> = {
-  "tronco-comun": "La base para todos. Se hacen en orden: cada reto se abre al entregar el anterior.",
-  area: "Retos pensados para tareas de un área. Se abren al terminar el tronco común.",
-};
+const DESCRIPCION_TRONCO = "La base para todos. Se hacen en orden: cada reto se abre al entregar el anterior.";
 
 const ABIERTOS: EstadoReto[] = ["disponible", "en-curso", "completado"];
 
@@ -69,7 +63,17 @@ function Filtro({
 }
 
 /** Los retos y su estado llegan del servidor (content/retos/*.mdx); aquí solo se filtra y se agrupa. */
-export function CatalogoClient({ items }: { items: ItemCatalogo[] }) {
+export function CatalogoClient({
+  items,
+  rutas,
+  areaPersona,
+}: {
+  items: ItemCatalogo[];
+  /** Rutas de content/rutas.yml con sus conteos reales (D12). */
+  rutas: RutaConConteo[];
+  /** Área de la persona (nivelación): solo destaca rutas recomendadas, no filtra (D12). */
+  areaPersona: Area | null;
+}) {
   const [texto, setTexto] = useState("");
   const [categoria, setCategoria] = useState<Categoria | "">("");
   const [nivel, setNivel] = useState<Nivel | "">("");
@@ -82,7 +86,7 @@ export function CatalogoClient({ items }: { items: ItemCatalogo[] }) {
   const consulta = texto.trim().toLowerCase();
   const visibles = items.filter(
     ({ reto: r, estado }) =>
-      (!categoria || r.categoria === categoria) &&
+      (!categoria || r.categorias.includes(categoria)) &&
       (!nivel || r.nivel === nivel) &&
       (!area || aplicaAArea(r.areas, area)) &&
       (!soloAbiertos || ABIERTOS.includes(estado)) &&
@@ -98,10 +102,33 @@ export function CatalogoClient({ items }: { items: ItemCatalogo[] }) {
     setSoloAbiertos(false);
   }
 
-  const grupos = RECORRIDOS.map((rec) => ({
-    recorrido: rec,
-    items: visibles.filter((i) => i.reto.recorrido === rec).sort((a, b) => a.reto.orden - b.reto.orden),
-  })).filter((g) => g.items.length > 0);
+  const porOrden = (a: ItemCatalogo, b: ItemCatalogo) => a.reto.orden - b.reto.orden;
+  const grupos: {
+    clave: string;
+    titulo: string;
+    descripcion: string;
+    paraQuien?: string;
+    recomendada: boolean;
+    resumen?: string;
+    items: ItemCatalogo[];
+  }[] = [
+    {
+      clave: "tronco-comun",
+      titulo: "Tronco común",
+      descripcion: DESCRIPCION_TRONCO,
+      recomendada: false,
+      items: visibles.filter((i) => i.reto.recorrido === "tronco-comun").sort(porOrden),
+    },
+    ...rutas.map((ruta) => ({
+      clave: `ruta-${ruta.id}`,
+      titulo: ruta.titulo,
+      descripcion: ruta.descripcion,
+      paraQuien: ruta.paraQuien,
+      recomendada: esRecomendada(ruta, areaPersona),
+      resumen: `${textoNiveles(ruta)} · `,
+      items: visibles.filter((i) => i.reto.ruta === ruta.id).sort(porOrden),
+    })),
+  ].filter((g) => g.items.length > 0);
 
   return (
     <div className="space-y-8">
@@ -214,15 +241,28 @@ export function CatalogoClient({ items }: { items: ItemCatalogo[] }) {
         grupos.map((g) => {
           const abiertos = g.items.filter((i) => ABIERTOS.includes(i.estado)).length;
           return (
-            <section key={g.recorrido} aria-labelledby={`grupo-${g.recorrido}`}>
+            <section key={g.clave} aria-labelledby={`grupo-${g.clave}`}>
               <div className="mb-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
                 <div>
-                  <h2 id={`grupo-${g.recorrido}`} className="text-2xl font-bold">
-                    {RECORRIDO_LABEL[g.recorrido]}
+                  <h2 id={`grupo-${g.clave}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 text-2xl font-bold">
+                    {g.titulo}
+                    {g.recomendada && (
+                      <span className="inline-flex items-center gap-1.5 rounded-pill bg-neutral-950 px-3 py-1 text-sm font-semibold text-neutral-0">
+                        <Icon as={Star} size={14} />
+                        Recomendada para tu área
+                      </span>
+                    )}
                   </h2>
-                  <p className="mt-1 max-w-[70ch] text-neutral-700">{DESCRIPCION_RECORRIDO[g.recorrido]}</p>
+                  <p className="mt-1 max-w-[70ch] text-neutral-700">{g.descripcion}</p>
+                  {g.paraQuien && <p className="mt-1 max-w-[70ch] text-sm text-neutral-700">Para: {g.paraQuien}</p>}
+                  {g.clave !== "tronco-comun" && (
+                    <p className="mt-1 text-sm text-neutral-700">
+                      Se abre al terminar el tronco común; después, en orden.
+                    </p>
+                  )}
                 </div>
                 <p className="tabular text-sm text-neutral-700">
+                  {g.resumen}
                   {g.items.length} {g.items.length === 1 ? "reto" : "retos"} · {abiertos}{" "}
                   {abiertos === 1 ? "abierto" : "abiertos"}
                 </p>
@@ -239,41 +279,6 @@ export function CatalogoClient({ items }: { items: ItemCatalogo[] }) {
         })
       )}
 
-      {!hayFiltros && (
-        <section aria-labelledby="grupo-rutas">
-          <div className="mb-4">
-            <h2 id="grupo-rutas" className="text-2xl font-bold">
-              Rutas
-            </h2>
-            <p className="mt-1 max-w-[70ch] text-neutral-700">
-              Se abren todas juntas al terminar el tronco común. Elige la que más te sirva; puedes hacer varias.
-            </p>
-          </div>
-          {/* TODO(S2b): las rutas y sus retos salen de content/rutas.yml y content/retos (D12). */}
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {RUTAS_PREVIEW.map((ruta) => (
-              <li key={ruta.id}>
-                <article className="flex h-full flex-col gap-3 rounded-card border border-dashed border-neutral-300 bg-neutral-50 p-5">
-                  <div className="flex items-center justify-between gap-3">
-                    <p className="tabular text-sm font-medium text-neutral-700">
-                      {ruta.retos} retos · {ruta.niveles}
-                    </p>
-                    <span className="inline-flex items-center gap-2 text-sm font-semibold text-neutral-700">
-                      <Icon as={Lock} />
-                      Bloqueada
-                    </span>
-                  </div>
-                  <h3 className="text-lg font-bold sm:text-xl">{ruta.titulo}</h3>
-                  <p className="text-neutral-700">{ruta.promesa}</p>
-                  <p className="mt-auto border-t border-neutral-200 pt-3 text-sm font-medium text-neutral-900">
-                    Se abre al terminar el tronco común.
-                  </p>
-                </article>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
     </div>
   );
 }

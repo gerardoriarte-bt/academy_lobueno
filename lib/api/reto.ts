@@ -1,7 +1,6 @@
 import { correoContacto } from "../contacto.ts";
-import { puedeAbrirPara } from "../unlock/index.ts";
+import { puedeAbrirPara, textoQueFalta } from "../unlock/index.ts";
 import { retosDelCatalogo } from "../unlock/index.ts";
-import { retosVisiblesPara } from "../nivelacion/area.ts";
 import { tieneToma1 } from "../nivelacion/toma.ts";
 import { cookiesDesdeHeader, tokenDeSesionActiva, usuarioDesdeToken, type UsuarioSesion } from "../auth/sesion.ts";
 import type { RetoMeta } from "../content/tipos.ts";
@@ -37,13 +36,9 @@ export async function exigirRetoAbierto(
     );
   }
 
-  // D8: quien respondió «Otra» solo ve retos `areas: [todas]`; para el resto, el reto «no existe».
-  // D7: el superadmin abre cualquier reto (también borrador); el área y el desbloqueo no lo frenan.
-  const acceso = await puedeAbrirPara(
-    usuario,
-    slug,
-    esSuperadmin ? retosDelCatalogo() : await retosVisiblesPara(usuario.id),
-  );
+  // D12: el área recomienda, no limita: todos ven el mismo catálogo. D7: el superadmin abre cualquier
+  // reto (también borrador); el desbloqueo no lo frena.
+  const acceso = await puedeAbrirPara(usuario, slug, retosDelCatalogo());
   if (!acceso.ok) {
     if (acceso.motivo === "no_existe") return respuesta({ error: "Ese reto no existe." }, 404);
     const previo = acceso.previo;
@@ -52,7 +47,7 @@ export async function exigirRetoAbierto(
         error:
           acceso.motivo === "proximamente"
             ? "Este reto todavía no está listo."
-            : `Este reto todavía está bloqueado. Termina el reto ${previo?.orden ?? acceso.reto.orden - 1} para abrirlo.`,
+            : `Este reto todavía está bloqueado. ${textoQueFalta(acceso.reto, previo)}`,
         motivo: acceso.motivo,
         contacto: correoContacto(),
       },

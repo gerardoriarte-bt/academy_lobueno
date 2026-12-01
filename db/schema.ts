@@ -170,6 +170,9 @@ export const entregas = pgTable(
     comentario: text("comentario"),
     revisadaEn: timestamp("revisada_en", { mode: "date", withTimezone: true }),
     revisadaPor: text("revisada_por").references(() => users.id, { onDelete: "set null" }),
+    /** Pregunta de impacto del reto (`entrega.pregunta`) y la respuesta de la persona, si la dio. */
+    impactoPregunta: text("impacto_pregunta"),
+    impactoRespuesta: text("impacto_respuesta"),
     entregaAnteriorId: uuid("entrega_anterior_id").references((): AnyPgColumn => entregas.id, {
       onDelete: "set null",
     }),
@@ -270,4 +273,41 @@ export const nivelacionTomas = pgTable(
     check("nivelacion_tomas_toma_valida", sql`${t.toma} between 1 and 3`),
     check("nivelacion_tomas_nivel_valido", sql`${t.nivel} between 1 and 3`),
   ],
+);
+
+/**
+ * Camino elegido por persona y reto (D13, I26). Una fila por `(persona, reto)`: cambiar de camino
+ * actualiza esta fila y NO toca `progreso_pasos`, así el progreso de los pasos comunes (y el de los
+ * otros caminos) se conserva.
+ */
+export const caminosElegidos = pgTable(
+  "caminos_elegidos",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    retoSlug: text("reto_slug").notNull(),
+    camino: text("camino").notNull(),
+    actualizadoEn: timestamp("actualizado_en", { mode: "date", withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [unique("caminos_elegidos_user_reto_unique").on(t.userId, t.retoSlug)],
+);
+
+/**
+ * Retos que una persona YA tenía abiertos (D15, I27). Se guarda la primera vez que la regla de
+ * desbloqueo lo abre; después, agregar o reordenar retos no lo vuelve a bloquear. Va con el evento
+ * `reto_desbloqueado`.
+ */
+export const aperturasRetos = pgTable(
+  "aperturas_retos",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    retoSlug: text("reto_slug").notNull(),
+    abiertoEn: timestamp("abierto_en", { mode: "date", withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [unique("aperturas_retos_user_reto_unique").on(t.userId, t.retoSlug)],
 );

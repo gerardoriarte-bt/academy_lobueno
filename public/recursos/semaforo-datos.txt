@@ -1,0 +1,21 @@
+SEMÁFORO DE DATOS · Academia IA
+Qué puedes usar en los retos (y en tu trabajo con IA)
+
+Usa siempre tu cuenta de trabajo, nunca una cuenta personal.
+
+VERDE · Úsalo sin problema
+- Documentos públicos: normas, leyes, guías publicadas en internet.
+- Documentos internos generales: procesos, plantillas, manuales de tono, guías de marca propias.
+- Tus propias notas y borradores, sin datos de personas.
+
+AMARILLO · Solo con tu cuenta de trabajo; si dudas, pregúntale a tu líder
+- Material de clientes sin datos personales: briefs, informes de campaña, presentaciones.
+- Actas y notas de proyectos, quitando nombres de personas externas.
+
+ROJO · Nunca
+- Datos personales: números de documento, teléfonos, direcciones, salarios, datos de salud.
+- Contratos firmados y acuerdos de confidencialidad.
+- Información financiera de la empresa o de clientes.
+- Contraseñas, accesos o claves.
+
+¿No sabes en qué color está un documento? Trátalo como rojo y pregúntale a Ger.

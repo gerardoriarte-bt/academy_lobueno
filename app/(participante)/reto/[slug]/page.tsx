@@ -9,12 +9,13 @@ import { ErrorMessage } from "@/components/ui/error-message";
 import { getGlosario, getReto, getRetos } from "@/lib/content/retos";
 import { aMeta } from "@/lib/content/tipos";
 import { requireNivelado } from "@/lib/auth/dal";
-import { retosParaArea } from "@/lib/nivelacion/area";
 import { areaDe } from "@/lib/nivelacion/toma";
 import { NOMBRE_CONTACTO, correoContacto } from "@/lib/contacto";
 import { entregaVigente } from "@/lib/entregas";
 import { pasosHechos } from "@/lib/progress";
-import { puedeAbrirPara } from "@/lib/unlock";
+import { caminoElegido } from "@/lib/progress/caminos";
+import { ordenarAplicaciones } from "@/lib/content/rutas";
+import { puedeAbrirPara, siguienteDe, textoQueFalta } from "@/lib/unlock";
 import { cn } from "@/lib/utils";
 
 export function generateStaticParams() {
@@ -34,11 +35,9 @@ export default async function RetoPage({ params }: PageProps<"/reto/[slug]">) {
   // I18: sin la toma 1 de la nivelación no se ve ningún reto (servidor + base).
   const usuario = await requireNivelado();
   const correo = correoContacto();
-  // D8: quien respondió «Otra» solo ve retos `areas: [todas]`.
-  const todos = getRetos().map(aMeta);
-  const retos = usuario.rol === "superadmin" ? todos : retosParaArea(todos, await areaDe(usuario.id));
+  // D12: el área recomienda, no limita: todos ven todos los retos.
+  const retos = getRetos().map(aMeta);
   const reto = aMeta(completo);
-  if (!retos.some((r) => r.id === reto.id)) notFound();
   // I4: el gate se decide AQUÍ, en el servidor, con la base. El candado del catálogo solo lo refleja.
   const acceso = await puedeAbrirPara(usuario, slug, retos);
 
@@ -90,7 +89,7 @@ export default async function RetoPage({ params }: PageProps<"/reto/[slug]">) {
         <ErrorMessage
           titulo="Este reto todavía está bloqueado"
           quePaso="Los retos se abren de a uno, en orden."
-          queHacer={`Termina el reto ${previo?.orden ?? reto.orden - 1} para abrirlo.`}
+          queHacer={textoQueFalta(reto, previo)}
           aQuien={
             <>
               Si crees que es un error, avísale a {NOMBRE_CONTACTO}
@@ -117,22 +116,26 @@ export default async function RetoPage({ params }: PageProps<"/reto/[slug]">) {
     );
   }
 
-  const [hechos, vigente] = await Promise.all([
+  const [hechos, vigente, camino, area] = await Promise.all([
     pasosHechos(usuario.id, reto),
     entregaVigente(usuario.id, reto.slug),
+    caminoElegido(usuario.id, reto.slug),
+    areaDe(usuario.id),
   ]);
-  const siguiente = retos.find(
-    (r) => r.recorrido === reto.recorrido && r.orden === reto.orden + 1 && r.estado === "publicado",
-  );
+  const siguiente = siguienteDe(retos, reto);
 
   return (
     <div>
       <Breadcrumbs migas={migas} />
       <RetoDetalle
         reto={reto}
+        areaPersona={area}
+        aplicaciones={ordenarAplicaciones(reto.aplicaciones, area)}
+        caminoInicial={camino}
         pasos={completo.pasos.map((p) => ({
           id: p.id,
           titulo: p.titulo,
+          camino: p.camino,
           contenido: <Mdx fuente={p.fuente} />,
         }))}
         siAlgoFalla={completo.siAlgoFallaFuente && <Mdx fuente={completo.siAlgoFallaFuente} />}

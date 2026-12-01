@@ -1,10 +1,10 @@
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { parse as parseYaml } from "yaml";
-import { glosarioSchema } from "./esquema.ts";
+import { glosarioSchema, rutasSchema } from "./esquema.ts";
 import { RECORRIDOS } from "./taxonomia.ts";
-import type { ErrorContenido, Glosario, Reto } from "./tipos.ts";
-import { validarReto } from "./validar.ts";
+import type { Atajo, AvisoContenido, ErrorContenido, Glosario, Reto, Ruta } from "./tipos.ts";
+import { validarAtajo, validarReto } from "./validar.ts";
 
 /**
  * Carga y valida todo el contenido desde disco (solo servidor / build / CLI).
@@ -13,8 +13,12 @@ import { validarReto } from "./validar.ts";
 
 export type ResultadoCarga = {
   retos: Reto[];
+  atajos: Atajo[];
+  rutas: Ruta[];
   glosario: Glosario;
   errores: ErrorContenido[];
+  /** No frenan el build: `content:check` los muestra (media que falta, `verificado` viejo…). */
+  avisos: AvisoContenido[];
   enlacesExternos: { url: string; archivo: string }[];
 };
 
@@ -26,39 +30,91 @@ export function dirPublic(): string {
   return process.env.CONTENT_PUBLIC_DIR ?? path.join(process.cwd(), "public");
 }
 
-export function cargarGlosario(dir = dirContenido()): { glosario: Glosario; errores: ErrorContenido[] } {
-  const archivo = path.join(dir, "glosario.yml");
-  if (!existsSync(archivo)) return { glosario: {}, errores: [] };
+/**
+ * Solo para pruebas y demo (`CONTENIDO_PENDIENTE_ABIERTO=1`): un reto `verificado: pendiente` se abre
+ * como si estuviera publicado. En producción (`NODE_ENV=production`) se ignora siempre: contenido
+ * sin probar en la cuenta real nunca se publica.
+ */
+export function pendientesAbiertos(): boolean {
+  return process.env.CONTENIDO_PENDIENTE_ABIERTO === "1" && process.env.NODE_ENV !== "production";
+}
+
+function leerYaml<T>(
+  archivo: string,
+  nombre: string,
+  validar: (crudo: unknown) => { ok: true; datos: T } | { ok: false; errores: string[] },
+  vacio: T,
+): { datos: T; errores: ErrorContenido[] } {
+  if (!existsSync(archivo)) return { datos: vacio, errores: [] };
   try {
-    const parsed = glosarioSchema.safeParse(parseYaml(readFileSync(archivo, "utf8")) ?? {});
-    if (!parsed.success) {
-      return {
-        glosario: {},
-        errores: parsed.error.issues.map((i) => ({
-          archivo: "glosario.yml",
-          tipo: "schema" as const,
-          mensaje: `${i.path.join(".") || "(raíz)"}: ${i.message}`,
-        })),
-      };
+    const r = validar(parseYaml(readFileSync(archivo, "utf8")) ?? {});
+    if (!r.ok) {
+      return { datos: vacio, errores: r.errores.map((mensaje) => ({ archivo: nombre, tipo: "schema" as const, mensaje })) };
     }
-    return { glosario: parsed.data, errores: [] };
+    return { datos: r.datos, errores: [] };
   } catch (e) {
-    return {
-      glosario: {},
-      errores: [{ archivo: "glosario.yml", tipo: "schema", mensaje: `YAML inválido: ${(e as Error).message}` }],
-    };
+    return { datos: vacio, errores: [{ archivo: nombre, tipo: "schema", mensaje: `YAML inválido: ${(e as Error).message}` }] };
   }
+}
+
+export function cargarGlosario(dir = dirContenido()): { glosario: Glosario; errores: ErrorContenido[] } {
+  const r = leerYaml<Glosario>(
+    path.join(dir, "glosario.yml"),
+    "glosario.yml",
+    (crudo) => {
+      const p = glosarioSchema.safeParse(crudo);
+      return p.success
+        ? { ok: true, datos: p.data }
+        : { ok: false, errores: p.error.issues.map((i) => `${i.path.join(".") || "(raíz)"}: ${i.message}`) };
+    },
+    {},
+  );
+  return { glosario: r.datos, errores: r.errores };
+}
+
+/** `content/rutas.yml` (D12), en el orden en que están escritas. */
+export function cargarRutas(dir = dirContenido()): { rutas: Ruta[]; errores: ErrorContenido[] } {
+  const r = leerYaml<Ruta[]>(
+    path.join(dir, "rutas.yml"),
+    "rutas.yml",
+    (crudo) => {
+      const p = rutasSchema.safeParse(crudo);
+      return p.success
+        ? {
+            ok: true,
+            datos: Object.entries(p.data).map(([id, v]) => ({
+              id,
+              titulo: v.titulo,
+              descripcion: v.descripcion,
+              paraQuien: v.para_quien,
+              areas: v.areas,
+            })),
+          }
+        : { ok: false, errores: p.error.issues.map((i) => `${i.path.join(".") || "(raíz)"}: ${i.message}`) };
+    },
+    [],
+  );
+  return { rutas: r.datos, errores: r.errores };
 }
 
 export function cargarContenido(dir = dirContenido(), publico = dirPublic()): ResultadoCarga {
   const { glosario, errores } = cargarGlosario(dir);
+  const { rutas, errores: erroresRutas } = cargarRutas(dir);
+  errores.push(...erroresRutas);
+  const avisos: AvisoContenido[] = [];
   const dirRetos = path.join(dir, "retos");
   const archivos = existsSync(dirRetos)
     ? readdirSync(dirRetos).filter((f) => f.endsWith(".mdx")).sort()
     : [];
+  const dirAtajos = path.join(dir, "atajos");
+  const archivosAtajos = existsSync(dirAtajos)
+    ? readdirSync(dirAtajos).filter((f) => f.endsWith(".mdx")).sort()
+    : [];
 
   const slugsRetos = new Set(
-    archivos.map((f) => /^(?:[a-z]+(?:-[a-z]+)*)-\d{2,}-(.+)\.mdx$/.exec(f)?.[1]).filter((s): s is string => !!s),
+    archivos
+      .map((f) => /^(?:tronco-comun|ruta-.+?)-\d{2,}-(.+)\.mdx$/.exec(f)?.[1])
+      .filter((s): s is string => !!s),
   );
   const existeEnPublic = (ruta: string) => {
     const abs = path.join(/*turbopackIgnore: true*/ publico, ruta);
@@ -66,46 +122,69 @@ export function cargarContenido(dir = dirContenido(), publico = dirPublic()): Re
     if (!abs.startsWith(publico + path.sep)) return false;
     return existsSync(/*turbopackIgnore: true*/ abs) && statSync(/*turbopackIgnore: true*/ abs).isFile();
   };
+  const ctx = {
+    existeEnPublic,
+    slugsRetos,
+    glosario,
+    rutas: new Set(rutas.map((r) => r.id)),
+    pendientesAbiertos: pendientesAbiertos(),
+  };
 
   const retos: Reto[] = [];
   const enlacesExternos: ResultadoCarga["enlacesExternos"] = [];
   for (const archivo of archivos) {
-    const r = validarReto(archivo, readFileSync(path.join(dirRetos, archivo), "utf8"), {
-      existeEnPublic,
-      slugsRetos,
-      glosario,
-    });
+    const r = validarReto(archivo, readFileSync(path.join(dirRetos, archivo), "utf8"), ctx);
     errores.push(...r.errores);
+    avisos.push(...r.avisos);
     for (const url of r.enlacesExternos) enlacesExternos.push({ url, archivo });
     if (r.reto) retos.push(r.reto);
   }
+  const atajos: Atajo[] = [];
+  for (const archivo of archivosAtajos) {
+    const r = validarAtajo(archivo, readFileSync(path.join(dirAtajos, archivo), "utf8"), ctx);
+    errores.push(...r.errores);
+    avisos.push(...r.avisos);
+    for (const url of r.enlacesExternos) enlacesExternos.push({ url, archivo: `atajos/${archivo}` });
+    if (r.atajo) atajos.push(r.atajo);
+  }
 
-  // Reglas entre retos: ids únicos y un solo reto por (recorrido, orden).
+  // Reglas entre retos: ids únicos (retos y atajos) y un solo reto por (recorrido o ruta, orden).
   const porId = new Map<string, string>();
   const porPosicion = new Map<string, string>();
-  retos.forEach((reto, i) => {
-    const archivo = archivos.find((a) => a.includes(`-${reto.slug}.mdx`)) ?? `reto ${i + 1}`;
+  const archivoDe = (slug: string) => archivos.find((a) => a.endsWith(`-${slug}.mdx`)) ?? slug;
+  for (const reto of retos) {
+    const archivo = archivoDe(reto.slug);
     const previoId = porId.get(reto.id);
     if (previoId) errores.push({ archivo, tipo: "schema", mensaje: `El id «${reto.id}» ya lo usa ${previoId}.` });
     porId.set(reto.id, archivo);
-    const pos = `${reto.recorrido}:${reto.orden}`;
+    const grupo = reto.ruta ? `ruta «${reto.ruta}»` : `recorrido «${reto.recorrido}»`;
+    const pos = `${reto.recorrido}:${reto.ruta ?? ""}:${reto.orden}`;
     const previoPos = porPosicion.get(pos);
-    if (previoPos)
-      errores.push({
-        archivo,
-        tipo: "schema",
-        mensaje: `El orden ${reto.orden} del recorrido «${reto.recorrido}» ya lo usa ${previoPos}.`,
-      });
+    if (previoPos) {
+      errores.push({ archivo, tipo: "schema", mensaje: `El orden ${reto.orden} de la ${grupo} ya lo usa ${previoPos}.` });
+    }
     porPosicion.set(pos, archivo);
-  });
+  }
+  for (const atajo of atajos) {
+    const previo = porId.get(atajo.id);
+    if (previo) errores.push({ archivo: `atajos/${atajo.slug}.mdx`, tipo: "schema", mensaje: `El id «${atajo.id}» ya lo usa ${previo}.` });
+    porId.set(atajo.id, `atajos/${atajo.slug}.mdx`);
+  }
 
+  const ordenRuta = (id?: string) => (id ? rutas.findIndex((r) => r.id === id) : -1);
   retos.sort(
     (a, b) =>
-      RECORRIDOS.indexOf(a.recorrido) - RECORRIDOS.indexOf(b.recorrido) || a.orden - b.orden,
+      RECORRIDOS.indexOf(a.recorrido) - RECORRIDOS.indexOf(b.recorrido) ||
+      ordenRuta(a.ruta) - ordenRuta(b.ruta) ||
+      a.orden - b.orden,
   );
-  return { retos, glosario, errores, enlacesExternos };
+  return { retos, atajos, rutas, glosario, errores, avisos, enlacesExternos };
 }
 
 export function formatearErrores(errores: ErrorContenido[]): string {
   return errores.map((e) => `  - ${e.archivo} [${e.tipo === "link" ? "I9" : "I8"}] ${e.mensaje}`).join("\n");
+}
+
+export function formatearAvisos(avisos: AvisoContenido[]): string {
+  return avisos.map((a) => `  - ${a.archivo} ${a.mensaje}`).join("\n");
 }

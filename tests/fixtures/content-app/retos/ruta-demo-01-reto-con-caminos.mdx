@@ -1,0 +1,93 @@
+---
+tipo: reto
+id: reto-con-caminos
+titulo: Reto con caminos
+resumen: Un reto de prueba con dos caminos para los tests.
+para_que_sirve: Probar que cambiar de camino conserva el progreso común.
+categorias: [asistentes, automatizacion]
+nivel: 3
+areas: [todas]
+recorrido: ruta
+ruta: demo
+orden: 1
+duracion_min: 30
+requiere_equipo: mac-apple
+herramientas: [gemini, claude]
+version: 1
+verificado: 2026-12-01
+caminos:
+  - id: google
+    titulo: Con Google
+    requisitos: [Una cuenta de trabajo de Google]
+  - id: claude
+    titulo: Con Claude
+    requisitos: [Un plan de Claude]
+antes_de_empezar:
+  - Terminé el tronco común
+entrega:
+  instruccion: Escribe qué construiste.
+  tipo: texto
+materiales:
+  - titulo: Semáforo de datos
+    tipo: guia
+    url: /recursos/semaforo-datos.txt
+    para_que: Para revisar qué datos puedes usar.
+para_aprender_mas:
+  - titulo: Guía de prueba
+    tipo: guia
+    url: https://example.com/guia
+    idioma: en
+    requiere_codigo: true
+aplicaciones:
+  - area: marketing
+    ejemplo: Ejemplo de marketing.
+  - area: pm
+    ejemplo: Ejemplo de project management.
+  - area: comunicaciones
+    ejemplo: Ejemplo de comunicaciones.
+  - area: creativos
+    ejemplo: Ejemplo de creativos.
+  - area: legal
+    ejemplo: Ejemplo de legal.
+  - area: arquitectura
+    ejemplo: Ejemplo de arquitectura.
+---
+
+<Paso id="comun-uno" titulo="Primer paso común">
+  Haz algo.
+
+  <Ojo>Un aviso de prueba antes del resultado.</Ojo>
+  <DeberiasVer>Algo hecho.</DeberiasVer>
+</Paso>
+
+<Camino id="google">
+
+<Paso id="g-uno" titulo="Paso con Google">
+  Usa Google.
+
+  <DeberiasVer>Algo en Google.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Camino id="claude">
+
+<Paso id="c-uno" titulo="Paso con Claude">
+  Usa Claude.
+
+  <DeberiasVer>Algo en Claude.</DeberiasVer>
+</Paso>
+
+<Paso id="c-dos" titulo="Segundo paso con Claude">
+  Sigue con Claude.
+
+  <DeberiasVer>Algo más en Claude.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Paso id="comun-dos" titulo="Último paso común">
+  Cierra.
+
+  <DeberiasVer>Todo cerrado.</DeberiasVer>
+</Paso>

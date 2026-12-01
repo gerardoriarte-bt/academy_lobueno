@@ -1,0 +1,147 @@
+---
+id: configura-claude
+tipo: reto
+titulo: Configura Claude para tu trabajo
+resumen: Deja tu cuenta de Claude lista para trabajar, con tus instrucciones, la memoria, los conectores de Google y un proyecto para una tarea que repites cada semana.
+para_que_sirve: Que Claude te responda ya sabiendo quién eres y cómo trabajas, que pueda consultar tu correo, tu calendario y tus documentos, y que una tarea recurrente arranque con todo el contexto cargado.
+categorias: [asistentes]
+nivel: 1
+areas: [todas]
+recorrido: tronco-comun
+orden: 4
+bloquea: false
+duracion_min: 45
+herramientas: [claude]
+version: 1
+verificado: pendiente      # probar con una cuenta de Claude de la empresa
+aplicaciones:
+  - area: marketing
+    ejemplo: Un proyecto «Reportes de campaña» que ya conoce tu formato de informe y tus métricas de siempre.
+  - area: pm
+    ejemplo: Un proyecto por cuenta con el cronograma y el brief, para escribir el correo de estado de cada semana.
+  - area: comunicaciones
+    ejemplo: Un proyecto con el manual de tono de la marca, para que cada borrador ya salga con la voz correcta.
+  - area: creativos
+    ejemplo: Un proyecto con la guía de marca de un cliente, para revisar textos y proponer variaciones dentro de la marca.
+  - area: legal
+    ejemplo: Un proyecto con tus modelos de cláusulas aprobadas, para explicarlas en lenguaje simple, sin datos de casos reales.
+  - area: arquitectura
+    ejemplo: Un proyecto con tus memorias descriptivas anteriores, para redactar la de un proyecto nuevo con el mismo estilo.
+antes_de_empezar:
+  - Terminé "Tu primer asistente" (reto 3)
+  - Tengo una cuenta de Claude de la empresa (me llegó la invitación por correo)
+  - Elegí una tarea que repito cada semana y de 1 a 3 documentos de referencia, sin datos en rojo
+entrega:
+  instruccion: Sube una captura de tu proyecto con la respuesta del paso 7.
+  tipo: imagen
+  pregunta:
+    texto: ¿Cuántos minutos por semana te ahorraría tener esa tarea en un proyecto de Claude?
+    tipo: numero
+materiales:
+  - titulo: Plantilla de instrucciones para Claude
+    tipo: plantilla
+    url: /recursos/plantillas/instrucciones-para-claude.txt
+    para_que: La llenas en el paso 2 y la pegas en tus instrucciones.
+  - titulo: Plantilla de la fórmula de 5 partes
+    tipo: plantilla
+    url: /recursos/plantillas/formula-prompt.txt
+    para_que: La usas en el paso 6 para escribir las instrucciones del proyecto.
+  - titulo: Semáforo de datos de la Academia
+    tipo: guia
+    url: /recursos/semaforo-datos.txt
+    para_que: Para decidir en los pasos 4 a 6 qué recuerda Claude y qué documentos le das.
+para_aprender_mas:
+  - titulo: Comprender las funciones de personalización de Claude
+    tipo: guia
+    url: https://support.claude.com/es/articles/10185728
+    duracion_min: 5
+  - titulo: ¿Cómo puedo crear y gestionar proyectos?
+    tipo: guia
+    url: https://support.claude.com/es/articles/9519177
+    duracion_min: 5
+  - titulo: Usar la búsqueda de chats y la memoria de Claude
+    tipo: guia
+    url: https://support.claude.com/es/articles/11817273
+    duracion_min: 5
+  - titulo: Usar los conectores de Google Workspace
+    tipo: guia
+    url: https://support.claude.com/es/articles/10166901
+    duracion_min: 5
+---
+
+{/* VERIFICAR al grabar: con la interfaz en español, los nombres de «Configuración» > «Tu Claude»
+    > «Instrucciones», de los interruptores de memoria («Generar memoria a partir de los chats» y
+    «Buscar y hacer referencia a chats») y de «Conectores» en el menú «+»; que la memoria y los
+    conectores de Google estén habilitados para la organización. */}
+
+<Paso id="entrar" titulo="Entra con tu cuenta de trabajo">
+  Entra a claude.ai y elige «Continuar con Google» con tu correo de trabajo. Haz clic en tus
+  iniciales, abajo a la izquierda, y revisa que aparezca el nombre de la organización.
+
+  <Ojo>Usa siempre la cuenta de la empresa. En una cuenta personal, tus chats no tienen las protecciones ni las reglas de la organización.</Ojo>
+  <DeberiasVer>El menú de tu cuenta con el nombre de la organización, no solo tu nombre.</DeberiasVer>
+</Paso>
+
+<Paso id="instrucciones" titulo="Escribe tus instrucciones">
+  Llena la plantilla con tus datos. Después haz clic en tus iniciales, entra a «Configuración»
+  > «Tu Claude» y pega tu texto en «Instrucciones». Guarda.
+
+  <Recurso titulo="Plantilla de instrucciones para Claude" tipo="plantilla" url="/recursos/plantillas/instrucciones-para-claude.txt" />
+  <Ojo>Estas instrucciones se aplican a todos tus chats. Pon lo que vale siempre; lo de una tarea puntual va en un proyecto (paso 6).</Ojo>
+  <DeberiasVer>Tus instrucciones guardadas, en 10 líneas o menos.</DeberiasVer>
+</Paso>
+
+<Paso id="probar-instrucciones" titulo="Comprueba que te conoce">
+  Abre un chat nuevo y pide algo típico de tu semana, sin explicar quién eres. Por ejemplo:
+  «Escribe el correo para avisar que la entrega se mueve un día».
+
+  <DeberiasVer>Una respuesta con tu tono y tu formato, que se nota escrita para tu rol aunque no lo explicaste.</DeberiasVer>
+</Paso>
+
+<Paso id="memoria" titulo="Decide qué hace la memoria">
+  En «Configuración» > «Tu Claude», revisa los dos interruptores de memoria: uno genera
+  [[memoria]] a partir de tus chats y el otro le permite buscar en tus conversaciones
+  anteriores. Actívalos si quieres que Claude recuerde tu contexto de trabajo de un chat a
+  otro. Lo que guarda lo puedes leer, editar y borrar en esa misma sección.
+
+  <Ojo>Si no ves los interruptores, la organización todavía no habilitó la memoria. Sigue con el reto: es un ajuste central, no de tu cuenta.</Ojo>
+  <DeberiasVer>La memoria activada o desactivada por decisión tuya, y sabes dónde ver lo que Claude recuerda.</DeberiasVer>
+</Paso>
+
+<Paso id="conectores" titulo="Conecta tu correo, tu calendario y tu Drive">
+  En un chat nuevo, toca el botón «+» debajo del cuadro para escribir y entra a «Conectores».
+  Activa Gmail, Google Calendar y Google Drive, e inicia sesión con tu cuenta de trabajo. Para
+  probar, pregunta: «¿Qué reuniones tengo mañana?».
+
+  <Ojo>Cada [[conector]] actúa con tu permiso: antes de enviar un correo o mover un archivo, Claude te pide que lo apruebes. Léelo antes de aceptar.</Ojo>
+  <DeberiasVer>Los tres conectores activos y una respuesta con tus reuniones reales de mañana.</DeberiasVer>
+</Paso>
+
+<Paso id="crear-proyecto" titulo="Crea un proyecto para tu tarea de cada semana">
+  Entra a «Proyectos» en la barra lateral y toca «+ Nuevo proyecto». Ponle el nombre de tu
+  tarea. En «Establecer instrucciones del proyecto», escribe cómo quieres esa tarea con la
+  fórmula de 5 partes del reto 1. Después agrega tus documentos de referencia al conocimiento
+  del proyecto.
+
+  <Recurso titulo="Plantilla de la fórmula de 5 partes" tipo="plantilla" url="/recursos/plantillas/formula-prompt.txt" />
+  <Ojo>Agrega los documentos desde Google Drive cuando puedas: así Claude usa siempre la versión más reciente.</Ojo>
+  <DeberiasVer>Un [[proyecto-claude]] con nombre, instrucciones y de 1 a 3 documentos de referencia.</DeberiasVer>
+</Paso>
+
+<Paso id="probar-proyecto" titulo="Pruébalo con la tarea real">
+  Abre un chat dentro del proyecto y pide la tarea de esta semana en una sola línea, sin pegar
+  contexto. Después pide lo mismo en un chat fuera del proyecto y compara.
+
+  <DeberiasVer>Dentro del proyecto, una respuesta que ya usa tus instrucciones y tus documentos. Afuera, una más genérica que tendrías que corregir.</DeberiasVer>
+</Paso>
+
+<SiAlgoFalla>
+  - **No aparece el nombre de la organización:** entraste con una cuenta personal o la invitación no se aceptó. Sal, vuelve a entrar con tu correo de trabajo y busca la invitación en tu bandeja.
+  - **Claude ignora tus instrucciones:** son largas o se contradicen. Déjalas en 10 líneas y abre un chat nuevo para probarlas: los chats viejos no las toman.
+  - **No ves los conectores de Google:** la organización todavía no los habilitó. Avisa en el canal de la Academia y sigue con el paso 6.
+</SiAlgoFalla>
+
+<ParaIrMasAlla>
+  Comparte tu proyecto con una persona de tu equipo que haga la misma tarea. Si los dos lo usan
+  una semana, van a ver qué falta en las instrucciones mucho más rápido que solos.
+</ParaIrMasAlla>

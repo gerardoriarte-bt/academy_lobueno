@@ -1,0 +1,16 @@
+REGLAS DE RIESGO · Academia IA
+Escribe entre 4 y 6 reglas. Cada una se tiene que poder comprobar con las columnas de la Vista IA.
+
+Ejemplos (ajústalos a tu forma de trabajar):
+R1 · Vencida: la entrega ya pasó y el estado no es "Hecho".
+R2 · En riesgo: la entrega es en los próximos 3 días hábiles y el estado es "Pendiente".
+R3 · Bloqueada: el estado es "Bloqueado".
+R4 · Dependencia en problemas: depende de una tarea vencida o bloqueada.
+R5 · Sobrecarga: una persona tiene más de [N] tareas "En curso" con entrega esta semana.
+
+FORMATO DEL RADAR
+1. Proyectos en riesgo: proyecto · tarea (id) · regla que rompe · qué propones.
+2. Personas sobrecargadas: nombre · cuántas tareas · qué propones.
+3. Un borrador de mensaje por responsable: corto, concreto y sin culpas.
+
+Nada se envía sin tu aprobación.

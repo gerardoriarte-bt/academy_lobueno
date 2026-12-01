@@ -1,0 +1,63 @@
+---
+tipo: reto
+id: valido-con-caminos
+titulo: Reto con caminos de prueba
+resumen: Un reto de nivel 2 con los dos caminos obligatorios.
+para_que_sirve: Comprobar que el validador acepta caminos bien armados.
+categorias: [asistentes, automatizacion]
+nivel: 2
+areas: [legal]
+recorrido: ruta
+ruta: demo
+orden: 1
+duracion_min: 45
+herramientas: [Gemini, Claude]
+version: 1
+verificado: 2026-12-01
+caminos:
+  - id: google
+    titulo: Con Google
+    requisitos: [Una cuenta de Google de trabajo]
+  - id: claude
+    titulo: Con Claude
+antes_de_empezar:
+  - Tengo acceso a la herramienta
+entrega:
+  instruccion: Cuéntanos qué armaste.
+  tipo: texto
+  pregunta:
+    texto: ¿Cuántos minutos por semana te ahorraría?
+    tipo: numero
+---
+
+<Paso id="comun" titulo="Paso común">
+Haz algo.
+
+<DeberiasVer>Algo hecho.</DeberiasVer>
+</Paso>
+
+<Camino id="google">
+
+<Paso id="g-uno" titulo="Paso de Google">
+Usa Google.
+
+<DeberiasVer>Algo en Google.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Camino id="claude">
+
+<Paso id="c-uno" titulo="Paso de Claude">
+Usa Claude.
+
+<DeberiasVer>Algo en Claude.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Paso id="cierre" titulo="Cierre">
+Termina.
+
+<DeberiasVer>Todo listo.</DeberiasVer>
+</Paso>

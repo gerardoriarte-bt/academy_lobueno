@@ -1,0 +1,144 @@
+---
+tipo: reto
+id: prompts-que-sirven
+titulo: Prompts que sirven
+resumen: Aprende a pedirle a Gemini algo claro y a revisar lo que te responde.
+para_que_sirve: Obtener respuestas útiles a la primera y saber cuándo dudar de ellas.
+categorias: [prompts-criterio]
+nivel: 1
+areas: [todas]
+recorrido: tronco-comun
+orden: 1
+duracion_min: 30
+herramientas: [Gemini]
+version: 1
+verificado: 2026-12-01
+antes_de_empezar:
+  - Puedo entrar a Gemini con mi cuenta del trabajo
+  - Tengo una tarea real de esta semana que implique escribir (un correo, un resumen, una publicación)
+  - Reservé 30 minutos sin interrupciones
+entrega:
+  instruccion: Pega el [[prompt]] que mejor te funcionó y una línea que diga por qué.
+  tipo: texto
+  pregunta:
+    texto: ¿Cuántos minutos por semana te ahorraría?
+    tipo: numero
+materiales:
+  - titulo: Abrir Gemini
+    tipo: herramienta
+    url: https://gemini.google.com
+    para_que: Lo usas en el reto como material de apoyo.
+para_aprender_mas:
+  - titulo: Estrategias para escribir buenos prompts
+    tipo: guia
+    url: https://ai.google.dev/gemini-api/docs/prompting-strategies
+    idioma: en
+    duracion_min: 10
+aplicaciones:
+  - area: marketing
+    ejemplo: Una tarea de ejemplo de marketing.
+  - area: pm
+    ejemplo: Una tarea de ejemplo de project management.
+  - area: comunicaciones
+    ejemplo: Una tarea de ejemplo de comunicaciones.
+  - area: creativos
+    ejemplo: Una tarea de ejemplo de creativos.
+  - area: legal
+    ejemplo: Una tarea de ejemplo de legal.
+  - area: arquitectura
+    ejemplo: Una tarea de ejemplo de arquitectura.
+---
+
+<Paso id="abrir-gemini" titulo="Abre Gemini con tu cuenta del trabajo">
+Abre una pestaña nueva del navegador y entra a gemini.google.com. Usa tu cuenta del trabajo, la que termina en el correo de la empresa.
+
+<DeberiasVer>La pantalla de Gemini con un cuadro de texto abajo y tu foto o inicial arriba a la derecha.</DeberiasVer>
+</Paso>
+
+<Paso id="elegir-tarea" titulo="Elige una tarea real">
+Piensa en una tarea de esta semana que implique escribir algo: un correo difícil, un resumen, una publicación. Escríbela en una frase en un bloc de notas, por ejemplo: «Responder a un cliente que pide más plazo».
+
+<DeberiasVer>Una frase tuya, corta, que describe la tarea. Todavía no escribes nada en Gemini.</DeberiasVer>
+</Paso>
+
+<Paso id="pedido-vago" titulo="Haz un pedido vago">
+En el cuadro de texto de Gemini escribe un [[prompt]] muy corto sobre tu tarea. Por ejemplo: «Ayúdame con un correo». Toca la flecha de enviar.
+
+<DeberiasVer>Una respuesta genérica, larga o con datos inventados, que no se parece a lo que necesitas.</DeberiasVer>
+</Paso>
+
+<Paso id="anotar-que-falta" titulo="Anota qué le falta a la respuesta">
+Lee la respuesta con calma. En tu bloc de notas escribe dos cosas que le faltan: por ejemplo, el tono, para quién es o la extensión.
+
+<DeberiasVer>Dos cosas anotadas en tu bloc de notas. Esas dos cosas son las que vas a pedir ahora.</DeberiasVer>
+</Paso>
+
+<Paso id="nuevo-chat" titulo="Empieza una conversación nueva">
+Toca «Nuevo chat» (arriba a la izquierda, o en el menú de las tres rayas si estás en el celular). Así Gemini no se acuerda de tu pedido vago.
+
+<DeberiasVer>Un cuadro de texto vacío, sin mensajes anteriores.</DeberiasVer>
+</Paso>
+
+<Paso id="escribir-rol" titulo="Escribe el rol">
+En el cuadro de texto escribe una primera línea que diga quién quieres que sea Gemini. Es el [[rol]]. Por ejemplo: «Actúa como una ejecutiva de cuentas con 10 años de experiencia». No envíes todavía. Para pasar a una línea nueva sin enviar, mantén presionada «Shift» y toca «Enter».
+
+<DeberiasVer>Una línea con el rol escrita en el cuadro de texto, sin enviar.</DeberiasVer>
+</Paso>
+
+<Paso id="agregar-contexto" titulo="Agrega el contexto">
+En una línea nueva cuenta tu situación: para quién es el texto y qué pasó antes. Es el [[contexto]]. Por ejemplo: «Un cliente de hace dos años pide ampliar el plazo de entrega una semana. El proyecto va bien, pero el equipo está lleno».
+
+<DeberiasVer>Dos líneas en el cuadro: el rol y el contexto. Todavía sin enviar.</DeberiasVer>
+</Paso>
+
+<Paso id="pedir-tarea" titulo="Di qué necesitas exactamente">
+En otra línea escribe la tarea concreta. Por ejemplo: «Escribe un correo que acepte ampliar el plazo, pero que pida una confirmación por escrito».
+
+<DeberiasVer>Tres líneas en el cuadro: rol, contexto y tarea.</DeberiasVer>
+</Paso>
+
+<Paso id="pedir-formato" titulo="Pide el formato">
+En una última línea dile cómo quieres la respuesta. Es el [[formato]]. Por ejemplo: «Máximo 120 palabras, tono cordial y directo, sin listas».
+
+<DeberiasVer>Cuatro líneas en el cuadro: rol, contexto, tarea y formato.</DeberiasVer>
+</Paso>
+
+<Paso id="enviar-prompt" titulo="Envía tu prompt completo">
+Toca la flecha de enviar y lee la respuesta.
+
+<DeberiasVer>Una respuesta mucho más cercana a lo que necesitas, con la longitud y el tono que pediste.</DeberiasVer>
+</Paso>
+
+<Paso id="comparar" titulo="Compara las dos respuestas">
+Mira lo que anotaste en el paso «Anota qué le falta a la respuesta» y revisa si esta vez Gemini lo resolvió. Anota en tu bloc de notas cuál de las dos respuestas usarías y por qué.
+
+<DeberiasVer>Una nota con tu elección y una razón. Casi siempre gana la respuesta del [[prompt]] completo.</DeberiasVer>
+</Paso>
+
+<Paso id="verificar-datos" titulo="Pídele que marque lo que debes verificar">
+Escribe: «¿Qué datos de tu respuesta debería verificar antes de usarla?» y envía. Gemini a veces inventa datos con mucha seguridad; eso se llama [[alucinacion]].
+
+<DeberiasVer>Una lista corta de datos, nombres, fechas o cifras para revisar por tu cuenta.</DeberiasVer>
+</Paso>
+
+<Paso id="ajustar" titulo="Pide un ajuste">
+Escribe un cambio concreto, por ejemplo: «Hazlo más corto y cambia el saludo por uno más cercano», y envía.
+
+<DeberiasVer>Una versión nueva con el cambio que pediste, sin que tengas que repetir todo el pedido.</DeberiasVer>
+</Paso>
+
+<Paso id="copiar-prompt" titulo="Copia tu mejor prompt para la entrega">
+Selecciona el texto completo de tu [[prompt]] del paso «Envía tu prompt completo» y cópialo. Ve al panel de «Entrega», pégalo y agrega una línea que diga por qué funcionó mejor.
+
+<DeberiasVer>En el panel de «Entrega», tu prompt pegado y una línea de explicación.</DeberiasVer>
+</Paso>
+
+<SiAlgoFalla>
+- **Gemini no me deja entrar:** cierra sesión y vuelve a entrar con tu cuenta del trabajo, no con una personal. Si sigue igual, avísale a Ger.
+- **La respuesta es muy larga o muy genérica:** agrega al final de tu prompt una línea con el formato, por ejemplo «Responde en máximo 5 líneas».
+- **Dice cosas que no sé si son ciertas:** no las uses todavía. Pídele «¿En qué te basaste?» y confirma los datos importantes en otra fuente.
+</SiAlgoFalla>
+
+<ParaIrMasAlla>
+Repite el reto con otra tarea de tu semana y guarda tu fórmula de rol, contexto, tarea y formato en un documento para reutilizarla.
+</ParaIrMasAlla>

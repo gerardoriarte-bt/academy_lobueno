@@ -1,17 +1,41 @@
-import type { AreaOTodas, Categoria, Idioma, Nivel, Recorrido, TipoRecurso } from "./taxonomia.ts";
+import type {
+  Area,
+  AreaOTodas,
+  Camino,
+  Categoria,
+  Equipo,
+  Idioma,
+  Nivel,
+  Recorrido,
+  TipoRecurso,
+} from "./taxonomia.ts";
 
-/** Recurso de apoyo (frontmatter `recursos` o `<Recurso>` dentro de un paso). */
+/** Recurso de apoyo: material, lectura o `<Recurso>` dentro de un paso. */
 export type Recurso = {
   titulo: string;
   tipo: TipoRecurso;
   url: string;
   idioma?: Idioma;
   duracionMin?: number;
+  /** Solo en `materiales`: cómo se usa en el reto. */
+  paraQue?: string;
+  requiereCodigo?: boolean;
 };
 
+/**
+ * `borrador` = `verificado: pendiente` («Próximamente»): no se abre. El nombre se conserva por los
+ * consumidores de S3–S5; la fuente de verdad es `verificado` (D12, guía de entrega §3).
+ */
 export type EstadoPublicacion = "publicado" | "borrador";
 
 export type TipoEntrega = "imagen" | "link" | "texto";
+
+export type CaminoReto = { id: Camino; titulo: string; requisitos: string[] };
+
+export type PreguntaImpacto = { texto: string; tipo: "numero" | "texto" };
+
+/** Paso en orden de documento; `camino` solo si vive dentro de un `<Camino>`. */
+export type PasoMeta = { id: string; titulo: string; camino?: Camino };
 
 /** Metadatos del reto: serializables, sirven al catálogo, al inicio y a las tarjetas. */
 export type RetoMeta = {
@@ -22,27 +46,66 @@ export type RetoMeta = {
   titulo: string;
   resumen: string;
   paraQueSirve: string;
-  categoria: Categoria;
+  /** La primera es la principal (D12). */
+  categorias: Categoria[];
   nivel: Nivel;
   areas: AreaOTodas[];
   recorrido: Recorrido;
+  /** Id de `content/rutas.yml`; solo si `recorrido` es `ruta`. */
+  ruta?: string;
+  /** `false`: el reto no frena lo siguiente (D14). */
+  bloquea: boolean;
+  requiereEquipo?: Equipo;
   duracionMin: number;
   herramientas: string[];
   version: number;
-  /** `borrador` se muestra como «Próximamente» y no se puede abrir (E4). */
+  /** `pendiente` o la fecha AAAA-MM-DD en que se probó en la cuenta real. */
+  verificado: string;
   estado: EstadoPublicacion;
   antesDeEmpezar: string[];
-  entrega: { instruccion: string; tipo: TipoEntrega };
-  recursos: Recurso[];
-  /** Ids y títulos de los pasos, en orden (el progreso se ancla a estos ids, I6). */
-  pasos: { id: string; titulo: string }[];
+  entrega: { instruccion: string; tipo: TipoEntrega; pregunta?: PreguntaImpacto };
+  aplicaciones: { area: Area; ejemplo: string }[];
+  materiales: Recurso[];
+  paraAprenderMas: Recurso[];
+  caminos: CaminoReto[];
+  /** Todos los pasos en orden de documento, comunes y de cada camino (el progreso se ancla a estos ids, I6). */
+  pasos: PasoMeta[];
 };
 
 /** Reto completo cargado desde MDX: metadatos + el cuerpo MDX de cada bloque. */
 export type Reto = Omit<RetoMeta, "pasos"> & {
-  pasos: { id: string; titulo: string; fuente: string }[];
+  pasos: (PasoMeta & { fuente: string })[];
   siAlgoFallaFuente?: string;
   paraIrMasAllaFuente?: string;
+};
+
+export type Ruta = {
+  id: string;
+  titulo: string;
+  descripcion: string;
+  paraQuien: string;
+  /** Áreas para las que se recomienda (no limita, D12). */
+  areas: Area[];
+};
+
+/** Atajo (S2b: solo schema y loader; sin UI todavía). */
+export type Atajo = {
+  id: string;
+  slug: string;
+  titulo: string;
+  resumen: string;
+  paraQueSirve: string;
+  categorias: Categoria[];
+  areas: AreaOTodas[];
+  duracionMin: number;
+  herramientas: string[];
+  version: number;
+  verificado: string;
+  estado: EstadoPublicacion;
+  aplicaciones: { area: Area; ejemplo: string }[];
+  materiales: Recurso[];
+  paraAprenderMas: Recurso[];
+  pasos: { id: string; titulo: string; fuente: string }[];
 };
 
 export type TerminoGlosario = {
@@ -60,6 +123,12 @@ export type ErrorContenido = {
   mensaje: string;
 };
 
+/** Aviso: no frena el build, pero `content:check` lo muestra. */
+export type AvisoContenido = { archivo: string; mensaje: string };
+
 export function aMeta(reto: Reto): RetoMeta {
-  return { ...reto, pasos: reto.pasos.map(({ id, titulo }) => ({ id, titulo })) };
+  return {
+    ...reto,
+    pasos: reto.pasos.map(({ id, titulo, camino }) => (camino ? { id, titulo, camino } : { id, titulo })),
+  };
 }

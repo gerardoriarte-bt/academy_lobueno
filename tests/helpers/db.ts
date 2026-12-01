@@ -7,7 +7,7 @@ import type { RetoRef } from "../../lib/unlock/tipos.ts";
 
 export async function limpiarBase() {
   await getDb().execute(
-    sql`truncate table nivelacion_tomas, progreso_pasos, entregas, desbloqueos_manuales, me_trabe, events, sessions, accounts, verification_tokens, allowlist, users restart identity cascade`,
+    sql`truncate table nivelacion_tomas, caminos_elegidos, aperturas_retos, progreso_pasos, entregas, desbloqueos_manuales, me_trabe, events, sessions, accounts, verification_tokens, allowlist, users restart identity cascade`,
   );
 }
 
@@ -72,7 +72,7 @@ export { cerrarDb };
 export function retoDePrueba(
   id: string,
   orden: number,
-  pasos: string[] = ["a", "b", "c"],
+  pasos: (string | { id: string; camino?: string })[] = ["a", "b", "c"],
   extra: Partial<RetoRef> & { entrega?: { tipo: "texto" | "link" | "imagen"; instruccion?: string } } = {},
 ) {
   const { entrega, ...resto } = extra;
@@ -83,7 +83,7 @@ export function retoDePrueba(
     recorrido: "tronco-comun" as const,
     estado: "publicado" as const,
     version: 1,
-    pasos: pasos.map((p) => ({ id: p })),
+    pasos: pasos.map((p) => (typeof p === "string" ? { id: p } : p)),
     entrega: { tipo: entrega?.tipo ?? ("texto" as const) },
     ...resto,
   };

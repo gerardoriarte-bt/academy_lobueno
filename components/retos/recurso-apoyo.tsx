@@ -2,6 +2,7 @@
 
 import {
   BookOpen,
+  Code,
   ExternalLink,
   FileText,
   Languages,
@@ -26,7 +27,7 @@ const ICONO: Record<TipoRecurso, LucideIcon> = {
 
 /** Ícono por tipo, título, duración e idioma si no es español. Abre en pestaña nueva. */
 export function RecursoApoyo({ recurso }: { recurso: Recurso }) {
-  const { tipo, titulo, url, idioma, duracionMin } = recurso;
+  const { tipo, titulo, url, idioma, duracionMin, paraQue, requiereCodigo } = recurso;
   const avisar = useAviso();
   return (
     <a
@@ -43,7 +44,14 @@ export function RecursoApoyo({ recurso }: { recurso: Recurso }) {
           {TIPO_RECURSO_LABEL[tipo]}
           {duracionMin ? ` · ${duracionMin} min` : ""}
         </span>
+        {paraQue && <span className="mt-0.5 block text-sm text-neutral-900">{paraQue}</span>}
       </span>
+      {requiereCodigo && (
+        <span className="inline-flex items-center gap-1 rounded-pill bg-neutral-100 px-2 py-1 text-xs font-medium text-neutral-900">
+          <Icon as={Code} size={14} />
+          Requiere código
+        </span>
+      )}
       {idioma && idioma !== "es" && (
         <span className="inline-flex items-center gap-1 rounded-pill bg-neutral-100 px-2 py-1 text-xs font-medium text-neutral-900">
           <Icon as={Languages} size={14} />

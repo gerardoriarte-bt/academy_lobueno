@@ -1,0 +1,168 @@
+---
+id: conecta-claude-con-davinci
+tipo: reto
+titulo: Conecta la IA con DaVinci Resolve
+resumen: Aprende a leer, evaluar e instalar un repositorio con tu asistente de código, instalando el conector que le permite a la IA transcribir tus videos y preparar cortes para DaVinci Resolve.
+para_que_sirve: Poder sumarle a la IA herramientas que publica la comunidad, sin depender de nadie para instalarlas. El mismo método sirve para cualquier repositorio y con otras IA, como Codex de ChatGPT.
+categorias: [contenido-creatividad]
+nivel: 3
+areas: [creativos, comunicaciones, marketing]
+recorrido: ruta
+ruta: creativa
+orden: 3
+duracion_min: 60
+requiere_equipo: mac-apple
+herramientas: [claude-code, gemini-cli, claude, resolve-pilot]
+version: 1
+verificado: pendiente      # probar la instalación desde cero en un Mac con chip Apple, con ambos caminos
+caminos:
+  - id: claude
+    titulo: Con Claude Code y Claude Desktop
+    requisitos: [Un plan de Claude que incluya Claude Code, Claude Desktop instalado]
+  - id: google
+    titulo: Con Gemini CLI
+    requisitos: [Gemini CLI instalado con tu cuenta de trabajo]
+aplicaciones:
+  - area: creativos
+    ejemplo: Que la IA transcriba y analice tu material de edición sin subir los videos a internet.
+  - area: comunicaciones
+    ejemplo: Tener la transcripción de una entrevista o una conferencia en minutos, en tu propio computador.
+  - area: marketing
+    ejemplo: Evaluar e instalar por tu cuenta otras herramientas de IA que encuentres publicadas, por ejemplo para analítica.
+antes_de_empezar:
+  - Terminé "Animaciones de marca con Remotion" (ya uso la terminal y mi asistente)
+  - Tengo un Mac con chip Apple (M1 o posterior)
+  - Instalé DaVinci Resolve (gratis) y, si voy por Claude, Claude Desktop
+  - Tengo un clip de video corto para probar
+materiales:
+  - titulo: Repositorio del conector resolve-pilot
+    tipo: herramienta
+    url: https://github.com/emircbngl/davinci-resolve-mcp-free
+    para_que: Es el link que le pasas a tu asistente en los pasos 2 y 3.
+  - titulo: Descarga de DaVinci Resolve
+    tipo: herramienta
+    url: https://www.blackmagicdesign.com/products/davinciresolve
+    para_que: Para instalar la versión gratis antes de empezar, si todavía no la tienes.
+  - titulo: Descarga de Claude Desktop
+    tipo: herramienta
+    url: https://claude.ai/download
+    para_que: Solo para el camino de Claude. Instala la app antes de empezar; ahí es donde se usa el conector.
+entrega:
+  instruccion: Sube una captura de tu asistente respondiendo el análisis de tu clip del paso 6.
+  tipo: imagen
+para_aprender_mas:
+  - titulo: Conectar servidores MCP locales en Claude Desktop
+    tipo: guia
+    url: https://modelcontextprotocol.io/docs/develop/connect-local-servers
+    idioma: en
+    duracion_min: 10
+    requiere_codigo: true
+---
+
+{/* VERIFICAR, camino de Google: que resolve-pilot funcione como servidor MCP de Gemini CLI en ~/.gemini/settings.json y aparezca con /mcp. */}
+
+{/* VERIFICAR al probar: dónde aparecen los conectores en Claude Desktop (menú de herramientas
+    de la conversación o Configuración), cómo instala Claude Code Python 3.11 y ffmpeg sin
+    permisos de administrador en un Mac de la empresa, y cuánto tarda la instalación completa. */}
+
+<Paso id="abrir-claude-code" titulo="Abre tu asistente en una carpeta para conectores">
+  Crea una carpeta llamada "conectores" dentro de tu carpeta de usuario. Abre la [[terminal]]
+  en esa carpeta y escribe `claude` o `gemini`, según tu camino.
+
+  <DeberiasVer>Tu asistente abierto en la carpeta "conectores".</DeberiasVer>
+</Paso>
+
+<Paso id="revisar-repositorio" titulo="Pídele que te explique el repositorio antes de instalarlo">
+  Un [[repositorio]] es la carpeta pública donde alguien comparte el código de una herramienta,
+  con sus instrucciones en el archivo [[readme]]. Antes de instalar algo, entiende qué es.
+  Escribe, con el link de los materiales:
+
+  ```text
+  Lee este repositorio sin instalar nada: [link].
+  Explícame en lenguaje simple qué hace, qué instala en mi computador, qué permisos necesita,
+  qué licencia tiene, cuándo se actualizó por última vez y cuánta gente lo usa.
+  ```
+
+  <Ojo>Este repositorio tiene una parte de automatización de interfaz que pide control de tu Mac. El reto no la usa: si un repositorio pide permisos que no necesitas, no los des.</Ojo>
+  <DeberiasVer>Una explicación con los seis puntos que pediste, en palabras que entiendes.</DeberiasVer>
+</Paso>
+
+<Paso id="instalar" titulo="Pídele que lo clone y lo instale">
+  Escribe:
+
+  ```text
+  Clona el repositorio en esta carpeta e instálalo siguiendo su README.
+  Instala solo el extra de transcripción, sin el de automatización de interfaz.
+  Si falta Python 3.11 o ffmpeg, instálalos sin permisos de administrador.
+  Antes de cada comando, explícame en una línea qué hace.
+  ```
+
+  [[clonar]] es descargar una copia del repositorio a tu computador. El conector necesita
+  [[ffmpeg]] para leer tus videos.
+
+  <Ojo>Tu asistente te pide permiso antes de cada comando. Léelo antes de aprobar: si instala algo que no está en el pedido, pregúntale por qué.</Ojo>
+  <DeberiasVer>Tu asistente confirma que resolve-pilot quedó instalado y te muestra la ruta del programa, terminada en .venv/bin/resolve-pilot.</DeberiasVer>
+</Paso>
+
+<Camino id="claude">
+
+<Paso id="configurar-desktop" titulo="Agrega el conector a Claude Desktop">
+  Pídele a Claude Code: «Agrega resolve-pilot a la configuración de Claude Desktop, en
+  claude_desktop_config.json, sin borrar lo que ya tenga. Muéstrame el archivo antes de
+  guardarlo».
+
+  <Ojo>Si el archivo ya tiene otros conectores, tienen que seguir ahí después del cambio. Revísalo en lo que te muestra Claude Code.</Ojo>
+  <DeberiasVer>El archivo con una entrada "resolve-pilot" que apunta a la ruta del paso anterior, y los conectores que ya tenías sin cambios.</DeberiasVer>
+</Paso>
+
+<Paso id="reiniciar-desktop" titulo="Reinicia Claude Desktop y busca el conector">
+  Cierra Claude Desktop por completo con Comando + Q (cerrar la ventana no alcanza) y vuelve a
+  abrirlo. En una conversación nueva, toca el botón «+» debajo del cuadro para escribir y
+  entra a «Conectores».
+
+  {/* MEDIA pendiente: <Media src="/media/conecta-claude-con-davinci/conector-activo.mp4" descripcion="Claude Desktop con la lista de herramientas abierta y resolve-pilot activo" /> */}
+  <DeberiasVer>resolve-pilot aparece activo en la lista de conectores, con sus herramientas.</DeberiasVer>
+</Paso>
+
+
+</Camino>
+
+<Camino id="google">
+
+<Paso id="g-configurar" titulo="Agrega el conector a Gemini CLI">
+  Pídele a Gemini CLI: «Agrega resolve-pilot como servidor MCP en mi configuración de usuario
+  de Gemini CLI, ~/.gemini/settings.json, sin borrar lo que ya tenga. Muéstrame el archivo
+  antes de guardarlo».
+
+  <Ojo>Si el archivo ya tiene otros servidores, tienen que seguir ahí después del cambio. Revísalo en lo que te muestra.</Ojo>
+  <DeberiasVer>El archivo con una entrada "resolve-pilot" que apunta a la ruta del paso anterior, y lo que ya tenías sin cambios.</DeberiasVer>
+</Paso>
+
+<Paso id="g-verificar" titulo="Reinicia Gemini CLI y busca el conector">
+  Sal de Gemini CLI con `/exit`, vuelve a abrirlo con `gemini` y escribe `/mcp`.
+
+  <DeberiasVer>resolve-pilot aparece conectado, con la lista de sus herramientas.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Paso id="probar-con-un-clip" titulo="Pruébalo con un clip">
+  Copia la ruta de tu clip: en Finder, selecciónalo y presiona Opción + Comando + C. Pídele a
+  tu asistente, en Claude Desktop o en Gemini CLI: «Analiza este video y dime su códec, sus cuadros por segundo y cuántos cortes de
+  escena tiene: [ruta]». Aprueba el uso de la herramienta cuando te lo pida.
+
+  <Ojo>No arrastres el video a la conversación: lo subirías completo. Pega solo la ruta.</Ojo>
+  <DeberiasVer>Tu asistente responde con el códec, los cuadros por segundo y la cantidad de cortes de tu clip.</DeberiasVer>
+</Paso>
+
+<SiAlgoFalla>
+  - **La terminal pide una contraseña de administrador:** no la escribas si no la tienes. Pídele a tu asistente que use un método de instalación que funcione solo en tu carpeta de usuario.
+  - **resolve-pilot no aparece:** la app no se reinició del todo o la ruta del archivo de configuración está mal. Vuelve a abrir tu asistente y pídele que revise que esa ruta exista.
+  - **El análisis falla con un error que menciona ffmpeg:** el conector no encuentra el programa aunque esté instalado. Pídele a tu asistente que agregue la ruta completa de ffmpeg en la configuración del conector.
+</SiAlgoFalla>
+
+<ParaIrMasAlla>
+  Pídele: «Lista las herramientas de resolve-pilot y explícame cada una en una línea». Después
+  pídele que te explique línea por línea el archivo de configuración donde lo agregó: es el
+  mismo lugar donde se suma cualquier otro conector local.
+</ParaIrMasAlla>

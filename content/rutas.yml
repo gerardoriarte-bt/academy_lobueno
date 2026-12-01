@@ -1,0 +1,21 @@
+# Rutas (D12): se abren todas juntas al terminar el tronco común y dentro de cada una se hace en orden.
+# `areas` recomienda (destaca la ruta «para ti» según la nivelación); no limita: cualquiera puede hacer cualquier ruta.
+# Los retos de una ruta se llaman ruta-<id>-<orden>-<slug>.mdx y llevan `ruta: <id>`.
+
+agentes:
+  titulo: Arquitectura de agentes
+  descripcion: Delega trabajo en asistentes que leen, deciden y te dejan todo listo para revisar.
+  para_quien: Quien repite tareas todas las semanas y quiere que un asistente las haga solo, con control humano.
+  areas: [pm, marketing, comunicaciones, legal, arquitectura]
+
+creativa:
+  titulo: Producción creativa
+  descripcion: Piezas de marca, animaciones y video con IA, de la idea al archivo final.
+  para_quien: Quien produce contenido visual o audiovisual.
+  areas: [creativos, comunicaciones, marketing]
+
+gestion-proyectos:
+  titulo: Proyectos con IA
+  descripcion: Seguimiento, estimación y alertas de riesgo sin perseguir a nadie por correo.
+  para_quien: Quien lleva proyectos y quiere ver riesgos y desvíos antes de que lleguen.
+  areas: [pm]

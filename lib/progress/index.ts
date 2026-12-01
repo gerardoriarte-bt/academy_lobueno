@@ -9,7 +9,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const esUuid = (v: unknown): v is string => typeof v === "string" && UUID.test(v);
 
 export class ErrorDeProgreso extends Error {
-  constructor(readonly motivo: "paso_desconocido" | "intento_invalido") {
+  constructor(readonly motivo: "paso_desconocido" | "intento_invalido" | "paso_de_otro_camino") {
     super(motivo);
   }
 }
@@ -24,12 +24,22 @@ export class ErrorDeProgreso extends Error {
  * El que llama ya comprobó que la persona puede abrir el reto (lib/unlock, I4).
  */
 export async function marcarPaso(
-  entrada: { userId: string; reto: RetoRef; pasoId: string; hecho: boolean; intento: string },
+  entrada: {
+    userId: string;
+    reto: RetoRef;
+    pasoId: string;
+    hecho: boolean;
+    intento: string;
+    /** Camino elegido (D13): un paso de otro camino no se marca. */
+    camino?: string | null;
+  },
   db: Db = getDb(),
 ): Promise<{ cambio: boolean }> {
-  const { userId, reto, pasoId, hecho, intento } = entrada;
+  const { userId, reto, pasoId, hecho, intento, camino } = entrada;
   if (!esUuid(intento)) throw new ErrorDeProgreso("intento_invalido");
-  if (!reto.pasos.some((p) => p.id === pasoId)) throw new ErrorDeProgreso("paso_desconocido");
+  const paso = reto.pasos.find((p) => p.id === pasoId);
+  if (!paso) throw new ErrorDeProgreso("paso_desconocido");
+  if (paso.camino && paso.camino !== camino) throw new ErrorDeProgreso("paso_de_otro_camino");
 
   const tipo = hecho ? "paso_completado" : "paso_desmarcado";
   const idempotencyKey = `${tipo}:${userId}:${intento}`;

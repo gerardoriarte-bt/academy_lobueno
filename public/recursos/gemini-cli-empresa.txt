@@ -1,0 +1,21 @@
+GEMINI CLI CON TU CUENTA DE TRABAJO · Academia IA
+Gemini CLI es el equivalente de Claude Code de Google: un asistente que trabaja en la terminal.
+Con una cuenta de Google Workspace necesita el proyecto de Google Cloud de la empresa.
+
+1. Instala Node.js, versión LTS, desde https://nodejs.org
+   El instalador puede pedirte la contraseña de tu computador.
+
+2. Abre una terminal nueva y escribe:
+   npm install -g @google/gemini-cli
+
+3. Guarda el proyecto de la empresa (se hace una sola vez):
+   Mac:     echo 'export GOOGLE_CLOUD_PROJECT="[ID-DEL-PROYECTO]"' >> ~/.zshrc
+   Windows: setx GOOGLE_CLOUD_PROJECT "[ID-DEL-PROYECTO]"
+   Cierra la terminal y abre una nueva.
+
+4. Escribe gemini, elige «Login with Google» e inicia sesión con tu cuenta de trabajo.
+
+5. Para comprobarlo, escribe gemini --version en una terminal nueva: tiene que aparecer un número de versión.
+
+Si algo falla, copia el error y pégaselo a Gemini en el navegador: casi siempre es Node.js
+desactualizado (necesita la versión 20 o superior) o el paso 3 sin hacer.

@@ -1,0 +1,136 @@
+---
+id: tu-cuaderno-de-consulta
+tipo: reto
+titulo: Tu cuaderno de consulta
+resumen: Un cuaderno en NotebookLM con 2 o 3 documentos de tu trabajo, que responde con citas y te dice cuando algo no está.
+para_que_sirve: Encontrar en segundos lo que dicen tus documentos, sin releerlos enteros y sabiendo de dónde sale cada respuesta.
+categorias: [documentos-analisis]
+nivel: 1
+areas: [todas]
+recorrido: tronco-comun
+orden: 2
+duracion_min: 40
+herramientas: [notebooklm]
+version: 1
+verificado: pendiente      # probar en la cuenta Enterprise antes de publicar
+aplicaciones:
+  - area: marketing
+    ejemplo: Un cuaderno con el brief de la campaña, el manual de marca y el informe de la campaña anterior, para preguntar qué mensajes funcionaron y cuáles no.
+  - area: pm
+    ejemplo: Un cuaderno con el alcance, el cronograma y el acta de arranque de un proyecto, para responder rápido si un pedido nuevo estaba incluido o no.
+  - area: comunicaciones
+    ejemplo: Un cuaderno con la guía de estilo y el manual de crisis, para consultar qué se puede decir ante una pregunta de un periodista.
+  - area: creativos
+    ejemplo: Un cuaderno con el brandbook y la guía de tono de una marca, para confirmar usos de logo, colores y tipografías antes de entregar una pieza.
+  - area: legal
+    ejemplo: Un cuaderno con una ley pública y su decreto reglamentario, para encontrar qué artículo responde a una consulta y leerlo en el texto original.
+  - area: arquitectura
+    ejemplo: Un cuaderno con la norma urbana de tu ciudad y un reglamento técnico público, para saber qué artículo aplica a un caso antes de una reunión de diseño.
+antes_de_empezar:
+  - Terminé "Prompts que sirven" (reto 1)
+  - Puedo entrar a NotebookLM con mi cuenta de trabajo
+  - Tengo en mente 2 o 3 documentos de mi trabajo que consulto seguido
+entrega:
+  instruccion: Sube una captura de tu cuaderno con la respuesta a la pregunta del paso 7 y tus fuentes visibles.
+  tipo: imagen
+  pregunta:
+    texto: ¿Cuántos minutos por semana te ahorraría consultar estos documentos con tu cuaderno?
+    tipo: numero
+materiales:
+  - titulo: Semáforo de datos de la Academia
+    tipo: guia
+    url: /recursos/semaforo-datos.txt
+    para_que: Lo usas en el paso 1 para decidir qué documentos puedes subir.
+para_aprender_mas:
+  - titulo: Centro de ayuda de NotebookLM
+    tipo: guia
+    url: https://support.google.com/notebooklm   # VERIFICAR: que abra en español y el artículo exacto de "fuentes"
+    duracion_min: 5
+---
+
+{/* VERIFICAR al grabar los videos: con la interfaz en español, los nombres de «Crear nuevo»,
+    «Agregar fuentes», «Guardar en nota» y del panel «Fuentes»; los formatos y el límite de
+    fuentes por cuaderno en la cuenta Enterprise. */}
+
+<Paso id="elegir-documentos" titulo="Elige tus documentos con el semáforo">
+  Piensa en 2 o 3 documentos de tu trabajo que consultas seguido y que te cuesta releer: un
+  manual, un brief, un reglamento, una guía. Abre el [[semaforo-de-datos]] y revisa cada uno.
+  Quédate solo con los que están en verde o en amarillo.
+
+  <Recurso titulo="Semáforo de datos de la Academia" tipo="guia" url="/recursos/semaforo-datos.txt" />
+  <Ojo>Si un documento tiene un dato en rojo (un número de documento, un salario, un contrato firmado), no lo subas. Elige otro o usa una versión sin ese dato.</Ojo>
+  <DeberiasVer>Una lista de 2 o 3 documentos, cada uno marcado en verde o en amarillo.</DeberiasVer>
+</Paso>
+
+<Paso id="crear-cuaderno" titulo="Crea un cuaderno nuevo">
+  Entra a notebooklm.google.com y revisa que arriba a la derecha aparezca tu cuenta de trabajo.
+  Toca «Crear nuevo». {/* VERIFICAR: nombre del botón en español */}
+
+  <Ojo>Usa tu cuenta de trabajo, no la personal: los documentos quedan guardados en la cuenta con la que entras.</Ojo>
+  <DeberiasVer>Un cuaderno vacío que te pide agregar fuentes.</DeberiasVer>
+</Paso>
+
+<Paso id="agregar-fuentes" titulo="Agrega tus documentos como fuentes">
+  Cada documento que le das a NotebookLM es una [[fuente]]. Toca «Agregar fuentes» y elige
+  «Google Drive» si tus documentos están ahí, o sube el archivo desde tu computador. Repite
+  hasta tener tus 2 o 3 documentos. {/* VERIFICAR: nombres de «Agregar fuentes» y «Google Drive» en el menú */}
+
+  <DeberiasVer>Tus documentos en la lista de fuentes, a la izquierda, y un resumen corto de lo que tratan en el centro.</DeberiasVer>
+</Paso>
+
+<Paso id="primera-pregunta" titulo="Hazle una pregunta de tu trabajo">
+  Escribe en el cuadro de abajo una pregunta real que hoy te obliga a abrir uno de esos
+  documentos. Por ejemplo: «¿Qué dice el manual sobre el uso del logo en fondos oscuros?» o
+  «¿Qué entregables quedaron fuera del alcance?».
+
+  Usa lo que aprendiste en el reto 1: di para qué lo necesitas y cómo quieres la respuesta.
+
+  <DeberiasVer>Una respuesta con números pequeños al lado de cada frase: son las citas a tus documentos.</DeberiasVer>
+</Paso>
+
+<Paso id="verificar-cita" titulo="Revisa que la cita diga lo mismo que la respuesta">
+  Toca uno de los números de la respuesta. Se abre el pedazo exacto del documento de donde
+  salió esa frase. Léelo y compáralo con lo que dijo la respuesta.
+
+  Una [[cita]] te muestra de dónde sale cada frase, pero no garantiza que la respuesta la haya
+  entendido bien. Ese juicio lo pones tú.
+
+  <Ojo>Que haya una cita no significa que esté bien. Revisa sobre todo cifras, fechas y condiciones como «solo si» o «excepto».</Ojo>
+  <DeberiasVer>El texto original de tu documento, resaltado, y tu conclusión: la respuesta lo dice igual, o lo cambia en algo.</DeberiasVer>
+</Paso>
+
+<Paso id="cruzar-documentos" titulo="Pide algo que necesite dos documentos a la vez">
+  Haz una pregunta que obligue a mirar dos fuentes juntas. Por ejemplo: «¿El cronograma
+  contradice en algo al alcance?» o «¿Qué pide el brief que el manual de marca no permite?».
+
+  <DeberiasVer>Una respuesta con citas de al menos dos documentos distintos.</DeberiasVer>
+</Paso>
+
+<Paso id="pregunta-trampa" titulo="Prueba si inventa o admite que no sabe">
+  Haz una pregunta que suene lógica para tus documentos pero cuya respuesta **no** esté en
+  ellos. Por ejemplo: «¿Cuál es el presupuesto aprobado?» si ninguno de tus documentos lo dice.
+
+  Esta es la prueba más importante del reto. Una IA que inventa con seguridad se llama
+  [[alucinacion]], y tienes que saber si tu cuaderno lo hace antes de confiar en él.
+
+  <DeberiasVer>Una respuesta que dice que esa información no está en tus fuentes. Si en cambio te da un dato sin cita, o con una cita que no lo dice, anótalo: tu cuaderno inventó.</DeberiasVer>
+</Paso>
+
+<Paso id="guardar-nota" titulo="Guarda la respuesta que más te sirvió">
+  Elige la respuesta más útil de las que obtuviste y toca «Guardar en nota» debajo de ella.
+  La próxima vez que abras el cuaderno, la encuentras sin volver a preguntar. {/* VERIFICAR: nombre de «Guardar en nota» */}
+
+  <DeberiasVer>Tu respuesta guardada como nota en el cuaderno, junto a tus fuentes.</DeberiasVer>
+</Paso>
+
+<SiAlgoFalla>
+  - **No puedo subir un documento:** puede ser un formato que NotebookLM no lee o un archivo muy pesado. Ábrelo en Google Docs, guárdalo ahí y agrégalo desde Google Drive.
+  - **Responde «no encontré información» a algo que sí está:** la pregunta usa palabras distintas a las del documento. Repite la pregunta con los términos exactos que usa el documento.
+  - **Responde con datos que no están en mis documentos:** escríbele «Responde solo con mis fuentes. Si no está, dime que no está» y vuelve a preguntar. Si lo sigue haciendo, avísale a Ger con una captura.
+</SiAlgoFalla>
+
+<ParaIrMasAlla>
+  Agrega un cuarto documento que contradiga a uno de los anteriores, por ejemplo una versión
+  vieja del mismo manual. Pregúntale qué cambió entre las dos versiones y revisa con las citas
+  si encontró todas las diferencias.
+</ParaIrMasAlla>

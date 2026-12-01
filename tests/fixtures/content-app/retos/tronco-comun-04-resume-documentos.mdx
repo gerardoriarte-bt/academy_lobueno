@@ -1,0 +1,59 @@
+---
+tipo: reto
+id: resume-documentos
+titulo: Resume documentos
+resumen: Resume un documento largo y comprueba que el resumen es fiel.
+para_que_sirve: Leer menos y decidir mejor, sin perderte lo importante.
+categorias: [documentos-analisis]
+nivel: 1
+areas: [todas]
+recorrido: tronco-comun
+orden: 4
+duracion_min: 45
+herramientas: [Gemini, n8n]
+version: 1
+verificado: pendiente
+antes_de_empezar:
+  - Terminé «Automatiza un mail»
+  - Tengo un documento de muestra de más de 5 páginas
+entrega:
+  instruccion: Pega el resumen y una línea de cómo lo verificaste.
+  tipo: texto
+aplicaciones:
+  - area: marketing
+    ejemplo: Una tarea de ejemplo de marketing.
+  - area: pm
+    ejemplo: Una tarea de ejemplo de project management.
+  - area: comunicaciones
+    ejemplo: Una tarea de ejemplo de comunicaciones.
+  - area: creativos
+    ejemplo: Una tarea de ejemplo de creativos.
+  - area: legal
+    ejemplo: Una tarea de ejemplo de legal.
+  - area: arquitectura
+    ejemplo: Una tarea de ejemplo de arquitectura.
+---
+
+<Paso id="subir-documento" titulo="Sube el documento">
+Adjunta el documento de muestra en Gemini.
+
+<DeberiasVer>El nombre del archivo junto a tu mensaje.</DeberiasVer>
+</Paso>
+
+<Paso id="pedir-resumen" titulo="Pide el resumen">
+Escribe un [[prompt]] que pida 5 puntos y la página de cada uno.
+
+<DeberiasVer>Cinco puntos con su número de página.</DeberiasVer>
+</Paso>
+
+<Paso id="verificar-resumen" titulo="Verifica los 5 puntos">
+Abre el documento y comprueba que cada punto esté en la página que dice.
+
+<DeberiasVer>Cada punto encontrado en su página.</DeberiasVer>
+</Paso>
+
+<SiAlgoFalla>
+- **El archivo no se sube:** prueba con un PDF de menos de 20 MB.
+- **Las páginas no coinciden:** pídele que cite el párrafo exacto de cada punto.
+- **Se corta la respuesta:** escribe «Continúa» y sigue desde donde quedó.
+</SiAlgoFalla>

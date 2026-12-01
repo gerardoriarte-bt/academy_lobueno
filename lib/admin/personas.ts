@@ -5,7 +5,8 @@ import { MOTIVO_LABEL, type MotivoMeTrabe } from "../ayuda/motivos.ts";
 import type { RetoMeta } from "../content/tipos.ts";
 import { AREA_LABEL } from "../content/taxonomia.ts";
 import { FRASE_NIVEL, areaDeP1 } from "../nivelacion/toma.ts";
-import { calcularEstados, cargarDatos, retosDelCatalogo } from "../unlock/index.ts";
+import { pasosEfectivos } from "../progress/caminos.ts";
+import { calcularEstados, cargarDatos, ordenCatalogo, retosDelCatalogo } from "../unlock/index.ts";
 
 export type FilaMeTrabe = {
   id: string;
@@ -160,7 +161,7 @@ export async function listarPersonas(
   const ultimoTrabe = new Map<string, FilaMeTrabe>();
   for (const t of trabes) if (!ultimoTrabe.has(t.userId)) ultimoTrabe.set(t.userId, resolverMeTrabe(t, retos));
 
-  const ordenados = [...retos].sort((a, b) => a.orden - b.orden);
+  const ordenados = ordenCatalogo(retos);
 
   return base.map((b) => {
     const nombre = b.nombre || b.email;
@@ -189,7 +190,9 @@ export async function listarPersonas(
       ordenados.find((r) => estados.get(r.id)?.estado === "en-curso") ??
       ordenados.find((r) => estados.get(r.id)?.estado === "disponible");
     const hechos = actual ? (d.pasosHechos.get(actual.id) ?? new Set<string>()) : new Set<string>();
-    const siguiente = actual?.pasos.findIndex((p) => !hechos.has(p.id)) ?? -1;
+    // Solo cuentan los pasos comunes y los del camino que eligió (D13, I26).
+    const efectivos = actual ? pasosEfectivos(actual.pasos, d.caminos.get(actual.slug)) : [];
+    const siguiente = efectivos.findIndex((p) => !hechos.has(p.id));
     const algunoCompletado = ordenados.some((r) => estados.get(r.id)?.estado === "completado");
     return {
       email: b.email,
@@ -202,7 +205,7 @@ export async function listarPersonas(
       retoActual: actual ? { orden: actual.orden, titulo: actual.titulo } : null,
       pasoActual:
         actual && siguiente >= 0
-          ? { numero: siguiente + 1, total: actual.pasos.length, titulo: actual.pasos[siguiente].titulo }
+          ? { numero: siguiente + 1, total: efectivos.length, titulo: efectivos[siguiente].titulo }
           : null,
       ultimaActividad: ultimaPorUsuario.get(b.userId) ?? null,
       ultimoMeTrabe: ultimoTrabe.get(b.userId) ?? null,

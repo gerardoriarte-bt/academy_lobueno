@@ -13,6 +13,8 @@ export const TIPOS_DE_EVENTO = [
   "entrega_enviada",
   "entrega_revisada",
   "desbloqueo_manual",
+  "reto_desbloqueado",
+  "camino_elegido",
   "feedback_enviado",
   "uso_real_respondido",
 ] as const;

@@ -1,0 +1,189 @@
+---
+id: un-agente-que-delega
+tipo: reto
+titulo: Un agente que delega
+resumen: Un orquestador que recibe un pedido, lo reparte entre dos subagentes especialistas y arma la respuesta final con lo que le devuelven.
+para_que_sirve: Aprender a invocar subagentes y a pasarles un encargo claro. Cada subagente trabaja con su propio contexto, así el orquestador no se llena de ruido.
+categorias: [asistentes]
+nivel: 3
+areas: [todas]
+recorrido: ruta
+ruta: agentes
+orden: 4
+duracion_min: 60
+herramientas: [n8n, claude-code, gemini-cli, gemini, claude, gpt]
+version: 1
+verificado: pendiente      # probar ambos caminos antes de publicar
+caminos:
+  - id: n8n
+    titulo: Con n8n (Gemini, Claude o GPT)
+    requisitos: [Usuario en el n8n de la Academia, Plantilla del reto que preparó Ger]
+  - id: claude
+    titulo: Con subagentes de Claude Code
+    requisitos: [Un plan de Claude que incluya Claude Code]
+  - id: google
+    titulo: Con subagentes de Gemini CLI
+    requisitos: [Gemini CLI instalado (reto «Tu primer bucle agéntico»), Acceso de Gemini CLI con tu cuenta de trabajo]
+aplicaciones:
+  - area: marketing
+    ejemplo: Un orquestador que arma la propuesta de una campaña con un investigador de resultados anteriores y un redactor.
+  - area: pm
+    ejemplo: Un orquestador que prepara el informe semanal con un lector del tablero de tareas y un redactor de resúmenes.
+  - area: comunicaciones
+    ejemplo: Un orquestador que prepara una respuesta a prensa con un buscador de datos oficiales y un redactor con el tono de la marca.
+  - area: creativos
+    ejemplo: Un orquestador que arma un brief con un investigador de la marca y un generador de ideas.
+  - area: legal
+    ejemplo: Un orquestador que prepara una nota con un buscador de normas públicas y un redactor en lenguaje simple.
+  - area: arquitectura
+    ejemplo: Un orquestador que prepara una consulta técnica con un lector de especificaciones y un redactor de respuestas.
+antes_de_empezar:
+  - Terminé "Tu primer bucle agéntico"
+  - Elegí mi camino y tengo acceso
+  - Tengo los archivos que va a consultar el investigador, sin datos en rojo
+materiales:
+  - titulo: Ficha de subagente
+    tipo: plantilla
+    url: /recursos/plantillas/ficha-de-subagente.txt
+    para_que: La llenas en el paso 2, una por cada subagente.
+  - titulo: Plantilla de contrato de contexto
+    tipo: plantilla
+    url: /recursos/plantillas/contrato-de-contexto.txt
+    para_que: Para definir el encargo que el orquestador le pasa a cada subagente.
+entrega:
+  instruccion: Sube tus dos fichas de subagente y una captura donde se vea qué encargo recibió cada subagente y qué devolvió.
+  tipo: imagen
+  pregunta:
+    texto: ¿Cuántos minutos por semana te ahorraría este sistema?
+    tipo: numero
+para_aprender_mas:
+  - titulo: Crear subagentes personalizados en Claude Code
+    tipo: guia
+    url: https://code.claude.com/docs/es/sub-agents
+    duracion_min: 15
+  - titulo: Nodo AI Agent Tool en n8n
+    tipo: guia
+    url: https://docs.n8n.io/integrations/builtin/cluster-nodes/sub-nodes/n8n-nodes-langchain.toolaiagent
+    idioma: en
+    duracion_min: 10
+---
+
+{/* VERIFICAR, camino de Google: si los subagentes de Gemini CLI vienen activados por defecto o hay que activarlos en settings.json, y la sintaxis @nombre para llamarlos. */}
+
+{/* VERIFICAR al grabar: en n8n, el nombre del nodo «AI Agent Tool» y dónde se escribe su
+    descripción; en Claude Code, el flujo del comando /agents en la versión vigente. */}
+
+<Paso id="repartir" titulo="Reparte el trabajo en dos especialistas">
+  Toma un pedido de tu trabajo que hoy resuelves en dos partes: **buscar información** y
+  **escribir algo con ella**. Cada parte es un [[subagente]]: un investigador y un
+  redactor. El [[orquestador]] recibe el pedido, decide a quién llamar y arma la respuesta final.
+
+  <DeberiasVer>Tres nombres con una frase cada uno: el orquestador, el investigador y el redactor.</DeberiasVer>
+</Paso>
+
+<Paso id="fichas" titulo="Escribe la ficha de cada subagente">
+  Llena una ficha por subagente. La parte que más importa es **CUÁNDO USARLO**: el
+  orquestador decide a quién delegar leyendo esa descripción.
+
+  Define también el encargo que recibe cada uno: qué le pasa el orquestador y qué no.
+
+  <Recurso titulo="Ficha de subagente" tipo="plantilla" url="/recursos/plantillas/ficha-de-subagente.txt" />
+  <Ojo>Conecta cada [[herramienta]] solo al investigador. El redactor no necesita buscar nada: si le das herramientas, se pone a buscar en vez de escribir.</Ojo>
+  <DeberiasVer>Dos fichas. Sus descripciones no se pisan: leyendo solo esa frase, se sabe cuándo usar a cada uno.</DeberiasVer>
+</Paso>
+
+<Camino id="n8n">
+
+<Paso id="n-subagentes" titulo="Conecta los subagentes al orquestador">
+  Duplica el [[flujo]] «A3 · Agente que delega». El orquestador es el [[nodo]] «AI Agent» principal.
+  Debajo, en sus herramientas, hay dos nodos «AI Agent Tool»: uno por subagente.
+
+  En cada uno pega la descripción de su ficha, sus instrucciones y su [[modelo]]. Conecta la
+  herramienta de Google Sheets solo al investigador.
+
+  {/* MEDIA pendiente: <Media src="/media/un-agente-que-delega/n8n-subagentes.mp4" descripcion="AI Agent principal con dos nodos AI Agent Tool conectados como herramientas" /> */}
+  <DeberiasVer>El orquestador con dos subagentes conectados como herramientas, cada uno con su descripción y su modelo.</DeberiasVer>
+</Paso>
+
+<Paso id="n-instrucciones" titulo="Escribe las instrucciones del orquestador">
+  En el orquestador escribe cómo trabaja: primero llama al investigador con una pregunta
+  concreta, después le pasa al redactor solo los datos encontrados, y al final revisa que la
+  respuesta use esos datos.
+
+  Activa «Return Intermediate Steps» y pon un máximo de vueltas bajo.
+
+  <Ojo>Si el orquestador responde sin llamar a nadie, sus instrucciones no dicen que delegar es obligatorio. Escríbelo explícito.</Ojo>
+  <DeberiasVer>Las instrucciones del orquestador con el orden de trabajo y la regla de delegar.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Camino id="claude">
+
+<Paso id="c-crear" titulo="Crea los dos subagentes con /agents">
+  Abre Claude Code en una carpeta con tus archivos y escribe `/agents`. Crea un subagente
+  nuevo a nivel de proyecto y pídele a Claude que lo genere a partir de tu ficha: pega el
+  nombre, la descripción, qué recibe, qué devuelve y sus límites.
+
+  Repite para el segundo. Al investigador dale herramientas de lectura; al redactor, ninguna.
+
+  {/* MEDIA pendiente: <Media src="/media/un-agente-que-delega/claude-agents.mp4" descripcion="Pantalla de /agents en Claude Code creando un subagente a nivel de proyecto" /> */}
+  <Ojo>Revisa el archivo que genera Claude antes de guardarlo: la descripción tiene que decir cuándo usar al subagente, no lo que es.</Ojo>
+  <DeberiasVer>Dos subagentes en la carpeta .claude/agents de tu proyecto, cada uno con su descripción y sus herramientas.</DeberiasVer>
+</Paso>
+
+<Paso id="c-delegar" titulo="Haz el pedido como orquestador">
+  En la sesión principal, que es tu orquestador, escribe el pedido y agrega: «Delega la
+  búsqueda al investigador y la redacción al redactor. Pásale a cada uno solo lo que
+  necesita».
+
+  Cada subagente trabaja en su propio [[contexto]] y le devuelve al principal solo el resultado.
+
+  <DeberiasVer>En la sesión, las marcas de que delegó en cada subagente, el encargo que les pasó y la respuesta final armada con lo que devolvieron.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Camino id="google">
+
+<Paso id="g-crear" titulo="Crea los dos subagentes en Gemini CLI">
+  Abre Gemini CLI en una carpeta con tus archivos y pídele: «Crea dos subagentes de proyecto
+  en .gemini/agents a partir de estas fichas. Si hace falta activar los subagentes en la
+  configuración, hazlo y explícame qué cambias». Pega tus dos fichas.
+
+  Al investigador dale herramientas de lectura; al redactor, ninguna.
+
+  <Ojo>Revisa los archivos que genera antes de aprobarlos: la descripción tiene que decir cuándo usar al subagente, no lo que es.</Ojo>
+  <DeberiasVer>Dos archivos en la carpeta .gemini/agents de tu proyecto, cada uno con su descripción y sus herramientas.</DeberiasVer>
+</Paso>
+
+<Paso id="g-delegar" titulo="Haz el pedido como orquestador">
+  En la sesión principal, que es tu orquestador, escribe el pedido y agrega: «Delega la
+  búsqueda en @investigador y la redacción en @redactor. Pásale a cada uno solo lo que
+  necesita».
+
+  Cada subagente trabaja con su propio contexto y le devuelve al principal solo el resultado.
+
+  {/* MEDIA pendiente: <Media src="/media/un-agente-que-delega/gemini-subagentes.mp4" descripcion="Gemini CLI delegando en dos subagentes y armando la respuesta con lo que devolvieron" /> */}
+  <DeberiasVer>En la sesión, las marcas de que delegó en cada subagente, el encargo que les pasó y la respuesta final armada con lo que devolvieron.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Paso id="auditar-encargos" titulo="Revisa los encargos que pasó el orquestador">
+  Busca en los [[pasos-intermedios]] (n8n) o en la sesión (Claude Code o Gemini CLI) **el texto exacto que
+  recibió cada subagente**. Compáralo con el encargo que definiste en tu ficha.
+
+  <DeberiasVer>Que cada subagente recibió un encargo concreto y corto. Si recibió de más (todo el pedido o datos que no usa) o de menos (le faltó algo para hacer su parte), ajusta las instrucciones del orquestador.</DeberiasVer>
+</Paso>
+
+<SiAlgoFalla>
+  - **El orquestador hace todo solo:** escribe en sus instrucciones que delegar es obligatorio y en qué orden.
+  - **Llama siempre al mismo subagente:** las descripciones se parecen. Reescríbelas empezando por la situación en que se usa cada uno.
+  - **El redactor inventa cifras:** el orquestador no le pasó los datos. Pídele que incluya en el encargo los datos que devolvió el investigador.
+</SiAlgoFalla>
+
+<ParaIrMasAlla>
+  Agrega un tercer subagente revisor y haz que el orquestador lo llame antes de responder.
+  Pregúntate si vale el costo extra: no todo pedido necesita revisión.
+</ParaIrMasAlla>

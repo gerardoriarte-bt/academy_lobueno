@@ -14,7 +14,7 @@ type Nodo = {
   children?: Nodo[];
 };
 
-const BLOQUES_EN_LINEA = new Set(["DeberiasVer", "Media", "Recurso"]);
+const BLOQUES_EN_LINEA = new Set(["DeberiasVer", "Ojo", "Media", "Recurso"]);
 const TERMINO = /\[\[([a-z0-9-]+)\]\]/g;
 
 function partirTexto(valor: string): Nodo[] {

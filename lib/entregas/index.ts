@@ -19,13 +19,35 @@ export type MotivoEntregaRechazada =
   | "archivo_muy_grande"
   | "formato_no_permitido"
   | "archivo_danado"
+  | "impacto_invalido"
   | "storage_no_disponible";
 
 export type ResultadoEntrega = { ok: true; creada: boolean } | { ok: false; motivo: MotivoEntregaRechazada };
 
 export { linkHttpsValido };
 
-type RetoParaEntrega = RetoRef & { entrega: { tipo: "imagen" | "link" | "texto" } };
+type RetoParaEntrega = RetoRef & {
+  entrega: { tipo: "imagen" | "link" | "texto"; pregunta?: { texto: string; tipo: "numero" | "texto" } };
+};
+
+export const MAX_TEXTO_IMPACTO = 500;
+
+/**
+ * Respuesta a la pregunta de impacto del reto (opcional). Vacía = no respondió. `numero` acepta un
+ * número no negativo (coma o punto decimal) y se guarda normalizado; `texto`, hasta 500 caracteres.
+ */
+export function normalizarImpacto(
+  pregunta: { tipo: "numero" | "texto" },
+  bruto: string | undefined,
+): { ok: true; valor: string | null } | { ok: false } {
+  const t = (bruto ?? "").trim();
+  if (!t) return { ok: true, valor: null };
+  if (pregunta.tipo === "numero") {
+    if (!/^\d{1,6}(?:[.,]\d{1,2})?$/.test(t)) return { ok: false };
+    return { ok: true, valor: t.replace(",", ".") };
+  }
+  return t.length > MAX_TEXTO_IMPACTO ? { ok: false } : { ok: true, valor: t };
+}
 
 /**
  * Envía la entrega de un reto. El tipo lo manda el RETO, no el cliente. `contenido` es el texto
@@ -38,12 +60,28 @@ type RetoParaEntrega = RetoRef & { entrega: { tipo: "imagen" | "link" | "texto" 
  * privado con una clave única por subida (I19, I20).
  */
 export async function enviarEntrega(
-  entrada: { userId: string; reto: RetoParaEntrega; contenido?: string; archivo?: Uint8Array | null; intento: string },
+  entrada: {
+    userId: string;
+    reto: RetoParaEntrega;
+    contenido?: string;
+    archivo?: Uint8Array | null;
+    intento: string;
+    /** Respuesta a `reto.entrega.pregunta`, si el reto la tiene. */
+    impacto?: string;
+  },
   db: Db = getDb(),
 ): Promise<ResultadoEntrega> {
   const { userId, reto, intento } = entrada;
   if (!esUuid(intento)) return { ok: false, motivo: "intento_invalido" };
   const tipo = reto.entrega.tipo;
+
+  const pregunta = reto.entrega.pregunta;
+  let impacto: string | null = null;
+  if (pregunta) {
+    const n = normalizarImpacto(pregunta, entrada.impacto);
+    if (!n.ok) return { ok: false, motivo: "impacto_invalido" };
+    impacto = n.valor;
+  }
 
   let contenido = (entrada.contenido ?? "").trim();
   let imagen: { clave: string; mime: string; bytes: Uint8Array } | null = null;
@@ -95,6 +133,8 @@ export async function enviarEntrega(
         retoVersion: reto.version,
         tipo,
         contenido,
+        impactoPregunta: pregunta && impacto !== null ? pregunta.texto : null,
+        impactoRespuesta: impacto,
         entregaAnteriorId: ultima?.id ?? null,
         intento,
       })

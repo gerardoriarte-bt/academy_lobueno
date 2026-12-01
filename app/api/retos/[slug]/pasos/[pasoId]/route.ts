@@ -1,5 +1,6 @@
 import { cuerpoInvalido, exigirRetoAbierto, leerJson, respuesta } from "@/lib/api/reto";
 import { ErrorDeProgreso, marcarPaso, pasosHechos } from "@/lib/progress";
+import { caminoElegido } from "@/lib/progress/caminos";
 
 /**
  * PUT /api/retos/:slug/pasos/:pasoId  { hecho: boolean, intento: uuid }
@@ -20,13 +21,16 @@ export async function PUT(request: Request, ctx: RouteContext<"/api/retos/[slug]
       pasoId,
       hecho: cuerpo.hecho,
       intento: cuerpo.intento,
+      camino: await caminoElegido(acceso.usuario.id, acceso.reto.slug),
     });
     return respuesta({ ok: true, cambio, hechos: await pasosHechos(acceso.usuario.id, acceso.reto) }, 200);
   } catch (e) {
     if (e instanceof ErrorDeProgreso) {
-      return e.motivo === "paso_desconocido"
-        ? respuesta({ error: "Ese paso no existe en este reto." }, 404)
-        : cuerpoInvalido();
+      if (e.motivo === "paso_desconocido") return respuesta({ error: "Ese paso no existe en este reto." }, 404);
+      if (e.motivo === "paso_de_otro_camino") {
+        return respuesta({ error: "Ese paso es de otro camino. Elige ese camino para hacerlo." }, 409);
+      }
+      return cuerpoInvalido();
     }
     throw e;
   }

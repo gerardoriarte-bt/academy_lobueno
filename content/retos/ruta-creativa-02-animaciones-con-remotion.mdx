@@ -1,0 +1,163 @@
+---
+id: animaciones-con-remotion
+tipo: reto
+titulo: Animaciones de marca con Remotion
+resumen: Crea una animación de marca (intro, cierre o texto animado para redes) describiéndola en palabras, con Claude Code o Gemini CLI y Remotion, y genera el video en MP4.
+para_que_sirve: Producir piezas animadas que respetan la marca al milímetro y se pueden repetir en muchas versiones (formatos, idiomas, textos) sin volver a animar a mano.
+categorias: [contenido-creatividad]
+nivel: 3
+areas: [creativos, comunicaciones, marketing]
+recorrido: ruta
+ruta: creativa
+orden: 2
+duracion_min: 60
+herramientas: [claude-code, gemini-cli, remotion]
+version: 1
+verificado: pendiente      # confirmar la licencia de Remotion y probar ambos caminos antes de publicar
+caminos:
+  - id: claude
+    titulo: Con Claude Code
+    requisitos: [Un plan de Claude que incluya Claude Code]
+  - id: google
+    titulo: Con Gemini CLI
+    requisitos: [Acceso de Gemini CLI con tu cuenta de trabajo]
+aplicaciones:
+  - area: creativos
+    ejemplo: Una intro y un cierre de marca de 5 segundos para todos los videos de un cliente.
+  - area: creativos
+    ejemplo: Diez versiones de un mismo anuncio animado, cambiando solo el texto y el formato.
+  - area: comunicaciones
+    ejemplo: Una cifra o una frase clave animada para acompañar un comunicado en redes.
+  - area: marketing
+    ejemplo: Animaciones de resultados (números que suben, barras) para reportes de campaña en video.
+antes_de_empezar:
+  - Terminé "Tu brandbook en la web" y tengo su archivo tokens.json
+  - Ger me confirmó que la empresa tiene licencia de Remotion para mí
+materiales:
+  - titulo: Guion de animación
+    tipo: plantilla
+    url: /recursos/plantillas/guion-animacion.txt
+    para_que: Lo llenas en el paso 1 y se lo pasas a tu asistente en el paso 5.
+entrega:
+  instruccion: Pega el link de Drive a tu MP4 (con acceso para Ger) y al guion que usaste.
+  tipo: link
+  pregunta:
+    texto: ¿Cuántos minutos por semana te ahorraría producir así las piezas animadas?
+    tipo: numero
+para_aprender_mas:
+  - titulo: Remotion con Claude Code
+    tipo: guia
+    url: https://www.remotion.dev/docs/ai/claude-code
+    idioma: en
+    duracion_min: 5
+    requiere_codigo: true
+  - titulo: Agent Skills de Remotion
+    tipo: guia
+    url: https://www.remotion.dev/docs/ai/skills
+    idioma: en
+    duracion_min: 5
+    requiere_codigo: true
+---
+
+{/* VERIFICAR, camino de Google: en qué carpeta instala las skills «npx remotion skills add» y si Gemini CLI las lee (.gemini/skills o .agents/skills). */}
+
+{/* VERIFICAR al grabar: el comando vigente para crear el proyecto y para instalar las skills
+    de Remotion (docs/ai/claude-code), y cómo se ve Remotion Studio en el navegador. */}
+
+<Paso id="guion" titulo="Escribe el guion de tu animación">
+  Llena la plantilla de guion: formato, duración, escenas con sus segundos y los textos
+  exactos. Empieza por algo corto: una intro de 5 a 6 segundos con tu logo y una frase.
+
+  <Recurso titulo="Guion de animación" tipo="plantilla" url="/recursos/plantillas/guion-animacion.txt" />
+  <Ojo>Escribe los textos exactos, con tildes. Si dejas que la IA los complete, después vas a tener que corregir cuadro por cuadro.</Ojo>
+  <DeberiasVer>Un guion de 3 o 4 escenas, cada una con su duración, y todos los textos escritos.</DeberiasVer>
+</Paso>
+
+<Camino id="claude">
+
+<Paso id="c-abrir" titulo="Abre Claude Code en una carpeta nueva">
+  Crea una carpeta llamada "animaciones", abre la [[terminal]] en ella y escribe `claude`.
+
+  <DeberiasVer>Claude Code abierto en la carpeta "animaciones".</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Camino id="google">
+
+<Paso id="g-abrir" titulo="Abre Gemini CLI en una carpeta nueva">
+  Crea una carpeta llamada "animaciones", abre la [[terminal]] en ella y escribe `gemini`.
+  Si todavía no lo instalaste, sigue primero la guía de la Academia.
+
+  <Recurso titulo="Gemini CLI con tu cuenta de trabajo" tipo="guia" url="/recursos/gemini-cli-empresa.txt" />
+  <DeberiasVer>Gemini CLI abierto en la carpeta "animaciones".</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Paso id="crear-proyecto" titulo="Pídele a tu asistente que prepare el proyecto">
+  Pide:
+
+  ```text
+  Revisa si tengo Node.js. Si no, instálalo sin permisos de administrador y explícame qué instalas.
+  Después crea un proyecto de Remotion en blanco llamado mi-animacion con «npx create-video@latest --yes --blank mi-animacion»
+  e instala las skills de Remotion dentro de ese proyecto con «npx remotion skills add», en la carpeta de skills que usa este asistente.
+  Antes de cada comando, explícame en una línea qué hace.
+  ```
+
+  Remotion necesita [[node-js]] para funcionar. Cada [[skill]] es un paquete de instrucciones:
+  estas le enseñan a tu asistente a trabajar bien con Remotion.
+
+  {/* MEDIA pendiente: <Media src="/media/animaciones-con-remotion/crear-proyecto.mp4" descripcion="Terminal creando el proyecto de Remotion e instalando las skills" /> */}
+  <DeberiasVer>Una carpeta "mi-animacion" con el proyecto creado y las skills instaladas, sin mensajes de error en rojo.</DeberiasVer>
+</Paso>
+
+<Paso id="abrir-studio" titulo="Abre Remotion Studio y tu asistente">
+  Sal de tu asistente con `/exit`, entra al proyecto con `cd mi-animacion` y vuelve a abrirlo
+  con `claude` o `gemini`: así carga las skills del proyecto. Copia también tu archivo tokens.json del reto
+  anterior a la carpeta mi-animacion.
+
+  Abre **una segunda terminal** en mi-animacion, escribe `npm run dev` y abre en el navegador
+  la dirección que aparece: es Remotion Studio, donde vas a ver la animación.
+
+  <Ojo>No cierres la segunda terminal: si la cierras, Remotion Studio deja de funcionar.</Ojo>
+  <DeberiasVer>Remotion Studio abierto en el navegador y tu asistente listo en la primera terminal, dentro de mi-animacion.</DeberiasVer>
+</Paso>
+
+<Paso id="pedir-animacion" titulo="Pídele la animación">
+  Pega tu guion y escribe:
+
+  ```text
+  Crea esta animación en Remotion siguiendo el guion. Usa los colores y tipografías de tokens.json. Que el texto se lea bien en todo momento. Avísame cuando la pueda ver en Remotion Studio.
+  ```
+
+  {/* MEDIA pendiente: <Media src="/media/animaciones-con-remotion/studio.mp4" descripcion="Remotion Studio mostrando la animación de marca con la línea de tiempo abajo" /> */}
+  <DeberiasVer>Tu animación en Remotion Studio, con tus colores, tu tipografía y la duración del guion.</DeberiasVer>
+</Paso>
+
+<Paso id="ajustar" titulo="Ajústala escena por escena">
+  Mírala completa y pide los cambios por escena y en segundos. Por ejemplo: «En la escena 2,
+  la frase tiene que entrar en el segundo 2, no en el 3, y más lento».
+
+  <DeberiasVer>La animación con los tiempos y movimientos que querías.</DeberiasVer>
+</Paso>
+
+<Paso id="renderizar" titulo="Genera el MP4">
+  Pide: «Renderiza la animación en MP4 con la calidad más alta». Al [[renderizar]], Remotion
+  convierte la animación en un archivo de video que puedes compartir.
+
+  <Ojo>Puede tardar unos minutos y usa bastante el computador. No cierres las terminales mientras tanto.</Ojo>
+  <DeberiasVer>Un archivo MP4 en la carpeta del proyecto que se reproduce de principio a fin con tu marca.</DeberiasVer>
+</Paso>
+
+<SiAlgoFalla>
+  - **Tu asistente no logra instalar Node.js:** pídele que te muestre el error y que pruebe otro método de instalación que no pida contraseña. Después abre una terminal nueva.
+  - **Remotion Studio no muestra los cambios:** revisa que la segunda terminal siga abierta con `npm run dev`.
+  - **Las tipografías no son las de la marca:** la fuente no está disponible en el proyecto. Pídele a tu asistente que la cargue (desde Google Fonts o desde los archivos de la marca).
+</SiAlgoFalla>
+
+<ParaIrMasAlla>
+  Pídele una segunda versión en 9:16 vertical con la misma animación. Después, que la
+  convierta en una plantilla con el texto como parámetro, y genera cinco versiones con cinco
+  frases distintas sin tocar la animación.
+</ParaIrMasAlla>

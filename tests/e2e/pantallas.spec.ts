@@ -105,18 +105,20 @@ test("teclado: abrir un paso con Enter, marcarlo hecho y se abre el siguiente", 
 
 test("el catálogo filtra con selects y muestra el estado vacío", async ({ page }) => {
   await page.goto("/catalogo");
-  await expect(page.getByText("Mostrando 4 de 4 retos")).toBeVisible();
-  await page.getByLabel("Nivel").selectOption("3");
+  await expect(page.getByText("Mostrando 5 de 5 retos")).toBeVisible();
+  await page.getByLabel("Nivel").selectOption("2");
   await expect(page.getByRole("heading", { name: "Ningún reto coincide con estos filtros" })).toBeVisible();
   await page.getByRole("main").getByRole("button", { name: "Quitar filtros" }).last().click();
-  await expect(page.getByText("Mostrando 4 de 4 retos")).toBeVisible();
+  await expect(page.getByText("Mostrando 5 de 5 retos")).toBeVisible();
 });
 
 test("el catálogo filtra por categoría con los retos reales", async ({ page }) => {
   await page.goto("/catalogo");
   await page.getByLabel("Categoría").selectOption("asistentes");
-  await expect(page.getByText("Mostrando 1 de 4 retos")).toBeVisible();
+  // D12: el filtro mira CUALQUIER categoría del reto (el de la ruta tiene `asistentes` como primera).
+  await expect(page.getByText("Mostrando 2 de 5 retos")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Tu primer bot" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Reto con caminos" })).toBeVisible();
 });
 
 test("un reto en borrador muestra «Próximamente» y los estados están en texto", async ({ page }) => {
@@ -124,7 +126,7 @@ test("un reto en borrador muestra «Próximamente» y los estados están en text
   await expect(page.getByText("Este reto todavía no está listo")).toBeVisible();
 
   await page.goto("/catalogo");
-  // El ejemplo no tiene un reto "Disponible" ni "Bloqueado": los retos 3 y 4 son borrador.
+  // El ejemplo no tiene un reto "Disponible" ni "Bloqueado": los retos 3 y 4 son pendientes.
   for (const texto of ["Completado", "En curso", "Próximamente"]) {
     await expect(page.getByText(texto, { exact: true }).first()).toBeVisible();
   }

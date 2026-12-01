@@ -12,19 +12,21 @@ import {
   Lock,
   Send,
   ShieldCheck,
+  Star,
+  Users,
   type LucideIcon,
 } from "lucide-react";
-import { getRetos } from "@/lib/content/retos";
+import { getRetos, getRutas } from "@/lib/content/retos";
+import { esRecomendada, rutasConConteo, textoNiveles } from "@/lib/content/rutas";
 import { aMeta, type RetoMeta } from "@/lib/content/tipos";
 import { NIVEL_LABEL } from "@/lib/content/taxonomia";
-import { RUTAS_PREVIEW } from "@/lib/content/rutas-preview";
 import { EstadoBadge } from "@/components/retos/estado-badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { requireNivelado } from "@/lib/auth/dal";
-import { retosParaArea } from "@/lib/nivelacion/area";
+import { pasosEfectivos } from "@/lib/progress/caminos";
 import { areaDe } from "@/lib/nivelacion/toma";
-import { estadosDe } from "@/lib/unlock";
+import { estadosDe, ordenCatalogo } from "@/lib/unlock";
 import type { EstadoReto } from "@/lib/unlock/tipos";
 import { cn } from "@/lib/utils";
 
@@ -53,23 +55,28 @@ const COMO_FUNCIONA: { icono: LucideIcon; titulo: string; texto: string }[] = [
 ];
 
 export default async function InicioPage() {
-  // I18: sin la toma 1 de la nivelación no hay inicio (servidor + base). D8: «Otra» ve solo `todas`.
+  // I18: sin la toma 1 de la nivelación no hay inicio (servidor + base). D12: el área recomienda, no limita.
   const usuario = await requireNivelado();
-  const todos = getRetos().map(aMeta);
-  // D7: el superadmin ve todo, sin filtro de área.
-  const retos = usuario.rol === "superadmin" ? todos : retosParaArea(todos, await areaDe(usuario.id));
+  const retos = getRetos().map(aMeta);
+  const area = await areaDe(usuario.id);
+  const rutas = rutasConConteo(getRutas(), retos);
   const { estados, datos } = await estadosDe(usuario.id, retos);
   const estadoDe = (id: string) => estados.get(id)!.estado;
 
   const troncoComun = retos.filter((r) => r.recorrido === "tronco-comun").sort((a, b) => a.orden - b.orden);
-  const retosOrdenados = [...retos].sort((a, b) => a.orden - b.orden);
+  const retosOrdenados = ordenCatalogo(retos);
   const proximo =
     retosOrdenados.find((r) => estadoDe(r.id) === "en-curso") ??
     retosOrdenados.find((r) => estadoDe(r.id) === "disponible");
   const hechos = proximo ? (datos.pasosHechos.get(proximo.id) ?? new Set<string>()) : new Set<string>();
-  const siguientePaso = proximo?.pasos.find((p) => !hechos.has(p.id));
+  // Solo cuentan los pasos comunes y los del camino elegido (D13).
+  const pasosDelProximo = proximo ? pasosEfectivos(proximo.pasos, datos.caminos.get(proximo.id)) : [];
+  const siguientePaso = pasosDelProximo.find((p) => !hechos.has(p.id));
   const completados = troncoComun.filter((r) => estadoDe(r.id) === "completado").length;
-  const troncoTerminado = troncoComun.length > 0 && completados === troncoComun.length;
+  // Las rutas se abren al terminar los retos que bloquean del tronco común (D12, D14).
+  const troncoQueBloquea = troncoComun.filter((r) => r.bloquea);
+  const troncoTerminado =
+    troncoQueBloquea.length > 0 && troncoQueBloquea.every((r) => estadoDe(r.id) === "completado");
   const nombre = usuario.nombre?.trim().split(/\s+/)[0] || usuario.email.split("@")[0];
   const pct = troncoComun.length === 0 ? 0 : Math.round((completados / troncoComun.length) * 100);
 
@@ -141,7 +148,12 @@ export default async function InicioPage() {
             </div>
           </div>
 
-          {proximo && <TarjetaProximo reto={proximo} estado={estadoDe(proximo.id)} siguientePaso={siguientePaso} />}
+          {proximo && <TarjetaProximo
+              reto={proximo}
+              estado={estadoDe(proximo.id)}
+              siguientePaso={siguientePaso}
+              pasosDelCamino={pasosDelProximo}
+            />}
         </div>
       </section>
 
@@ -209,7 +221,7 @@ export default async function InicioPage() {
           </p>
         </div>
         <ul className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {RUTAS_PREVIEW.map((ruta) => (
+          {rutas.map((ruta) => (
             <li key={ruta.id}>
               <article className="flex h-full flex-col gap-4 rounded-card border border-neutral-200 bg-neutral-0 p-6">
                 <span className="inline-flex size-12 items-center justify-center rounded-card bg-neutral-950 text-neutral-0">
@@ -217,19 +229,21 @@ export default async function InicioPage() {
                 </span>
                 <div>
                   <h3 className="text-xl font-bold">{ruta.titulo}</h3>
-                  <p className="mt-1 text-neutral-700">{ruta.promesa}</p>
+                  <p className="mt-1 text-neutral-700">{ruta.descripcion}</p>
                 </div>
-                <ul className="space-y-2 text-sm text-neutral-900">
-                  {ruta.ejemplos.map((e) => (
-                    <li key={e} className="flex items-start gap-2">
-                      <Icon as={Check} size={16} className="mt-0.5 shrink-0" />
-                      {e}
-                    </li>
-                  ))}
-                </ul>
+                <p className="flex items-start gap-2 text-sm text-neutral-900">
+                  <Icon as={Users} size={16} className="mt-0.5 shrink-0" />
+                  {ruta.paraQuien}
+                </p>
+                {esRecomendada(ruta, area) && (
+                  <p className="inline-flex w-fit items-center gap-1.5 rounded-pill bg-neutral-950 px-3 py-1 text-sm font-semibold text-neutral-0">
+                    <Icon as={Star} size={14} />
+                    Recomendada para tu área
+                  </p>
+                )}
                 <p className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-neutral-200 pt-4 text-sm text-neutral-700">
                   <span>
-                    {ruta.retos} retos · {ruta.niveles}
+                    {ruta.retos} {ruta.retos === 1 ? "reto" : "retos"} · {textoNiveles(ruta)}
                   </span>
                   {!troncoTerminado && (
                     <span className="inline-flex items-center gap-1.5">
@@ -256,13 +270,16 @@ function TarjetaProximo({
   reto,
   estado,
   siguientePaso,
+  pasosDelCamino,
 }: {
   reto: RetoMeta;
   estado: EstadoReto;
   siguientePaso?: { id: string; titulo: string };
+  /** Los pasos que cuentan para la persona: los comunes y los de su camino. */
+  pasosDelCamino: { id: string }[];
 }) {
   const enCurso = estado === "en-curso";
-  const numeroPaso = siguientePaso ? reto.pasos.findIndex((p) => p.id === siguientePaso.id) + 1 : 0;
+  const numeroPaso = siguientePaso ? pasosDelCamino.findIndex((p) => p.id === siguientePaso.id) + 1 : 0;
   return (
     <aside
       aria-labelledby="proximo-titulo"
@@ -294,13 +311,13 @@ function TarjetaProximo({
         {enCurso && siguientePaso ? (
           <>
             <p className="tabular text-sm text-neutral-300">
-              Paso {numeroPaso} de {reto.pasos.length}
+              Paso {numeroPaso} de {pasosDelCamino.length}
             </p>
             <p className="mt-1 font-medium">{siguientePaso.titulo}</p>
           </>
         ) : (
           <>
-            <p className="tabular text-sm text-neutral-300">{reto.pasos.length} pasos guiados · Al final:</p>
+            <p className="tabular text-sm text-neutral-300">{pasosDelCamino.length} pasos guiados · Al final:</p>
             <p className="mt-1 font-medium">{sinMarcasGlosario(reto.entrega.instruccion)}</p>
           </>
         )}

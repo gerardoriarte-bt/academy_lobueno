@@ -54,14 +54,63 @@ describe("I4 / I7 · regla de desbloqueo (pura)", () => {
     expect(e.get("r2")?.estado).toBe("proximamente");
   });
 
-  it("las ramas por área se abren al terminar TODO el tronco común", () => {
-    const rama = retoDePrueba("rama-1", 1, ["a"], { recorrido: "area" });
+  it("todas las rutas se abren al terminar TODO el tronco común, y dentro de cada una se sigue el orden (D12)", () => {
+    const a1 = retoDePrueba("a-1", 1, ["a"], { recorrido: "ruta", ruta: "agentes" });
+    const a2 = retoDePrueba("a-2", 2, ["a"], { recorrido: "ruta", ruta: "agentes" });
+    const b1 = retoDePrueba("b-1", 1, ["a"], { recorrido: "ruta", ruta: "creativa" });
+    const todos = [...RETOS, a1, a2, b1];
     const d = datosVacios();
     d.entregados.add("r1");
     d.entregados.add("r2");
-    expect(calcularEstados([...RETOS, rama], d).get("rama-1")).toMatchObject({ estado: "bloqueado", previo: { id: "r3" } });
+    expect(calcularEstados(todos, d).get("a-1")).toMatchObject({ estado: "bloqueado", previo: { id: "r3" } });
+    expect(calcularEstados(todos, d).get("b-1")).toMatchObject({ estado: "bloqueado", previo: { id: "r3" } });
     d.entregados.add("r3");
-    expect(calcularEstados([...RETOS, rama], d).get("rama-1")?.estado).toBe("disponible");
+    const e = calcularEstados(todos, d);
+    // Las dos rutas se abren juntas; el segundo de cada ruta espera al primero.
+    expect(e.get("a-1")?.estado).toBe("disponible");
+    expect(e.get("b-1")?.estado).toBe("disponible");
+    expect(e.get("a-2")).toMatchObject({ estado: "bloqueado", previo: { id: "a-1" } });
+    d.entregados.add("a-1");
+    expect(calcularEstados(todos, d).get("a-2")?.estado).toBe("disponible");
+    // Terminar una ruta no abre ni cierra la otra.
+    expect(calcularEstados(todos, d).get("b-1")?.estado).toBe("disponible");
+  });
+
+  it("D14: un reto con `bloquea: false` queda abierto con su recorrido y NO frena lo siguiente", () => {
+    const libre = retoDePrueba("libre", 4, ["a"], { bloquea: false });
+    const r5 = retoDePrueba("r5", 5);
+    const ruta1 = retoDePrueba("ruta-1", 1, ["a"], { recorrido: "ruta", ruta: "agentes" });
+    const libreEnRuta = retoDePrueba("ruta-libre", 2, ["a"], { recorrido: "ruta", ruta: "agentes", bloquea: false });
+    const todos = [R1, R2, R3, libre, r5, ruta1, libreEnRuta];
+    const d = datosVacios();
+    let e = calcularEstados(todos, d);
+    // Abierto desde el primer día, aunque esté en la posición 4 del tronco.
+    expect(e.get("libre")?.estado).toBe("disponible");
+    // El que bloquea de la ruta y el libre de la ruta siguen cerrados hasta terminar el tronco.
+    expect(e.get("ruta-libre")?.estado).toBe("bloqueado");
+    d.entregados.add("r1");
+    d.entregados.add("r2");
+    d.entregados.add("r3");
+    e = calcularEstados(todos, d);
+    // r5 se abre con r3 entregado: «libre» (sin entregar) no lo frena.
+    expect(e.get("r5")?.estado).toBe("disponible");
+    // Las rutas siguen cerradas porque r5 SÍ bloquea y no está entregado; «libre» no cuenta.
+    expect(e.get("ruta-1")).toMatchObject({ estado: "bloqueado", previo: { id: "r5" } });
+    expect(e.get("ruta-libre")?.estado).toBe("bloqueado");
+    // Con todo lo que bloquea entregado, la ruta se abre (también su reto libre) aunque «libre» siga sin entregar.
+    d.entregados.add("r5");
+    e = calcularEstados(todos, d);
+    expect(e.get("libre")?.estado).toBe("disponible");
+    expect(e.get("ruta-1")?.estado).toBe("disponible");
+    expect(e.get("ruta-libre")?.estado).toBe("disponible");
+  });
+
+  it("D14: un reto del tronco que bloquea y no está entregado SÍ mantiene cerradas las rutas", () => {
+    const ruta1 = retoDePrueba("ruta-1", 1, ["a"], { recorrido: "ruta", ruta: "agentes" });
+    const d = datosVacios();
+    d.entregados.add("r1");
+    d.entregados.add("r2");
+    expect(calcularEstados([...RETOS, ruta1], d).get("ruta-1")?.estado).toBe("bloqueado");
   });
 });
 

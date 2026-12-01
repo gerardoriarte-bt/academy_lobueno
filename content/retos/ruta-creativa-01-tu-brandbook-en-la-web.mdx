@@ -1,0 +1,181 @@
+---
+id: tu-brandbook-en-la-web
+tipo: reto
+titulo: Tu brandbook en la web
+resumen: Instala un asistente de código (Claude Code o Gemini CLI) y úsalo para convertir un manual de marca en PDF en un sitio web navegable, publicado en Vercel.
+para_que_sirve: "Que el equipo y los proveedores consulten la marca en un link, siempre actualizado, en vez de buscar el PDF de turno. Además deja listos los colores y tipografías para los próximos retos de la ruta."
+categorias: [contenido-creatividad]
+nivel: 3
+areas: [creativos, comunicaciones, marketing]
+recorrido: ruta
+ruta: creativa
+orden: 1
+duracion_min: 60
+herramientas: [claude-code, gemini-cli, vercel]
+version: 1
+verificado: pendiente      # probar de punta a punta con ambos caminos y la cuenta de Vercel del equipo
+caminos:
+  - id: claude
+    titulo: Con Claude Code
+    requisitos: [Un plan de Claude que incluya Claude Code]
+  - id: google
+    titulo: Con Gemini CLI
+    requisitos: [Acceso de Gemini CLI con tu cuenta de trabajo]
+aplicaciones:
+  - area: creativos
+    ejemplo: El manual de marca de un cliente convertido en un sitio que el equipo y los proveedores consultan desde el celular.
+  - area: creativos
+    ejemplo: La guía de estilo de una campaña, con sus colores, tipografías y piezas de referencia.
+  - area: comunicaciones
+    ejemplo: Un sitio con el tono de voz, las palabras que sí y que no, y ejemplos de mensajes.
+  - area: marketing
+    ejemplo: Un minisitio con las reglas de marca para agencias de medios y proveedores externos.
+antes_de_empezar:
+  - "Elegí mi camino y tengo acceso: un plan de Claude con Claude Code, o Gemini CLI con mi cuenta de trabajo"
+  - Tengo el manual de marca en PDF y permiso para publicarlo
+  - Tengo acceso al equipo de Vercel de la empresa (pídeselo a Ger)
+materiales:
+  - titulo: Gemini CLI con tu cuenta de trabajo
+    tipo: guia
+    url: /recursos/gemini-cli-empresa.txt
+    para_que: Solo si vas por el camino de Gemini. La sigues en el paso 1.
+  - titulo: Estructura de un brandbook web
+    tipo: plantilla
+    url: /recursos/plantillas/estructura-brandbook-web.txt
+    para_que: La pegas en el paso 3 junto con el manual, para que el sitio tenga todas las secciones.
+  - titulo: Guía de la terminal para principiantes
+    tipo: guia
+    url: https://code.claude.com/docs/es/terminal-guide
+    para_que: Si nunca usaste la terminal, léela antes del paso 1. Explica cómo abrirla y pegar un comando.
+  - titulo: Semáforo de datos de la Academia
+    tipo: guia
+    url: /recursos/semaforo-datos.txt
+    para_que: Para decidir si el manual se puede publicar.
+entrega:
+  instruccion: Sube el link de tu brandbook publicado.
+  tipo: link
+  pregunta:
+    texto: ¿Cuántos minutos por semana le ahorraría este sitio a tu equipo?
+    tipo: numero
+para_aprender_mas:
+  - titulo: Inicio rápido de Claude Code
+    tipo: guia
+    url: https://code.claude.com/docs/es/quickstart
+    duracion_min: 15
+---
+
+{/* VERIFICAR, camino de Google: la guía de Gemini CLI con una cuenta de la empresa, de punta a punta, y la publicación en Vercel desde Gemini CLI. */}
+
+{/* VERIFICAR al grabar: el flujo de inicio de sesión de Vercel desde la terminal y el nombre
+    de la opción de protección de despliegue en el panel de Vercel. */}
+
+<Camino id="claude">
+
+<Paso id="instalar-claude-code" titulo="Instala Claude Code">
+  Abre la [[terminal]]: en Mac, presiona Comando + Espacio y escribe «Terminal»; en Windows,
+  busca «PowerShell» en el menú de inicio. Pega el comando de tu sistema y presiona Enter:
+
+  ```text
+  Mac:     curl -fsSL https://claude.ai/install.sh | bash
+  Windows: irm https://claude.ai/install.ps1 | iex
+  ```
+
+  El comando no muestra avance mientras descarga. Cuando termine, abre una ventana nueva de
+  la terminal y escribe `claude --version`.
+
+  <Recurso titulo="Guía de la terminal para principiantes" tipo="guia" url="https://code.claude.com/docs/es/terminal-guide" />
+  <Ojo>No necesitas permisos de administrador. Si la terminal te pide una contraseña, revisa que copiaste el comando completo.</Ojo>
+  <DeberiasVer>Un número de versión seguido de «(Claude Code)».</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Camino id="google">
+
+<Paso id="g-instalar" titulo="Instala Gemini CLI">
+  Abre la [[terminal]]: en Mac, presiona Comando + Espacio y escribe «Terminal»; en Windows,
+  busca «PowerShell» en el menú de inicio. Sigue la guía de la Academia: instala Node.js,
+  instala Gemini CLI, guarda el proyecto de la empresa e inicia sesión con tu cuenta de trabajo.
+
+  <Recurso titulo="Gemini CLI con tu cuenta de trabajo" tipo="guia" url="/recursos/gemini-cli-empresa.txt" />
+  <Ojo>El instalador de Node.js puede pedirte la contraseña de tu computador. Si no la tienes, el camino de Claude Code no la necesita.</Ojo>
+  <DeberiasVer>`gemini --version` muestra un número de versión en una terminal nueva.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Paso id="preparar-carpeta" titulo="Prepara una carpeta con el manual">
+  Crea una carpeta nueva con el nombre de la marca, por ejemplo "brandbook-cliente". Copia
+  adentro el manual de marca en PDF y, si los tienes, los logos en PNG o SVG.
+
+  Abre la terminal en esa carpeta y escribe `claude` o `gemini`, según tu camino. Con Claude
+  Code, la primera vez te pide iniciar sesión: sigue los pasos en el navegador con tu cuenta
+  del trabajo.
+
+  <DeberiasVer>Tu asistente abierto en tu carpeta, listo para recibir pedidos.</DeberiasVer>
+</Paso>
+
+<Paso id="extraer-marca" titulo="Pídele que lea el manual y extraiga la marca">
+  Escribe:
+
+  ```text
+  Lee el manual de marca en PDF de esta carpeta. Hazme una lista con los colores (HEX, RGB y CMYK), las tipografías, las reglas del logo y el tono de voz. No construyas nada todavía.
+  ```
+
+  Revisa la lista contra el PDF: un color mal leído se va a repetir en todo el sitio.
+
+  <Ojo>Si el PDF es una imagen escaneada, tu asistente puede leer mal los códigos de color. Corrígelos en la conversación antes de seguir.</Ojo>
+  <DeberiasVer>Una lista con todos los colores y tipografías del manual, con sus códigos, que coincide con el PDF.</DeberiasVer>
+</Paso>
+
+<Paso id="construir-sitio" titulo="Pídele que construya el sitio">
+  Pega la estructura de la plantilla y escribe:
+
+  ```text
+  Construye un sitio web de una sola página con esta estructura y la marca que extrajimos. Usa solo HTML, CSS y JavaScript, sin frameworks. Cada color tiene que poder copiarse con un clic. Guarda los colores y tipografías en un archivo tokens.json. Cuando termines, dime cómo verlo en mi navegador.
+  ```
+
+  Tu asistente te va a pedir permiso para crear archivos: léelo y apruébalo.
+
+  <Recurso titulo="Estructura de un brandbook web" tipo="plantilla" url="/recursos/plantillas/estructura-brandbook-web.txt" />
+  {/* MEDIA pendiente: <Media src="/media/tu-brandbook-en-la-web/construir.mp4" descripcion="Claude Code creando los archivos index.html, styles.css y tokens.json en la carpeta" /> */}
+  <DeberiasVer>Archivos nuevos en tu carpeta (index.html, estilos y tokens.json) y la indicación de cómo abrir el sitio.</DeberiasVer>
+</Paso>
+
+<Paso id="revisar-ajustar" titulo="Revísalo y pide ajustes">
+  Abre el sitio en tu navegador. Revísalo como lo revisaría el dueño de la marca: colores,
+  tipografías, logo, y también en el celular (achica la ventana).
+
+  Pide los cambios de a uno, siendo concreto. Por ejemplo: «En la sección de color, muestra
+  primero la paleta principal y en muestras más grandes».
+
+  <Ojo>Pide un cambio a la vez y míralo antes de pedir el siguiente. Si pides diez juntos, es difícil saber cuál rompió algo.</Ojo>
+  <DeberiasVer>Un sitio que respeta la marca, se ve bien en el celular y en el que copiar un color funciona.</DeberiasVer>
+</Paso>
+
+<Paso id="publicar" titulo="Publícalo en Vercel">
+  Escribe:
+
+  ```text
+  Publica este sitio en Vercel con su herramienta de línea de comandos. Si me falta algo para usarla, instálalo sin permisos de administrador y explícame qué instalas. Guíame en el inicio de sesión y usa el equipo de la empresa.
+  ```
+
+  Inicia sesión cuando se abra el navegador y elige el equipo de la empresa. Al terminar,
+  tu asistente te da un link.
+
+  <Ojo>El link de Vercel es público por defecto. Si el manual no debe verlo cualquiera, activa la protección de despliegue en el panel del proyecto antes de compartirlo.</Ojo>
+  <DeberiasVer>Un link de Vercel que abre tu brandbook en el celular, donde copiar un color con un clic funciona.</DeberiasVer>
+</Paso>
+
+<SiAlgoFalla>
+  - **`claude` o `gemini` no se reconoce en la terminal:** cierra la terminal y abre una nueva. Si sigue igual, con Claude Code busca tu error en la [guía oficial de problemas de instalación](https://code.claude.com/docs/es/troubleshoot-install); con Gemini CLI, revisa la guía de la Academia.
+  - **Los colores del sitio no son los del manual:** corrige el archivo tokens.json en la conversación («El color principal es #XXXXXX») y pide que reconstruya.
+  - **Vercel pide un plan pago o no deja usar el equipo:** no publiques en tu cuenta personal; avísale a Ger para que te sume al equipo de la empresa.
+</SiAlgoFalla>
+
+<ParaIrMasAlla>
+  Manda el link a una persona de tu equipo y pídele que encuentre un dato sin ayuda, por
+  ejemplo el tamaño mínimo del logo. Si tarda más de un minuto, esa sección necesita estar más
+  arriba o más clara. También puedes pedirle a tu asistente una sección de "Descargas" con los logos en sus versiones, y una
+  página de "Errores comunes" con ejemplos de mal uso de la marca que hayas visto en piezas reales.
+</ParaIrMasAlla>

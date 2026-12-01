@@ -7,6 +7,7 @@ import type { RetoMeta } from "@/lib/content/tipos";
 import type { EstadoReto } from "@/lib/unlock/tipos";
 import { cn } from "@/lib/utils";
 import { EstadoBadge } from "./estado-badge";
+import { EtiquetasReto } from "./etiquetas-reto";
 
 const CTA: Record<Exclude<EstadoReto, "bloqueado" | "proximamente">, string> = {
   completado: "Repasar",
@@ -60,9 +61,10 @@ export function RetoCard({
         </li>
         <li className="inline-flex items-center gap-1.5">
           <Icon as={Tag} size={16} />
-          {CATEGORIA_LABEL[reto.categoria]}
+          {reto.categorias.map((c) => CATEGORIA_LABEL[c]).join(" · ")}
         </li>
       </ul>
+      <EtiquetasReto reto={reto} />
       {bloqueado ? (
         // TODO(S3): gate server-side (I4). Esto solo refleja el estado.
         <p className="mt-auto inline-flex items-start gap-2 border-t border-neutral-200 pt-3 text-sm font-medium text-neutral-900">

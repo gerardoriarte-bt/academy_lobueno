@@ -1,9 +1,10 @@
 ---
+tipo: reto
 id: valido
 titulo: Reto válido de prueba
 resumen: Un reto mínimo que cumple todo el schema.
 para_que_sirve: Comprobar que el validador acepta un reto correcto.
-categoria: prompts-criterio
+categorias: [prompts-criterio]
 nivel: 1
 areas: [todas]
 recorrido: tronco-comun
@@ -11,15 +12,31 @@ orden: 1
 duracion_min: 30
 herramientas: [Gemini]
 version: 1
+verificado: 2026-12-01
+aplicaciones:
+  - area: marketing
+    ejemplo: Un ejemplo de marketing.
+  - area: pm
+    ejemplo: Un ejemplo de project management.
+  - area: comunicaciones
+    ejemplo: Un ejemplo de comunicaciones.
+  - area: creativos
+    ejemplo: Un ejemplo de creativos.
+  - area: legal
+    ejemplo: Un ejemplo de legal.
+  - area: arquitectura
+    ejemplo: Un ejemplo de arquitectura.
 antes_de_empezar:
   - Tengo acceso a la herramienta
 entrega:
   instruccion: Pega tu [[prompt]] aquí.
   tipo: texto
-recursos:
-  - titulo: Documento de muestra
+materiales:
+  - titulo: Semáforo de datos
     tipo: documento
-    url: /recursos/muestras/politica-vacaciones-ejemplo.txt
+    url: /recursos/semaforo-datos.txt
+    para_que: Lo usas en el primer paso para elegir qué datos usar.
+para_aprender_mas:
   - titulo: Guía externa
     tipo: guia
     url: https://example.com/guia
@@ -28,13 +45,14 @@ recursos:
 <Paso id="primero" titulo="Primer paso">
 Haz algo con un [[prompt]] y mira el resultado.
 
+<Ojo>Un aviso corto, antes del resultado.</Ojo>
 <DeberiasVer>Un resultado en pantalla.</DeberiasVer>
 
-<Recurso titulo="Muestra" tipo="documento" url="/recursos/muestras/politica-vacaciones-ejemplo.txt" />
+<Recurso titulo="Muestra" tipo="documento" url="/recursos/semaforo-datos.txt" />
 </Paso>
 
 <Paso id="segundo" titulo="Segundo paso">
-Haz otra cosa y lee [la muestra](/recursos/muestras/politica-vacaciones-ejemplo.txt).
+Haz otra cosa y lee [la muestra](/recursos/semaforo-datos.txt).
 
 <DeberiasVer>Otro resultado en pantalla.</DeberiasVer>
 </Paso>

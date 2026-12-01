@@ -1,7 +1,7 @@
 /**
  * pnpm content:check
  *
- * 1. Valida frontmatter, cuerpo MDX y glosario de todos los retos (I8).
+ * 1. Valida frontmatter, cuerpo MDX, glosario, rutas y atajos de todos los retos (I8).
  * 2. Verifica que los enlaces internos existan (I9).
  * 3. Verifica los enlaces externos con lychee (Docker, versión fija).
  *
@@ -13,7 +13,7 @@ import { spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { cargarContenido, formatearErrores } from "../lib/content/cargar.ts";
+import { cargarContenido, formatearAvisos, formatearErrores } from "../lib/content/cargar.ts";
 
 const LYCHEE_IMAGE = "lycheeverse/lychee:0.24.2";
 /** Sitios que existen pero lychee no puede verificar (falso positivo conocido). */
@@ -26,7 +26,15 @@ const soloInternos =
   process.argv.includes("--solo-internos") || process.env.CONTENT_CHECK_EXTERNAL === "0";
 
 const r = cargarContenido();
-console.log(`Contenido: ${r.retos.length} retos válidos, ${Object.keys(r.glosario).length} términos de glosario.`);
+const pendientes = r.retos.filter((x) => x.verificado === "pendiente").length;
+console.log(
+  `Contenido: ${r.retos.length} retos válidos (${pendientes} pendientes de verificar), ${r.atajos.length} atajos, ` +
+    `${r.rutas.length} rutas, ${Object.keys(r.glosario).length} términos de glosario.`,
+);
+// Los avisos no frenan: media que falta en un reto pendiente, `verificado` de hace más de 120 días, duración larga.
+if (r.avisos.length > 0) {
+  console.warn(`\n${r.avisos.length} aviso(s) (no frenan):\n${formatearAvisos(r.avisos)}\n`);
+}
 
 if (r.errores.length > 0) {
   console.error(`\n${r.errores.length} error(es) en el contenido:\n${formatearErrores(r.errores)}`);

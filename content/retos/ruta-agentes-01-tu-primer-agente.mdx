@@ -1,0 +1,215 @@
+---
+id: tu-primer-agente
+tipo: reto
+titulo: Tu primer agente
+resumen: Un agente que recibe las solicitudes de tu área, revisa si están completas, las registra y le responde a quien las mandó.
+para_que_sirve: Dejar de perseguir datos que faltan y de copiar solicitudes a mano. El agente trabaja solo cada vez que llega una.
+categorias: [automatizacion]
+nivel: 2
+areas: [todas]
+recorrido: ruta
+ruta: agentes
+orden: 1
+duracion_min: 60
+herramientas: [workspace-studio, gemini, forms, sheets, claude]
+version: 1
+verificado: pendiente      # probar ambos caminos con la cuenta de trabajo antes de publicar
+caminos:
+  - id: google
+    titulo: Con Workspace Studio (responde apenas llega cada solicitud)
+    requisitos: [Workspace Studio con tu cuenta de trabajo]
+  - id: claude
+    titulo: Con Claude (revisa las solicitudes nuevas varias veces al día)
+    requisitos: [Un plan pago de Claude con tu cuenta de trabajo, Conectores de Google activos en Claude]
+antes_de_empezar:
+  - Terminé el tronco común (sé crear un Gem)
+  - Elegí mi camino y tengo acceso
+  - Sé qué solicitudes recibo seguido y qué datos suelen faltar
+entrega:
+  instruccion: Sube una captura de tu hoja de registro con las dos solicitudes de prueba del paso 7.
+  tipo: imagen
+  pregunta:
+    texto: ¿Cuántos minutos por semana te ahorraría este agente?
+    tipo: numero
+aplicaciones:
+  - area: creativos
+    ejemplo: Pedidos de piezas al estudio que llegan sin formato, sin fecha o sin referencias.
+  - area: legal
+    ejemplo: Pedidos de revisión de contratos o consultas que llegan sin el documento o sin plazo.
+  - area: pm
+    ejemplo: Solicitudes de cambio en un proyecto que no dicen qué afecta ni para cuándo.
+  - area: comunicaciones
+    ejemplo: Pedidos de comunicados o publicaciones sin datos clave ni aprobador.
+  - area: marketing
+    ejemplo: Pedidos de pauta o de reportes sin presupuesto, fechas o métricas.
+  - area: arquitectura
+    ejemplo: Consultas técnicas sobre un proyecto que llegan sin planos ni referencia.
+materiales:
+  - titulo: Semáforo de datos de la Academia
+    tipo: guia
+    url: /recursos/semaforo-datos.txt
+    para_que: Para revisar qué datos puede pedir tu formulario y qué documentos puede usar el Gem.
+para_aprender_mas:
+  - titulo: Guía de inicios y pasos en Workspace Studio
+    tipo: guia
+    url: https://support.google.com/workspace-studio/answer/16765661?hl=es
+    duracion_min: 10
+  - titulo: Consejos para usar pasos de IA en los flujos
+    tipo: guia
+    url: https://support.google.com/workspace-studio/answer/16431105?hl=es
+    duracion_min: 10
+  - titulo: Límites de uso de Workspace Studio
+    tipo: guia
+    url: https://knowledge.workspace.google.com/ai/usage-limits-workspace-studio?hl=es-419
+    duracion_min: 3
+---
+
+{/* VERIFICAR, camino de Claude: el nombre en español de «Scheduled» en la barra lateral y que la tarea programada pueda agregar filas en Sheets y crear borradores en Gmail sin que alguien apruebe cada acción. */}
+
+{/* VERIFICAR al grabar los videos, con la interfaz de Workspace Studio en español, los
+    nombres exactos de: el inicio «When a form response comes in», los pasos «Ask a Gem»,
+    «Extract», agregar una fila en Sheets, «Send an email», «Notify me in Chat», y los
+    botones para probar y activar el flujo. Versión de la ayuda en inglés: answer/16765661. */}
+
+<Paso id="elegir-solicitudes" titulo="Elige qué solicitudes va a recibir tu agente">
+  Piensa en un pedido que te hacen seguido y que casi siempre llega incompleto. Los ejemplos
+  de tu área, arriba, te pueden dar una idea.
+
+  Escribe los **3 o 4 datos que toda solicitud debería traer**. Por ejemplo, para una pieza:
+  objetivo, formato, fecha de entrega y referencias.
+
+  <DeberiasVer>Tu lista de 3 o 4 datos obligatorios. Esa lista es el criterio con el que tu [[agente]] va a revisar cada solicitud.</DeberiasVer>
+</Paso>
+
+<Paso id="crear-formulario" titulo="Crea el formulario de solicitudes">
+  En Google Forms, crea un formulario llamado "Solicitudes a [tu área]". Agrega una pregunta
+  por cada dato de tu lista y una pregunta obligatoria más: «Tu correo».
+
+  {/* MEDIA pendiente: <Media src="/media/tu-primer-agente/formulario.mp4" descripcion="Formulario de Google Forms con cuatro preguntas y la pregunta Tu correo" /> */}
+  <Ojo>Deja las preguntas de los datos como no obligatorias. Si las haces obligatorias, no vas a poder probar qué hace el agente cuando falta algo.</Ojo>
+  <DeberiasVer>Tu formulario con una pregunta por dato y la pregunta «Tu correo». En la vista previa se puede llenar.</DeberiasVer>
+</Paso>
+
+<Paso id="crear-hoja" titulo="Crea la hoja de registro">
+  En Google Sheets, crea una hoja llamada "Registro de solicitudes". En la primera fila
+  escribe estos encabezados, uno por columna:
+
+  **Fecha · Solicitante · Resumen · Estado · Faltantes**
+
+  <Ojo>Cada columna necesita un nombre distinto. Si dos se llaman igual, el agente no sabe dónde va cada dato.</Ojo>
+  <DeberiasVer>Una hoja vacía con los cinco encabezados en la primera fila.</DeberiasVer>
+</Paso>
+
+<Camino id="google">
+
+<Paso id="crear-gem-revisor" titulo="Crea el Gem que revisa las solicitudes">
+  Igual que en el reto 3, crea un [[gem]] nuevo en Gemini y llámalo "Revisor de solicitudes".
+  Copia estas instrucciones y reemplaza lo que está entre corchetes:
+
+  ```text
+  Eres el revisor de solicitudes de [TU ÁREA].
+  Recibes una solicitud que debería traer estos datos: [DATO 1], [DATO 2], [DATO 3].
+  Revisas si cada dato está completo y es claro.
+  Respondes siempre con este formato exacto:
+  ESTADO: COMPLETA o INCOMPLETA
+  FALTANTES: los datos que faltan o no son claros, o «ninguno»
+  RESUMEN: la solicitud en una sola frase
+  CORREO: un correo breve y cordial para quien hizo la solicitud. Si está completa, confirma que la recibimos. Si está incompleta, pide exactamente lo que falta.
+  No inventes datos que no estén en la solicitud.
+  ```
+
+  <Ojo>Si le sumas documentos de referencia, agrégalos desde Google Drive. Workspace Studio solo puede usar los Gems cuyo [[conocimiento]] son archivos de Drive.</Ojo>
+  <DeberiasVer>Tu Gem guardado. Si lo pruebas en la vista previa con una solicitud inventada, responde con las cuatro partes: ESTADO, FALTANTES, RESUMEN y CORREO.</DeberiasVer>
+</Paso>
+
+<Paso id="armar-inicio" titulo="Arma el inicio del flujo">
+  Entra a studio.workspace.google.com con tu cuenta de trabajo y crea un [[flujo]] nuevo.
+
+  1. **Inicio:** elige «Cuando llega una respuesta del formulario» y selecciona tu formulario.
+  2. **Primer paso:** agrega «Preguntar a un Gem», elige "Revisor de solicitudes" y escribe
+     «Revisa esta solicitud:». Después inserta las respuestas del formulario: aparecen como
+     botones con el nombre de cada pregunta. Cada botón es una [[variable]].
+  3. **Segundo paso:** agrega «Extraer» y pídele que saque de la respuesta del Gem cuatro
+     datos: estado, faltantes, resumen y correo.
+
+  {/* MEDIA pendiente: <Media src="/media/tu-primer-agente/armar-inicio.mp4" descripcion="Workspace Studio con el inicio de formulario, el paso del Gem con las variables insertadas y el paso de extraer" /> */}
+  <DeberiasVer>Un flujo con el inicio del formulario y dos pasos debajo, sin avisos en rojo.</DeberiasVer>
+</Paso>
+
+<Paso id="agregar-acciones" titulo="Agrega lo que hace el agente">
+  Debajo del paso de extraer, agrega tres pasos más:
+
+  1. **Agregar una fila en Sheets:** elige tu "Registro de solicitudes" y llena cada columna
+     con su variable: la fecha, el correo del solicitante, y el resumen, el estado y los
+     faltantes que sacó el paso anterior.
+  2. **Enviar un correo:** para, la variable «Tu correo» del formulario. Asunto: "Recibimos tu
+     solicitud". Cuerpo: la variable del correo que escribió el Gem.
+  3. **Avisarme en Chat:** «Nueva solicitud:» seguido del resumen y el estado.
+
+  {/* MEDIA pendiente: <Media src="/media/tu-primer-agente/acciones.mp4" descripcion="Los tres pasos de acción configurados con sus variables" /> */}
+  <Ojo>En el cuerpo del correo usa la variable del correo que sacó el paso «Extraer», no la respuesta completa del Gem. Si no, el solicitante recibe también el ESTADO y los FALTANTES.</Ojo>
+  <DeberiasVer>Un flujo con un inicio y cinco pasos, en este orden: Gem, extraer, fila en Sheets, correo y aviso en Chat.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Camino id="claude">
+
+<Paso id="c-conectar" titulo="Conecta el formulario y Claude">
+  En tu formulario, abre la pestaña «Respuestas» y toca «Vincular con Hojas de cálculo»: las
+  respuestas van a caer en una hoja nueva. Después, en Claude, toca el botón «+» debajo del
+  cuadro para escribir, entra a «Conectores» y activa Google Drive, Google Sheets y Gmail.
+
+  <Ojo>Si no ves los conectores de Google, tu organización todavía no los habilitó en Claude. Es un ajuste central, no de tu computador.</Ojo>
+  <DeberiasVer>Una hoja de respuestas vinculada a tu formulario y los tres conectores activos en Claude.</DeberiasVer>
+</Paso>
+
+<Paso id="c-tarea" titulo="Crea la tarea programada que revisa las solicitudes">
+  En Claude, entra a «Programadas» en la barra lateral y crea una tarea nueva. Elige que corra
+  de lunes a viernes a las 9:00 y a las 15:00, y pega estas instrucciones, con tus datos entre
+  corchetes:
+
+  ```text
+  Eres el revisor de solicitudes de [TU ÁREA]. Cada solicitud debería traer: [DATO 1], [DATO 2], [DATO 3].
+  1. Abre la hoja de respuestas de mi formulario "Solicitudes a [tu área]" y busca las respuestas
+     que todavía no están en mi hoja "Registro de solicitudes".
+  2. Para cada una, revisa si cada dato está completo y es claro. No inventes datos.
+  3. Agrega una fila en "Registro de solicitudes" con: fecha, correo del solicitante, resumen en
+     una frase, COMPLETA o INCOMPLETA, y los datos que faltan (o "ninguno").
+  4. Crea un borrador en mi Gmail para el solicitante: si está completa, confirma que la recibimos;
+     si está incompleta, pide exactamente lo que falta. No lo envíes.
+  5. Al final, dime cuántas solicitudes revisaste y cuáles quedaron incompletas.
+  ```
+
+  <Ojo>La tarea deja borradores, no envía correos. Así revisas lo que va a decir antes de que le llegue a nadie.</Ojo>
+  <DeberiasVer>Una tarea programada con tus instrucciones y los dos horarios, en la lista de tareas programadas.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Paso id="probar-y-activar" titulo="Pruébalo con dos solicitudes">
+  Llena tu formulario **dos veces** con tu propio correo:
+
+  1. **Una solicitud completa**, con todos los datos.
+  2. **Una solicitud incompleta**, dejando en blanco uno de los datos.
+
+  Con Workspace Studio, usa la opción de prueba del flujo y después actívalo. Con Claude, abre
+  la tarea programada y córrela ahora, sin esperar el horario.
+
+  {/* MEDIA pendiente: <Media src="/media/tu-primer-agente/probar.mp4" descripcion="Hoja de registro con dos filas nuevas y el correo de respuesta en Gmail" /> */}
+  <Ojo>Si un paso te pide aprobación, es una regla de seguridad de la cuenta. Apruébala: hasta que no se apruebe, el agente no sigue.</Ojo>
+  <DeberiasVer>Dos filas nuevas en tu registro, una COMPLETA y otra INCOMPLETA con el dato que falta, y dos correos: una confirmación y un pedido del dato faltante (enviados con Workspace Studio, en borradores con Claude).</DeberiasVer>
+</Paso>
+
+<SiAlgoFalla>
+  - **No aparece mi Gem en «Preguntar a un Gem» (Workspace Studio):** si le subiste archivos desde el computador, reemplázalos por archivos de Google Drive, o déjalo sin documentos.
+  - **La hoja no recibe datos o los pone en otra columna:** revisa que la primera fila tenga los cinco encabezados, cada uno con un nombre distinto.
+  - **El correo sale con todo el texto del revisor:** con Workspace Studio, el cuerpo tiene que tener solo la variable del correo que sacó «Extraer». Con Claude, agrega a las instrucciones «El borrador lleva solo el mensaje para el solicitante».
+</SiAlgoFalla>
+
+<ParaIrMasAlla>
+  Crea el mismo agente con la opción de armar un flujo con Gemini: descríbelo en una frase,
+  como «Cuando alguien llene mi formulario de solicitudes, revisa si está completa con mi Gem,
+  regístrala en mi hoja y respóndele por correo». Revisa paso por paso lo que armó y
+  compáralo con el tuyo. ¿Qué hizo distinto? ¿Qué corregirías?
+</ParaIrMasAlla>

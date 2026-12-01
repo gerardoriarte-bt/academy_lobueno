@@ -4,8 +4,10 @@ Cómo armar y entregar contenido para que entre a la plataforma sin retrabajo. E
 (por qué cada regla) está en `docs/retos-contenido.md`; esta guía es la parte operativa.
 
 > **Estado:** describe el formato **v2** (atajos, rutas, `categorias`, aplicaciones, materiales,
-> `<Ojo>`, caminos, `bloquea`, `verificado`, `requiere_codigo`). La plataforma lo acepta cuando cierre el slice S2b. Hasta
-> entonces, `pnpm content:check` rechaza los campos nuevos: es esperado.
+> `<Ojo>`, caminos, `bloquea`, `verificado`, `requiere_codigo`). Ya lo acepta la plataforma (slice S2b, en revisión del
+> checker). Un `<Media>` cuyo mp4 todavía no existe se muestra como texto y `content:check` lo avisa mientras el reto esté
+> `verificado: pendiente`; con fecha, es un error. Un archivo de `/recursos/…` que falta avisa en un reto pendiente y falla
+> en uno publicado. Las rutas se definen en `content/rutas.yml`; `duracion_min` de 61 a 90 avisa (el tope técnico es 90).
 
 ---
 

@@ -1,0 +1,160 @@
+---
+id: tracker-legible-para-la-ia
+tipo: reto
+titulo: Un tracker que la IA entiende
+resumen: Compara tu tracker con las prácticas de un buen seguimiento, ajusta lo que falta y crea una pestaña «Vista IA» con columnas estándar, sin rehacer tu hoja.
+para_que_sirve: Aprender qué hace que un seguimiento sirva para decidir, hacerle preguntas confiables a la IA sobre tus proyectos y dejar tus trackers listos para los retos de estimación, cambios y radar.
+categorias: [documentos-analisis]
+nivel: 2
+areas: [pm]
+recorrido: ruta
+ruta: gestion-proyectos
+orden: 1
+duracion_min: 50
+herramientas: [google-sheets, gemini, claude]
+version: 1
+verificado: pendiente      # probar ambos caminos con dos trackers reales de PM armados de forma distinta
+caminos:
+  - id: google
+    titulo: Con Gemini en Sheets
+    requisitos: [Gemini en Hojas de cálculo con tu cuenta de trabajo]
+  - id: claude
+    titulo: Con Claude y el conector de Google Sheets
+    requisitos: [Un plan de Claude con tu cuenta de trabajo, Conectores de Google activos en Claude]
+aplicaciones:
+  - area: pm
+    ejemplo: Preguntarle a Gemini qué tareas vencen esta semana en tu tracker y recibir una respuesta en la que puedes confiar.
+  - area: pm
+    ejemplo: Aplicar el mismo análisis a todos tus proyectos, aunque cada tracker tenga columnas distintas.
+  - area: pm
+    ejemplo: Pasarle tu proyecto a otro PM en una vista que entiende sin que se lo expliques.
+antes_de_empezar:
+  - Tengo el tracker de un proyecto activo en Google Sheets y puedo editarlo
+  - Hice una copia de seguridad del tracker («Archivo» > «Hacer una copia»)
+  - Revisé que el tracker no tenga datos en rojo del semáforo
+  - Elegí mi camino y tengo acceso
+entrega:
+  instruccion: Sube una captura de tu pestaña «Vista IA» con la respuesta de tu asistente del paso 5 al lado.
+  tipo: imagen
+  pregunta:
+    texto: ¿Cuántos minutos por semana te ahorraría tener esta vista en todos tus proyectos?
+    tipo: numero
+materiales:
+  - titulo: Columnas de la Vista IA
+    tipo: plantilla
+    url: /recursos/plantillas/vista-ia-tracker.txt
+    para_que: La usas en el paso 2 para crear la pestaña con las columnas y el formato correctos.
+  - titulo: Semáforo de datos de la Academia
+    tipo: guia
+    url: /recursos/semaforo-datos.txt
+    para_que: Para revisar tu tracker antes de pasárselo a Gemini.
+para_aprender_mas:
+  - titulo: Colaborar con Gemini en Hojas de cálculo de Google
+    tipo: guia
+    url: https://support.google.com/docs/answer/14218565?hl=es
+    duracion_min: 5
+---
+
+{/* VERIFICAR, camino de Claude: que el conector de Sheets permita insertar fórmulas en la pestaña Vista IA desde el panel de edición. */}
+
+{/* VERIFICAR al grabar: el nombre en español del botón «Ask Gemini» (arriba a la derecha) y
+    del selector de pestaña dentro del panel; que Gemini y Claude (panel de edición de Sheets)
+    inserten las fórmulas en las celdas y no solo las sugieran. */}
+
+<Camino id="google">
+
+<Paso id="g-diagnostico" titulo="Compara tu tracker con un buen seguimiento, con Gemini">
+  Abre tu tracker y toca el botón de Gemini, arriba a la derecha. Copia en el panel la sección
+  «Por qué cada práctica» de la plantilla y pide: «Compara esta hoja con estas prácticas. Para
+  cada una que no cumpla, dime qué no voy a poder saber por eso. Dime también qué información
+  está solo en colores, en celdas combinadas o en comentarios. No cambies nada».
+
+  <Ojo>La IA no ve colores. Si marcas el estado pintando la fila, para Gemini esa tarea no tiene estado.</Ojo>
+  <Recurso titulo="Columnas de la Vista IA" tipo="plantilla" url="/recursos/plantillas/vista-ia-tracker.txt" />
+  <DeberiasVer>Una lista de las prácticas que tu hoja cumple y las que no, con lo que hoy no puedes saber por cada una.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Camino id="claude">
+
+<Paso id="c-diagnostico" titulo="Compara tu tracker con un buen seguimiento, con Claude">
+  En Claude, toca el botón «+» debajo del cuadro para escribir, entra a «Conectores» y activa
+  Google Drive y Google Sheets. Pega el link de tu tracker, junto con la sección «Por qué cada
+  práctica» de la plantilla, y pide: «Abre esta hoja y compárala con estas prácticas. Para cada
+  una que no cumpla, dime qué no voy a poder saber por eso. Dime también qué información está
+  solo en colores, en celdas combinadas o en comentarios. No cambies nada».
+
+  <Recurso titulo="Columnas de la Vista IA" tipo="plantilla" url="/recursos/plantillas/vista-ia-tracker.txt" />
+  <Ojo>La IA no ve colores. Si marcas el estado pintando la fila, para Claude esa tarea no tiene estado.</Ojo>
+  <DeberiasVer>Una lista de las prácticas que tu hoja cumple y las que no, con lo que hoy no puedes saber por cada una.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Paso id="completar-tu-hoja" titulo="Completa lo que falta en tu hoja">
+  Según el diagnóstico, haz en tu hoja solo estos cambios:
+
+  - Si no tienes **id**, agrega una columna con un código por tarea (T01, T02…).
+  - Si el estado está en colores, agrega una columna **estado** con una lista desplegable:
+    Pendiente, En curso, Bloqueado, Hecho.
+  - Si una tarea espera a otra, agrega **depende de** con el id de esa otra tarea.
+
+  <Ojo>Los colores pueden quedarse, pero que salgan del estado y no al revés: con «Formato» > «Formato condicional», la fila se pinta sola según lo que dice la columna.</Ojo>
+  <DeberiasVer>Tu hoja con id, estado en texto y, si aplica, la columna de dependencias.</DeberiasVer>
+</Paso>
+
+<Paso id="crear-vista" titulo="Crea la pestaña Vista IA">
+  Agrega una pestaña nueva y llámala exactamente «Vista IA». En la primera fila escribe los
+  encabezados de la plantilla, en el mismo orden: id, proyecto, tarea, responsable, inicio,
+  entrega, estado, depende_de, horas_estimadas, horas_reales, notas.
+
+  <Recurso titulo="Columnas de la Vista IA" tipo="plantilla" url="/recursos/plantillas/vista-ia-tracker.txt" />
+  <DeberiasVer>Una pestaña «Vista IA» con los 11 encabezados y nada más.</DeberiasVer>
+</Paso>
+
+<Paso id="conectar-columnas" titulo="Pídele a tu asistente las fórmulas que conectan la vista">
+  En el panel de Gemini (con la pestaña «Vista IA» elegida) o en Claude (con tu tracker abierto
+  en el panel de edición), pide: «Llena cada columna de esta
+  pestaña con una fórmula que traiga el dato de mi pestaña [nombre de tu pestaña]. Si un dato
+  no existe en mi hoja, deja la columna vacía. Explícame en una línea qué hace cada fórmula».
+
+  Revisa la explicación y aprueba los cambios.
+
+  {/* MEDIA pendiente: <Media src="/media/tracker-legible-para-la-ia/conectar-columnas.mp4" descripcion="Panel de Gemini en Sheets insertando fórmulas en la pestaña Vista IA, y una tarea que cambia en la vista al editarla en la hoja original" /> */}
+  <Ojo>No copies y pegues los datos. Con fórmulas, la vista se actualiza sola; con una copia, queda vieja al día siguiente.</Ojo>
+  <DeberiasVer>La Vista IA muestra tus tareas, y si cambias el estado de una tarea en tu hoja, cambia también en la vista.</DeberiasVer>
+</Paso>
+
+<Paso id="probar-preguntas" titulo="Hazle tres preguntas a la vista">
+  Pídele a tu asistente que use solo la pestaña «Vista IA» y pregunta una por una:
+
+  - «¿Qué tareas vencen en los próximos 7 días y no están en Hecho?»
+  - «¿Quién tiene más tareas En curso?»
+  - «¿Qué tareas están bloqueadas y de qué dependen?»
+
+  Compara cada respuesta con lo que sabes del proyecto.
+
+  <DeberiasVer>Tres respuestas que coinciden con lo que sabes. Si una falla, la columna que la responde tiene un problema: revísala antes de seguir.</DeberiasVer>
+</Paso>
+
+<Paso id="elegir-mejoras" titulo="Elige qué vas a hacer distinto">
+  Mira lo que te costó llenar la Vista IA. Las columnas que quedaron vacías o que necesitaron
+  más arreglos son las prácticas que hoy no tienes. Elige dos para aplicar desde tu próximo
+  proyecto. Por ejemplo, registrar horas reales o anotar dependencias al planificar.
+
+  <DeberiasVer>Una nota en la primera fila de tu tracker con las dos prácticas que vas a adoptar y por qué.</DeberiasVer>
+</Paso>
+
+<SiAlgoFalla>
+  - **La vista muestra #REF! o #N/A:** cambiaste el nombre de una pestaña o moviste columnas en tu hoja. Pídele a tu asistente que revise la fórmula de esa columna.
+  - **Tu asistente dice que no hay fechas o que las tareas no tienen estado:** las fechas están escritas como texto («15 dic») o el estado sigue solo en colores. Vuelve al paso 2.
+  - **Tu asistente responde sobre la pestaña equivocada:** en Gemini, elige «Vista IA» en el selector de pestañas del panel; en Claude, empieza la pregunta con «Usa solo la pestaña Vista IA».
+</SiAlgoFalla>
+
+<ParaIrMasAlla>
+  En tu próximo proyecto, prueba usar las columnas de la Vista IA como tracker principal,
+  sin pestaña aparte. Y repite la Vista IA en tus otros trackers: funciona como un [[contrato-de-contexto]]:
+  cada tracker puede estar armado distinto, pero la IA siempre lee las mismas columnas. Eso es
+  lo que permite que el radar del reto 4 lea todos tus proyectos a la vez.
+</ParaIrMasAlla>

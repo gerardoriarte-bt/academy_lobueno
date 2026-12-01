@@ -1,0 +1,205 @@
+---
+id: equipo-con-control
+tipo: reto
+titulo: Equipo con control
+resumen: Un redactor y un revisor que trabajan en rondas hasta que el texto pasa, con un máximo de rondas y tu aprobación antes de enviar nada.
+para_que_sirve: "Orquestar varios agentes sin perder el control. Vas a poner los tres frenos que necesita cualquier sistema en producción: criterio de calidad, límite de rondas y aprobación humana."
+categorias: [automatizacion]
+nivel: 3
+areas: [todas]
+recorrido: ruta
+ruta: agentes
+orden: 5
+duracion_min: 60
+herramientas: [n8n, claude-code, gemini-cli, chatgpt, gemini, claude, gpt]
+version: 1
+verificado: pendiente      # probar los tres caminos antes de publicar
+caminos:
+  - id: n8n
+    titulo: Con n8n (Gemini, Claude o GPT)
+    requisitos: [Usuario en el n8n de la Academia, Plantilla del reto que preparó Ger]
+  - id: claude
+    titulo: Con subagentes de Claude Code
+    requisitos: [Un plan de Claude que incluya Claude Code]
+  - id: chatgpt
+    titulo: Con un agente de ChatGPT
+    requisitos: [ChatGPT Business o Enterprise con agentes de workspace activos]
+  - id: google
+    titulo: Con subagentes de Gemini CLI
+    requisitos: [Gemini CLI instalado (reto «Tu primer bucle agéntico»), Acceso de Gemini CLI con tu cuenta de trabajo]
+aplicaciones:
+  - area: comunicaciones
+    ejemplo: Un comunicado que el revisor contrasta con el manual de tono y la lista de datos verificados antes de que lo apruebes.
+  - area: marketing
+    ejemplo: Textos de anuncios que el revisor contrasta con los límites de caracteres y las reglas de la marca.
+  - area: legal
+    ejemplo: Una respuesta a un cliente que el revisor contrasta con una lista de frases que no se pueden usar.
+  - area: pm
+    ejemplo: Un informe al cliente que el revisor contrasta con las cifras reales del proyecto.
+  - area: creativos
+    ejemplo: Propuestas de copy que el revisor evalúa contra el brief antes de mostrarlas.
+  - area: arquitectura
+    ejemplo: Una respuesta técnica que el revisor contrasta con las especificaciones del proyecto.
+antes_de_empezar:
+  - Terminé "Un agente que delega"
+  - Elegí mi camino y tengo acceso
+  - Tengo una lista de 3 a 5 criterios con los que reviso ese texto hoy
+materiales:
+  - titulo: Ficha de subagente
+    tipo: plantilla
+    url: /recursos/plantillas/ficha-de-subagente.txt
+    para_que: Una para el redactor y otra para el revisor.
+  - titulo: Semáforo de datos de la Academia
+    tipo: guia
+    url: /recursos/semaforo-datos.txt
+    para_que: Para revisar qué datos usa el redactor.
+entrega:
+  instruccion: Sube una captura de las rondas (qué marcó el revisor en cada una) y otra del pedido de aprobación antes de enviar.
+  tipo: imagen
+  pregunta:
+    texto: ¿Cuántos minutos por semana te ahorraría este equipo?
+    tipo: numero
+para_aprender_mas:
+  - titulo: Aprobación humana antes de usar una herramienta en n8n
+    tipo: guia
+    url: https://docs.n8n.io/advanced-ai/human-in-the-loop-tools
+    idioma: en
+    duracion_min: 10
+  - titulo: Agentes de workspace en ChatGPT
+    tipo: guia
+    url: https://openai.com/index/introducing-workspace-agents-in-chatgpt/
+    idioma: en
+    duracion_min: 5
+---
+
+{/* VERIFICAR, camino de Google: los subagentes de Gemini CLI con @redactor y @revisor, y en qué momento pide permiso. */}
+
+{/* VERIFICAR al grabar: en n8n, el botón para agregar la revisión humana entre el AI Agent
+    y una herramienta; en ChatGPT, cómo se configura un punto de aprobación en un agente de
+    workspace. */}
+
+<Paso id="criterios" titulo="Convierte tu criterio en una lista que se pueda revisar">
+  Escribe los 3 a 5 criterios con los que hoy revisas ese texto, de forma que se puedan
+  responder con sí o no. Por ejemplo: "¿Tiene menos de 120 palabras?", "¿Cada cifra está en
+  la lista de datos verificados?".
+
+  <Ojo>"Que suene bien" no es un criterio: el revisor no puede decir sí o no. Si no lo puedes chequear tú en 10 segundos, el revisor tampoco.</Ojo>
+  <DeberiasVer>Entre 3 y 5 criterios, cada uno con respuesta sí o no.</DeberiasVer>
+</Paso>
+
+<Paso id="reglas-del-ciclo" titulo="Define las reglas del ciclo">
+  Escribe las tres reglas que controlan al equipo:
+
+  1. **Cuándo está listo:** el revisor responde "APROBADO" solo si se cumplen todos los criterios.
+  2. **Cuántas rondas como máximo:** 3. Si en la tercera no aprueba, el sistema para y te avisa.
+  3. **Qué necesita tu aprobación:** cualquier envío hacia afuera (correo, publicación).
+
+  <DeberiasVer>Las tres reglas escritas. Con ellas, cualquiera podría predecir cuándo para el sistema.</DeberiasVer>
+</Paso>
+
+<Camino id="n8n">
+
+<Paso id="n-ciclo" titulo="Arma el ciclo redactor y revisor">
+  Duplica el [[flujo]] «A4 · Equipo con control». Tiene un [[agente]] redactor, uno revisor y un [[nodo]] de condición que
+  vuelve al redactor si el revisor no aprueba, con un contador de rondas.
+
+  Pega tus criterios en el revisor y pon el máximo de rondas en 3. Pide que el revisor
+  devuelva "APROBADO" o la lista de criterios que no se cumplen.
+
+  {/* MEDIA pendiente: <Media src="/media/equipo-con-control/n8n-ciclo.mp4" descripcion="Flujo en n8n con redactor, revisor, condición de aprobado y contador de rondas que vuelve al redactor" /> */}
+  <DeberiasVer>Un ciclo con salida por dos lados: "APROBADO" sigue adelante; "no aprobado" vuelve al redactor si quedan rondas.</DeberiasVer>
+</Paso>
+
+<Paso id="n-aprobacion" titulo="Agrega tu aprobación antes de enviar">
+  La [[herramienta]] de enviar correo está conectada a un agente final. En la conexión entre el
+  agente y la herramienta, agrega el paso de revisión humana y elige por dónde te llega el
+  pedido de aprobación (Gmail o el chat de n8n).
+
+  <Ojo>Sin este paso, el agente podría enviar un correo apenas el revisor aprueba. La aprobación humana va siempre antes de lo que sale hacia afuera.</Ojo>
+  <DeberiasVer>La herramienta de envío con el paso de revisión humana en el medio.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Camino id="claude">
+
+<Paso id="c-equipo" titulo="Crea el redactor y el revisor como subagentes">
+  Con `/agents`, crea un [[subagente]] redactor y otro revisor. Al revisor dale tus criterios
+  y pídele que responda "APROBADO" o la lista de lo que no cumple. Ninguno de los dos tiene
+  herramientas para enviar nada.
+
+  <DeberiasVer>Dos subagentes nuevos en .claude/agents, con el revisor configurado con tus criterios.</DeberiasVer>
+</Paso>
+
+<Paso id="c-orquestar" titulo="Orquesta las rondas desde la sesión principal">
+  En la sesión principal escribe: «Pídele al redactor el texto. Pásaselo al revisor. Si no lo
+  aprueba, devuélvele al redactor solo las observaciones. Máximo 3 rondas. No envíes nada:
+  muéstrame el texto final y espera mi OK».
+
+  <Ojo>Si en algún momento Claude Code te pide permiso para ejecutar algo que sale hacia afuera, ese es tu punto de aprobación. Léelo antes de aceptar.</Ojo>
+  <DeberiasVer>Las rondas en la sesión (qué marcó el revisor en cada una) y el texto final esperando tu aprobación.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Camino id="chatgpt">
+
+<Paso id="o-equipo" titulo="Describe el equipo al crear el agente">
+  En «Agents», describe el trabajo con las tres reglas del paso 2: el agente escribe el texto,
+  lo revisa contra tus criterios, lo corrige hasta 3 veces y **pide tu aprobación antes de
+  enviar**. Conecta la herramienta de correo solo si la necesitas.
+
+  <Ojo>Revisa en el editor que el punto de aprobación quedó antes del envío. Si no aparece, no conectes la herramienta de correo y deja que el agente solo prepare el borrador.</Ojo>
+  <DeberiasVer>El agente con sus pasos de redactar, revisar y corregir, y un punto de aprobación antes de enviar.</DeberiasVer>
+</Paso>
+
+<Paso id="o-probar" titulo="Córrelo y aprueba o rechaza">
+  Dale un pedido real. Cuando te pida aprobación, rechaza la primera vez con un comentario y
+  mira cómo responde. Después apruébala.
+
+  <DeberiasVer>Que el agente no envía nada hasta tu aprobación, y que al rechazar usa tu comentario para corregir.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Camino id="google">
+
+<Paso id="g-equipo" titulo="Crea el redactor y el revisor como subagentes">
+  En Gemini CLI, pide: «Crea dos subagentes de proyecto en .gemini/agents: un redactor y un
+  revisor. Al revisor dale estos criterios y que responda APROBADO o la lista de lo que no
+  cumple. Ninguno tiene herramientas para enviar nada». Pega tus criterios.
+
+  <DeberiasVer>Dos archivos nuevos en .gemini/agents, con el revisor configurado con tus criterios.</DeberiasVer>
+</Paso>
+
+<Paso id="g-orquestar" titulo="Orquesta las rondas desde la sesión principal">
+  En la sesión principal escribe: «Pídele a @redactor el texto. Pásaselo a @revisor. Si no lo
+  aprueba, devuélvele al redactor solo las observaciones. Máximo 3 rondas. No envíes nada:
+  muéstrame el texto final y espera mi OK».
+
+  <Ojo>Si Gemini CLI te pide permiso para ejecutar algo que sale hacia afuera, ese es tu punto de aprobación. Léelo antes de aceptar.</Ojo>
+  <DeberiasVer>Las rondas en la sesión (qué marcó el revisor en cada una) y el texto final esperando tu aprobación.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Paso id="probar-limites" titulo="Prueba los tres frenos">
+  Haz tres pruebas:
+
+  1. **Un pedido fácil:** debería aprobarse en la primera o segunda ronda.
+  2. **Un pedido imposible de cumplir** (por ejemplo, un criterio de 20 palabras para algo que necesita 200): debería parar en la ronda 3 y avisarte.
+  3. **Un rechazo tuyo** en el punto de aprobación: no debería salir nada.
+
+  <DeberiasVer>Los tres frenos funcionando: aprobó cuando correspondía, paró en la ronda 3 y no envió nada sin tu OK.</DeberiasVer>
+</Paso>
+
+<SiAlgoFalla>
+  - **El revisor aprueba todo:** sus criterios son vagos. Reescríbelos para que se respondan con sí o no.
+  - **El ciclo no termina:** falta el contador de rondas o la condición no lee bien "APROBADO". Pide que el revisor escriba esa palabra sola en la primera línea.
+  - **Se envió algo sin tu aprobación:** la herramienta de envío no tenía el paso de revisión humana. Desconéctala hasta arreglarlo.
+</SiAlgoFalla>
+
+<ParaIrMasAlla>
+  Agrega un [[enrutador]] al inicio: un agente que clasifica el pedido y decide si pasa por el
+  equipo completo o si alcanza con el redactor solo. Es el cuarto [[patron]] de orquestación.
+</ParaIrMasAlla>

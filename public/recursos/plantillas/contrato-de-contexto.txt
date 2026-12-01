@@ -1,0 +1,23 @@
+CONTRATO DE CONTEXTO · Academia IA
+Un contrato por cada agente o paso de IA de tu flujo.
+
+La regla: cada agente recibe SOLO lo que necesita para su tarea, en un formato fijo.
+Pasarle "todo por las dudas" lo hace más lento, más caro y más propenso a equivocarse.
+
+AGENTE / PASO:      [Nombre. Ej.: Redactor de correos]
+SU TAREA:           [Una frase. Ej.: Redactar el correo para el responsable de UNA tarea.]
+
+RECIBE (entradas):
+- [Campo 1]: [qué es y de dónde viene. Ej.: tarea, del paso Extractor]
+- [Campo 2]: [Ej.: responsable]
+- [Campo 3]: [Ej.: fecha límite]
+
+NO RECIBE (a propósito):
+- [Ej.: las notas completas de la reunión]
+- [Ej.: las tareas de otras personas]
+
+DEVUELVE (salida):
+- Formato: [Ej.: ASUNTO: ... / CUERPO: ...]
+- Si le falta un dato: [Ej.: escribe [FALTA] y no lo inventa]
+
+QUIÉN USA SU SALIDA:  [Ej.: el paso que deja el borrador en Gmail]

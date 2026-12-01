@@ -1,6 +1,7 @@
 import { cuerpoInvalido, exigirRetoAbierto, leerJson, respuesta } from "@/lib/api/reto";
 import { enviarEntrega, type MotivoEntregaRechazada } from "@/lib/entregas";
 import { MAX_BYTES_IMAGEN } from "@/lib/entregas/imagen";
+import { estadosDe, retosDelCatalogo } from "@/lib/unlock";
 
 const MENSAJES: Record<MotivoEntregaRechazada, string> = {
   intento_invalido: "No pudimos leer lo que enviaste. Recarga la página e inténtalo de nuevo.",
@@ -11,6 +12,7 @@ const MENSAJES: Record<MotivoEntregaRechazada, string> = {
   archivo_muy_grande: "La captura pesa más de 5 MB. Toma una más pequeña o reduce su tamaño e inténtalo de nuevo.",
   formato_no_permitido: "Solo podemos recibir capturas en formato PNG, JPG o WebP. Guarda la imagen en uno de esos formatos.",
   archivo_danado: "No pudimos leer esa imagen. Toma la captura de nuevo e inténtalo otra vez.",
+  impacto_invalido: "Revisa tu respuesta a la pregunta final: si pide un número, escribe solo el número (por ejemplo, 45).",
   storage_no_disponible: "No pudimos guardar tu captura en este momento. Inténtalo de nuevo en unos minutos; si sigue igual, avísale a Ger.",
 };
 
@@ -23,6 +25,7 @@ const ESTADOS: Record<MotivoEntregaRechazada, number> = {
   archivo_muy_grande: 413,
   formato_no_permitido: 415,
   archivo_danado: 422,
+  impacto_invalido: 422,
   storage_no_disponible: 503,
 };
 
@@ -52,6 +55,7 @@ export async function POST(request: Request, ctx: RouteContext<"/api/retos/[slug
     }
     const archivo = datos.get("archivo");
     const intento = datos.get("intento");
+    const impacto = datos.get("impacto");
     if (typeof intento !== "string") return cuerpoInvalido();
     if (!(archivo instanceof Blob)) {
       return respuesta({ error: MENSAJES.archivo_requerido, motivo: "archivo_requerido" }, 422);
@@ -65,8 +69,10 @@ export async function POST(request: Request, ctx: RouteContext<"/api/retos/[slug
       reto: acceso.reto,
       archivo: new Uint8Array(await archivo.arrayBuffer()),
       intento,
+      impacto: typeof impacto === "string" ? impacto : undefined,
     });
     if (!r.ok) return respuesta({ error: MENSAJES[r.motivo], motivo: r.motivo }, ESTADOS[r.motivo]);
+    await guardarAperturas(acceso.usuario.id);
     return respuesta({ ok: true, creada: r.creada }, r.creada ? 201 : 200);
   }
 
@@ -78,7 +84,21 @@ export async function POST(request: Request, ctx: RouteContext<"/api/retos/[slug
     reto: acceso.reto,
     contenido: cuerpo.contenido,
     intento: cuerpo.intento,
+    impacto: typeof cuerpo.impacto === "string" ? cuerpo.impacto : undefined,
   });
   if (!r.ok) return respuesta({ error: MENSAJES[r.motivo], motivo: r.motivo }, ESTADOS[r.motivo]);
+  await guardarAperturas(acceso.usuario.id);
   return respuesta({ ok: true, creada: r.creada }, r.creada ? 201 : 200);
+}
+
+/**
+ * D15 / I27: al entregar se abre el reto siguiente. Se guarda YA, con el contenido de hoy, para que
+ * un reto que se inserte después no lo vuelva a bloquear.
+ */
+async function guardarAperturas(userId: string) {
+  try {
+    await estadosDe(userId, retosDelCatalogo());
+  } catch (e) {
+    console.error("No se pudieron guardar las aperturas:", e instanceof Error ? e.message : e);
+  }
 }

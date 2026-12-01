@@ -1,0 +1,12 @@
+FÓRMULA DE 5 PARTES PARA PEDIRLE COSAS A LA IA
+Academia IA · Reto 1
+
+Copia esto, reemplaza lo que está entre corchetes y bórralos.
+
+ROL:      Eres [quién quieres que sea: un ejecutivo de cuentas, una abogada, un redactor].
+CONTEXTO: [Qué está pasando y para quién es. Dos o tres frases bastan.]
+TAREA:    [Qué tiene que hacer exactamente. Empieza con un verbo: escribe, resume, compara.]
+FORMATO:  [Cómo lo quieres: largo máximo, estructura, tono.]
+LÍMITES:  [Qué no debe hacer. Por ejemplo: no inventes datos; si te falta uno, déjalo entre corchetes.]
+
+Recuerda: nunca pongas nombres reales de clientes ni datos confidenciales.

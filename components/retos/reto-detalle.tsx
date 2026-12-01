@@ -1,18 +1,21 @@
 "use client";
 
-import { Clock, Gauge, LifeBuoy, Tag } from "lucide-react";
+import { Clock, Gauge, LifeBuoy, Lightbulb, Tag } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { Icon } from "@/components/ui/icon";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { GlosarioProvider } from "@/components/ui/glosario";
 import { RichText } from "@/components/ui/rich-text";
-import { CATEGORIA_LABEL, NIVEL_LABEL } from "@/lib/content/taxonomia";
+import { AREA_LABEL, CATEGORIA_LABEL, NIVEL_LABEL, type Area } from "@/lib/content/taxonomia";
 import type { Glosario, RetoMeta } from "@/lib/content/tipos";
 import { NOMBRE_CONTACTO } from "@/lib/contacto";
+import { avanceDelReto, pasosEfectivos } from "@/lib/progress/avance";
 import { AvisoContext, enviarJson, type Aviso } from "./contexto-reto";
 import { EntregaPanel, type EntregaDelReto } from "./entrega-panel";
+import { EtiquetasReto } from "./etiquetas-reto";
 import { PasoDesplegable } from "./paso-desplegable";
 import { RecursoApoyo } from "./recurso-apoyo";
+import { SelectorCamino } from "./selector-camino";
 import { SiAlgoFalla } from "./si-algo-falla";
 
 /**
@@ -29,7 +32,16 @@ export function RetoDetalle({
   entrega,
   siguiente,
   correoContacto,
+  caminoInicial,
+  areaPersona,
+  aplicaciones,
 }: {
+  /** Camino que la persona ya eligió (D13), o null. */
+  caminoInicial: string | null;
+  /** Su área según la nivelación: sus ejemplos van primero (D12). */
+  areaPersona: Area | null;
+  /** Ejemplos de «Cómo lo aplicas», con los del área de la persona primero. */
+  aplicaciones: RetoMeta["aplicaciones"];
   /** Correo de contacto (lo lee el servidor de CONTACTO_ACCESO_EMAIL); null si no está configurado. */
   correoContacto: string | null;
   reto: RetoMeta;
@@ -38,21 +50,28 @@ export function RetoDetalle({
   /** Reto que se abre al entregar (N+1 publicado del mismo recorrido). */
   siguiente: { slug: string; orden: number; titulo: string } | null;
   /** Contenido MDX de cada paso, renderizado en el servidor (mismo orden que `reto.pasos`). */
-  pasos: { id: string; titulo: string; contenido: React.ReactNode }[];
+  pasos: { id: string; titulo: string; camino?: string; contenido: React.ReactNode }[];
   siAlgoFalla?: React.ReactNode;
   paraIrMasAlla?: React.ReactNode;
   glosario: Glosario;
   pasosHechosIniciales: string[];
 }) {
   const [hechos, setHechos] = useState<string[]>(pasosHechosIniciales);
+  const [camino, setCamino] = useState<string | null>(caminoInicial);
+  const [cambiandoCamino, setCambiandoCamino] = useState(false);
+  const [errorCamino, setErrorCamino] = useState<string | null>(null);
+  // Solo cuentan los pasos comunes y los del camino elegido (D13, I26).
+  const visibles = pasosEfectivos(pasos, camino);
   const [abierto, setAbierto] = useState<string | null>(
-    pasos.find((p) => !pasosHechosIniciales.includes(p.id))?.id ?? null,
+    visibles.find((p) => !pasosHechosIniciales.includes(p.id))?.id ?? null,
   );
   const [revisados, setRevisados] = useState<string[]>([]);
   const [pendiente, setPendiente] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const total = pasos.length;
-  const terminado = hechos.length === total;
+  const avance = avanceDelReto(reto, camino, hechos);
+  const total = avance.total;
+  const terminado = avance.completo;
+  const faltaElegirCamino = reto.caminos.length > 0 && camino === null;
 
   const avisar = useCallback<Aviso>(
     (tipo, extra) => {
@@ -89,10 +108,25 @@ export function RetoDetalle({
     }
     setHechos(r.datos.hechos);
     if (!hecho) return;
-    const i = pasos.findIndex((p) => p.id === id);
-    const proximo = pasos[i + 1];
+    const i = visibles.findIndex((p) => p.id === id);
+    const proximo = visibles[i + 1];
     setAbierto(proximo ? proximo.id : null);
     if (proximo) document.getElementById(`paso-btn-${proximo.id}`)?.focus();
+  }
+
+  async function elegirCamino(id: string) {
+    if (cambiandoCamino || id === camino) return;
+    setCambiandoCamino(true);
+    setErrorCamino(null);
+    const r = await enviarJson(`/api/retos/${reto.slug}/camino`, "PUT", { camino: id, intento: crypto.randomUUID() });
+    setCambiandoCamino(false);
+    if (!r.ok) {
+      setErrorCamino(r.mensaje);
+      return;
+    }
+    setCamino(id);
+    // Primer paso pendiente del camino nuevo; lo ya hecho (comunes y del camino) se conserva.
+    setAbierto(pasosEfectivos(pasos, id).find((p) => !hechos.includes(p.id))?.id ?? null);
   }
 
   function alternar(id: string) {
@@ -119,10 +153,15 @@ export function RetoDetalle({
             </li>
             <li className="inline-flex items-center gap-1.5">
               <Icon as={Tag} size={16} />
-              {CATEGORIA_LABEL[reto.categoria]}
+              {reto.categorias.map((c) => CATEGORIA_LABEL[c]).join(" · ")}
             </li>
           </ul>
+          <div className="mt-3">
+            <EtiquetasReto reto={reto} />
+          </div>
         </header>
+
+        {aplicaciones.length > 0 && <Aplicaciones aplicaciones={aplicaciones} areaPersona={areaPersona} />}
 
         <section aria-labelledby="antes-titulo" className="rounded-card border border-neutral-200 bg-neutral-0 p-5 sm:p-6">
           <h2 id="antes-titulo" className="text-xl font-bold">
@@ -151,13 +190,14 @@ export function RetoDetalle({
           </ul>
         </section>
 
-        {reto.recursos.length > 0 && (
+        {reto.materiales.length > 0 && (
           <section aria-labelledby="materiales-titulo">
             <h2 id="materiales-titulo" className="text-xl font-bold">
               Materiales
             </h2>
+            <p className="mt-1 text-neutral-700">Lo que vas a usar en este reto y para qué.</p>
             <ul className="mt-3 grid gap-2 sm:grid-cols-2">
-              {reto.recursos.map((r) => (
+              {reto.materiales.map((r) => (
                 <li key={r.titulo}>
                   <RecursoApoyo recurso={r} />
                 </li>
@@ -166,12 +206,28 @@ export function RetoDetalle({
           </section>
         )}
 
+        {reto.caminos.length > 0 && (
+          <SelectorCamino
+            caminos={reto.caminos}
+            elegido={camino}
+            pendiente={cambiandoCamino}
+            error={errorCamino}
+            onElegir={(id) => void elegirCamino(id)}
+          />
+        )}
+
         <section aria-labelledby="pasos-titulo">
           <h2 id="pasos-titulo" className="text-xl font-bold">
             Pasos
           </h2>
+          {faltaElegirCamino && (
+            <p role="status" className="mt-3 rounded-card bg-neutral-100 p-4 text-neutral-900">
+              Elige tu camino arriba para ver también los pasos de tu herramienta. Mientras tanto, puedes hacer los
+              pasos comunes.
+            </p>
+          )}
           <ol className="mt-3 space-y-3">
-            {pasos.map((paso, i) => (
+            {visibles.map((paso, i) => (
               <PasoDesplegable
                 key={paso.id}
                 retoSlug={reto.slug}
@@ -202,6 +258,22 @@ export function RetoDetalle({
 
         {siAlgoFalla && <SiAlgoFalla>{siAlgoFalla}</SiAlgoFalla>}
 
+        {reto.paraAprenderMas.length > 0 && (
+          <section aria-labelledby="aprender-titulo">
+            <h2 id="aprender-titulo" className="text-xl font-bold">
+              Para aprender más
+            </h2>
+            <p className="mt-1 text-neutral-700">Lecturas opcionales para después.</p>
+            <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+              {reto.paraAprenderMas.map((r) => (
+                <li key={r.titulo}>
+                  <RecursoApoyo recurso={r} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         {paraIrMasAlla && (
           <section aria-labelledby="mas-alla-titulo">
             <h2 id="mas-alla-titulo" className="text-xl font-bold">
@@ -218,9 +290,9 @@ export function RetoDetalle({
             Tu avance
           </h2>
           <ProgressBar
-            valor={hechos.length}
+            valor={avance.hechos}
             maximo={total}
-            etiqueta={`${hechos.length} de ${total} pasos`}
+            etiqueta={`${avance.hechos} de ${total} pasos`}
             nombre={`Avance de «${reto.titulo}»`}
           />
         </section>
@@ -250,5 +322,58 @@ export function RetoDetalle({
     </div>
     </GlosarioProvider>
     </AvisoContext.Provider>
+  );
+}
+
+/** «Cómo lo aplicas»: ejemplos por área; los de la persona primero y destacados, el resto plegado. */
+function Aplicaciones({
+  aplicaciones,
+  areaPersona,
+}: {
+  aplicaciones: RetoMeta["aplicaciones"];
+  areaPersona: Area | null;
+}) {
+  const suyos = areaPersona ? aplicaciones.filter((a) => a.area === areaPersona) : [];
+  const otros = areaPersona ? aplicaciones.filter((a) => a.area !== areaPersona) : aplicaciones;
+  return (
+    <section aria-labelledby="aplica-titulo" className="rounded-card border border-neutral-200 bg-neutral-0 p-5 sm:p-6">
+      <h2 id="aplica-titulo" className="flex items-center gap-2 text-xl font-bold">
+        <Icon as={Lightbulb} />
+        Cómo lo aplicas
+      </h2>
+      {suyos.length > 0 && (
+        <ul className="mt-3 space-y-2">
+          {suyos.map((a) => (
+            <li key={a.ejemplo} className="rounded-input bg-neutral-100 p-3 text-neutral-900">
+              <span className="block text-sm font-semibold">En tu área · {AREA_LABEL[a.area]}</span>
+              {a.ejemplo}
+            </li>
+          ))}
+        </ul>
+      )}
+      {otros.length > 0 &&
+        (suyos.length > 0 ? (
+          <details className="mt-3">
+            <summary className="inline-flex min-h-11 cursor-pointer items-center font-medium text-neutral-900 underline underline-offset-2">
+              Ver otras áreas
+            </summary>
+            <ListaOtras aplicaciones={otros} />
+          </details>
+        ) : (
+          <ListaOtras aplicaciones={otros} />
+        ))}
+    </section>
+  );
+}
+
+function ListaOtras({ aplicaciones }: { aplicaciones: RetoMeta["aplicaciones"] }) {
+  return (
+    <ul className="mt-3 space-y-2">
+      {aplicaciones.map((a) => (
+        <li key={`${a.area}-${a.ejemplo}`} className="text-neutral-900">
+          <span className="font-semibold">{AREA_LABEL[a.area]}:</span> {a.ejemplo}
+        </li>
+      ))}
+    </ul>
   );
 }

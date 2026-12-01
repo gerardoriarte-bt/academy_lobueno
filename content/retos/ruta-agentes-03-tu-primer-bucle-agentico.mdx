@@ -1,0 +1,224 @@
+---
+id: tu-primer-bucle-agentico
+tipo: reto
+titulo: Tu primer bucle agéntico
+resumen: Un agente que decide solo qué herramienta usar, mira el resultado y repite hasta resolver. Vas a ver cada vuelta y a ponerle freno.
+para_que_sirve: Entender cuándo conviene un agente en vez de un flujo fijo, y cómo controlar lo que hace y lo que gasta.
+categorias: [asistentes]
+nivel: 3
+areas: [todas]
+recorrido: ruta
+ruta: agentes
+orden: 3
+duracion_min: 60
+herramientas: [n8n, claude-code, gemini-cli, chatgpt, gemini, claude, gpt]
+version: 1
+verificado: pendiente      # probar los tres caminos antes de publicar
+caminos:
+  - id: n8n
+    titulo: Con n8n (Gemini, Claude o GPT)
+    requisitos: [Usuario en el n8n de la Academia, Plantilla del reto que preparó Ger]
+  - id: claude
+    titulo: Con Claude Code
+    requisitos: [Un plan de Claude que incluya Claude Code]
+  - id: chatgpt
+    titulo: Con un agente de ChatGPT
+    requisitos: [ChatGPT Business o Enterprise con agentes de workspace activos]
+  - id: google
+    titulo: Con Gemini CLI
+    requisitos: [Acceso de Gemini CLI con tu cuenta de trabajo]
+aplicaciones:
+  - area: marketing
+    ejemplo: Responder «¿Qué campaña tuvo mejor costo por resultado este trimestre y por cuánto?» buscando en varias hojas.
+  - area: pm
+    ejemplo: Responder «¿Qué proyectos están atrasados y quién tiene más tareas vencidas?» cruzando el tablero y el calendario.
+  - area: comunicaciones
+    ejemplo: Responder «¿Qué temas publicamos más este mes y cuáles tuvieron más interacción?»
+  - area: creativos
+    ejemplo: Responder «¿Qué piezas del estudio se pasaron de la fecha y cuántas rondas de cambios tuvieron?»
+  - area: legal
+    ejemplo: Responder «¿Qué plazos vencen este mes y en qué casos?» buscando en el registro de casos.
+  - area: arquitectura
+    ejemplo: Responder «¿Qué partidas de la obra se pasaron del presupuesto y por cuánto?»
+antes_de_empezar:
+  - Terminé "Cadena de especialistas"
+  - Elegí mi camino y tengo acceso
+  - Tengo dos o tres hojas o archivos de mi trabajo, sin datos en rojo
+materiales:
+  - titulo: Semáforo de datos de la Academia
+    tipo: guia
+    url: /recursos/semaforo-datos.txt
+    para_que: Para revisar las hojas o archivos que le vas a dar al agente.
+entrega:
+  instruccion: Sube una captura de las vueltas del agente (sus pasos intermedios) y una línea que diga cuántas vueltas dio y qué herramienta usó en cada una.
+  tipo: imagen
+  pregunta:
+    texto: ¿Cuántos minutos por semana te ahorraría este agente?
+    tipo: numero
+para_aprender_mas:
+  - titulo: Subagentes en Claude Code (incluye cómo trabaja el agente principal)
+    tipo: guia
+    url: https://code.claude.com/docs/es/sub-agents
+    duracion_min: 15
+  - titulo: "Tutorial: crea un agente que usa herramientas (API de Claude)"
+    tipo: guia
+    url: https://platform.claude.com/docs/es/agents-and-tools/tool-use/build-a-tool-using-agent
+    duracion_min: 30
+    requiere_codigo: true
+  - titulo: Agentes de workspace en ChatGPT
+    tipo: guia
+    url: https://openai.com/index/introducing-workspace-agents-in-chatgpt/
+    idioma: en
+    duracion_min: 5
+---
+
+{/* VERIFICAR, camino de Google: que Gemini CLI muestre cada lectura de archivo y cada cálculo en la sesión, y que el inicio de sesión con la cuenta de trabajo funcione con el proyecto de la empresa. */}
+
+{/* VERIFICAR al grabar: en n8n, los nombres de «Max Iterations» y «Return Intermediate Steps»
+    en las opciones del AI Agent; en ChatGPT, dónde se ve la actividad de cada ejecución del
+    agente. */}
+
+<Paso id="la-pregunta" titulo="Escribe una pregunta que necesite varios pasos">
+  Un [[agente]] sirve cuando para responder hay que **decidir qué buscar, mirar el resultado y
+  volver a buscar**. Escribe una pregunta de tu trabajo que no se responda con una sola
+  búsqueda. Los ejemplos de tu área, arriba, tienen esa forma.
+
+  <DeberiasVer>Una pregunta que, si la respondieras tú, te obligaría a abrir al menos dos archivos o a hacer una cuenta con lo que encuentras.</DeberiasVer>
+</Paso>
+
+<Paso id="dibujar-bucle" titulo="Dibuja el bucle antes de construirlo">
+  En un papel, dibuja cuatro cajas en círculo: **pensar → elegir herramienta → usarla → mirar
+  el resultado**, y una flecha que sale del círculo: **responder**. Ese círculo es el
+  [[bucle-agentico]].
+
+  Al lado escribe cada [[herramienta]] que va a tener tu agente (por ejemplo: leer una hoja, buscar
+  en Drive, calcular) y cuántas vueltas como máximo le vas a permitir.
+
+  <DeberiasVer>Tu dibujo con el círculo, la salida, la lista de herramientas y un número máximo de vueltas (entre 3 y 5).</DeberiasVer>
+</Paso>
+
+<Camino id="n8n">
+
+<Paso id="n-agente" titulo="Arma el agente con sus herramientas">
+  Duplica el [[flujo]] «A2 · Bucle agéntico» y renómbralo. El [[nodo]] «AI Agent» ya tiene conectado
+  un [[modelo]]: elige Gemini, Claude o GPT en la lista. Conecta tus herramientas: la de Google
+  Sheets apuntando a tus hojas y la calculadora.
+
+  En las instrucciones del agente, describe cuándo usar cada herramienta.
+
+  <Ojo>Cada vuelta del bucle es otra llamada al modelo, y por eso otro costo. Usa un modelo económico de la lista.</Ojo>
+  <DeberiasVer>El nodo AI Agent con un modelo y dos o tres herramientas conectadas debajo.</DeberiasVer>
+</Paso>
+
+<Paso id="n-freno" titulo="Ponle freno y haz visible el bucle">
+  En las opciones del AI Agent activa «Return Intermediate Steps» para ver cada vuelta, y pon
+  «Max Iterations» en el número que elegiste en tu dibujo.
+
+  Abre el chat del flujo y haz tu pregunta.
+
+  {/* MEDIA pendiente: <Media src="/media/tu-primer-bucle-agentico/n8n-pasos.mp4" descripcion="Salida del AI Agent en n8n mostrando cada paso intermedio con la herramienta usada y su resultado" /> */}
+  <DeberiasVer>En la salida del agente, la lista de [[pasos-intermedios]]: qué herramienta eligió en cada vuelta, con qué datos y qué le devolvió.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Camino id="claude">
+
+<Paso id="c-carpeta" titulo="Prepara una carpeta y abre Claude Code">
+  Crea una carpeta con tus dos o tres archivos (exporta las hojas como CSV). Abre Claude Code
+  en esa carpeta. Si no lo tienes, instálalo primero con el comando del inicio rápido.
+
+  Claude Code ya es un agente: decide qué archivo leer, qué cuenta hacer y cuándo terminar.
+
+  <Recurso titulo="Inicio rápido de Claude Code" tipo="guia" url="https://code.claude.com/docs/es/quickstart" />
+  <Ojo>Claude Code te pide permiso antes de ciertas acciones. Léelo antes de aprobar: es tu freno. Si algo se alarga, puedes detenerlo con Esc.</Ojo>
+  <DeberiasVer>Claude Code abierto en tu carpeta, listo para recibir la pregunta.</DeberiasVer>
+</Paso>
+
+<Paso id="c-observar" titulo="Haz la pregunta y cuenta las vueltas">
+  Escribe tu pregunta y agrega: «Antes de cada paso, dime en una línea qué vas a hacer y por
+  qué». Mira cómo lee archivos, calcula y decide si ya tiene la respuesta.
+
+  Cuando termine, pídele: «Resume los pasos que diste, en una lista numerada».
+
+  {/* MEDIA pendiente: <Media src="/media/tu-primer-bucle-agentico/claude-pasos.mp4" descripcion="Claude Code leyendo dos archivos CSV y haciendo un cálculo antes de responder" /> */}
+  <DeberiasVer>La respuesta y una lista numerada con cada paso: qué leyó o calculó y por qué.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Camino id="chatgpt">
+
+<Paso id="o-agente" titulo="Crea el agente en ChatGPT">
+  En la barra lateral de ChatGPT entra a «Agents» y describe el trabajo: qué pregunta va a
+  responder, qué archivos o conexiones va a usar y qué tiene que entregar. ChatGPT te guía
+  para armarlo paso a paso.
+
+  Conecta solo las fuentes que hacen falta para tu pregunta.
+
+  <Ojo>Los agentes de workspace consumen créditos de tu organización. Pruébalo con una pregunta, no con diez.</Ojo>
+  <DeberiasVer>Tu agente creado, con sus pasos y sus conexiones listados en el editor.</DeberiasVer>
+</Paso>
+
+<Paso id="o-observar" titulo="Córrelo y revisa su actividad">
+  Hazle tu pregunta. Mientras trabaja, mira qué fuentes consulta y en qué orden. Al final,
+  pídele que resuma los pasos que dio.
+
+  <DeberiasVer>La respuesta y el detalle de qué consultó en cada paso, en la actividad del agente.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Camino id="google">
+
+<Paso id="g-instalar" titulo="Instala Gemini CLI con tu cuenta de trabajo">
+  Sigue la guía de la Academia: instala Node.js, instala Gemini CLI, guarda el proyecto de la
+  empresa e inicia sesión con tu cuenta de trabajo.
+
+  <Recurso titulo="Gemini CLI con tu cuenta de trabajo" tipo="guia" url="/recursos/gemini-cli-empresa.txt" />
+  <Ojo>Haz el paso del proyecto de la empresa antes de iniciar sesión. Sin él, una cuenta de trabajo no puede usar Gemini CLI.</Ojo>
+  <DeberiasVer>`gemini --version` muestra un número de versión en una terminal nueva.</DeberiasVer>
+</Paso>
+
+<Paso id="g-carpeta" titulo="Prepara una carpeta y abre Gemini CLI">
+  Crea una carpeta con tus dos o tres archivos (exporta las hojas como CSV). Abre la terminal
+  en esa carpeta y escribe `gemini`.
+
+  Gemini CLI ya es un agente: decide qué archivo leer, qué cuenta hacer y cuándo terminar.
+
+  <Ojo>Gemini CLI te pide permiso antes de ciertas acciones. Léelo antes de aprobar: es tu freno. Si algo se alarga, puedes detenerlo con Esc.</Ojo>
+  <DeberiasVer>Gemini CLI abierto en tu carpeta, listo para recibir la pregunta.</DeberiasVer>
+</Paso>
+
+<Paso id="g-observar" titulo="Haz la pregunta y cuenta las vueltas">
+  Escribe tu pregunta y agrega: «Antes de cada paso, dime en una línea qué vas a hacer y por
+  qué». Mira cómo lee archivos, calcula y decide si ya tiene la respuesta.
+
+  Cuando termine, pídele: «Resume los pasos que diste, en una lista numerada».
+
+  {/* MEDIA pendiente: <Media src="/media/tu-primer-bucle-agentico/gemini-pasos.mp4" descripcion="Gemini CLI leyendo dos archivos CSV y haciendo un cálculo antes de responder" /> */}
+  <DeberiasVer>La respuesta y una lista numerada con cada paso: qué leyó o calculó y por qué.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Paso id="probar-freno" titulo="Prueba qué pasa cuando no puede resolver">
+  Haz una pregunta **que tus archivos no pueden responder**. Mira cómo se comporta: ¿admite
+  que no sabe, se detiene por el límite de vueltas o inventa?
+
+  Compara con tu dibujo del paso 2: ¿dio más o menos vueltas de las que esperabas?
+
+  <DeberiasVer>Que el agente termina diciendo que no encontró la información, o que se detiene por el freno. Si inventa una respuesta, anótalo: hay que reforzar sus instrucciones.</DeberiasVer>
+</Paso>
+
+<SiAlgoFalla>
+  - **El agente responde sin usar ninguna herramienta:** en las instrucciones, di cuándo es obligatorio usar cada una («Para cualquier cifra, lee la hoja»).
+  - **Se queda dando vueltas:** baja el máximo de vueltas y pídele en las instrucciones que se detenga si en dos vueltas no encuentra nada nuevo.
+  - **Usa la herramienta equivocada:** mejora la descripción de cada herramienta; el agente elige leyendo esas descripciones.
+</SiAlgoFalla>
+
+<ParaIrMasAlla>
+  Resuelve la misma pregunta con un flujo fijo (como en "Cadena de especialistas") y compara.
+  Si el flujo fijo alcanza, es más barato y predecible que el agente: esa es la decisión más
+  importante de esta ruta.
+</ParaIrMasAlla>

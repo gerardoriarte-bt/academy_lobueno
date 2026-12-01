@@ -1,0 +1,27 @@
+VISTA IA · Academia IA
+Una pestaña nueva en tu tracker, con estas columnas y en este orden. Cada columna trae el dato
+de tu hoja con una fórmula: no copies valores, así la vista se actualiza sola.
+
+id               Código corto y único de la tarea. Ej.: T01, T02. Si tu hoja no lo tiene, agrégalo en tu hoja.
+proyecto         Nombre del proyecto, sin nombres de personas externas.
+tarea            Qué hay que hacer, en una frase.
+responsable      Quién la hace (nombre o rol).
+inicio           Fecha de inicio, en formato de fecha.
+entrega          Fecha de entrega, en formato de fecha.
+estado           Solo uno de estos: Pendiente · En curso · Bloqueado · Hecho
+depende_de       ids de las tareas que tienen que terminar antes, separados por coma. Vacío si no depende de nada.
+horas_estimadas  Número. Vacío si no lo registras.
+horas_reales     Número. Vacío si no lo registras.
+notas            Texto libre corto.
+
+POR QUÉ CADA PRÁCTICA (lo que no vas a poder saber sin ella)
+- id único por tarea: sin ids, no puedes decir de qué tarea depende otra.
+- Estado como texto, no como color: sin eso, ni la IA ni un filtro saben qué está bloqueado.
+- Fechas con formato de fecha: sin eso, nada puede avisarte qué vence esta semana.
+- depende_de: sin dependencias, un cambio de fecha no te muestra a qué tareas arrastra.
+- horas_reales además de las estimadas: sin eso, cada cotización repite el error de la anterior.
+
+REGLAS
+- Una fila por tarea. Sin celdas combinadas ni filas de título en el medio.
+- La IA no ve colores: si hoy marcas el estado con color, agrega la columna de estado en tu hoja.
+- No cambies los nombres de las columnas: los retos de estimación, cambios y radar los usan tal cual.

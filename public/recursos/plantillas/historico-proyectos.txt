@@ -1,0 +1,13 @@
+HISTÓRICO DE PROYECTOS · Academia IA
+Una fila por proyecto cerrado. Carga entre 8 y 12, y guarda uno aparte para la prueba a ciegas
+del paso 4: ese no va en la hoja.
+
+proyecto          Nombre corto. Si el cliente es dato amarillo en el semáforo, usa el rubro en vez del nombre.
+tipo              Ej.: campaña digital · lanzamiento · contenido mensual · evento · sitio web
+entregables       Lista corta. Ej.: 12 piezas para redes, 1 video de 30 s, 1 landing
+complejidad       Baja · Media · Alta, y por qué en cinco palabras
+equipo            Roles que participaron. Ej.: PM, 2 diseño, copy, trafficker
+horas_estimadas   Las que cotizaste
+horas_reales      Las que se usaron. Si es aproximado, escribe «aprox.» en notas
+semanas           Duración real
+notas             Qué se desvió y por qué

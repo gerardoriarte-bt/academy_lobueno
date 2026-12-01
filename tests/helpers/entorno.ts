@@ -2,6 +2,10 @@
 process.env.DATABASE_URL =
   process.env.TEST_DATABASE_URL ?? "postgres://academia:academia_local@localhost:54340/academia_test";
 process.env.AUTH_TEST_PROVIDER = "1";
+// Contenido de prueba: los tests no dependen del contenido real (que está `pendiente` de verificar).
+// Los tests de contenido real lo piden explícito (`cargarContenido(path.join(cwd, "content"))`).
+process.env.CONTENT_DIR = `${process.cwd()}/tests/fixtures/content-app`;
+delete process.env.CONTENIDO_PENDIENTE_ABIERTO;
 // MinIO local (docker compose). Bucket propio de los tests; `TEST_S3_BUCKET` permite aislar una corrida.
 process.env.S3_ENDPOINT = process.env.TEST_S3_ENDPOINT ?? "http://127.0.0.1:54341";
 process.env.S3_ACCESS_KEY = "academia";

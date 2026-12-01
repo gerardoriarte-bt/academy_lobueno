@@ -1,0 +1,20 @@
+ESTRUCTURA DE UN BRANDBOOK WEB · Academia IA
+Pégala en Claude Code junto con el manual de marca. Borra las secciones que tu marca no tenga.
+
+1. PORTADA        Logo, nombre de la marca y una frase de esencia.
+2. ESENCIA        Propósito, personalidad (3 a 5 rasgos) y a quién le habla.
+3. LOGO           Versiones, área de protección, tamaño mínimo y usos incorrectos.
+4. COLOR          Paleta principal y secundaria, con HEX, RGB y CMYK, y para qué se usa cada uno.
+5. TIPOGRAFÍA     Familias, pesos, jerarquía (titular, subtítulo, cuerpo) y ejemplos.
+6. ICONOGRAFÍA    Estilo, grosor de trazo y ejemplos.
+7. FOTOGRAFÍA     Estilo, encuadre, luz y qué evitar.
+8. TONO DE VOZ    Cómo habla la marca: sí / no, con ejemplos.
+9. APLICACIONES   Redes, piezas impresas, presentaciones, video.
+10. DESCARGAS     Logos y recursos (solo si se pueden compartir).
+
+REGLAS PARA LA WEB
+- Cada color se muestra como muestra visual con su código, y se copia con un clic.
+- Los usos incorrectos del logo se muestran con una marca clara de "no".
+- Todo texto con contraste suficiente para leerse bien.
+- Funciona en el celular.
+- Al final, guarda colores y tipografías en un archivo de "tokens" que el reto de Remotion va a reutilizar.

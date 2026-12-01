@@ -1,6 +1,14 @@
+import path from "node:path";
 import { defineConfig, devices } from "@playwright/test";
 
 const PORT = 3100;
+/**
+ * Contenido de prueba (tests/fixtures/content-app): los e2e no dependen del contenido real, que está
+ * `pendiente` de verificar. La app y los tests (helpers) leen el mismo árbol. Los archivos de public/
+ * son los reales.
+ */
+export const E2E_CONTENT_DIR = path.join(process.cwd(), "tests/fixtures/content-app");
+process.env.CONTENT_DIR = E2E_CONTENT_DIR;
 export const E2E_DATABASE_URL =
   process.env.E2E_DATABASE_URL ?? "postgres://academia:academia_local@localhost:54340/academia_e2e";
 
@@ -20,6 +28,7 @@ export default defineConfig({
     reuseExistingServer: false,
     timeout: 300_000,
     env: {
+      CONTENT_DIR: E2E_CONTENT_DIR,
       DATABASE_URL: E2E_DATABASE_URL,
       AUTH_TEST_PROVIDER: "1",
       AUTH_SECRET: "secreto-solo-para-e2e-no-es-real",

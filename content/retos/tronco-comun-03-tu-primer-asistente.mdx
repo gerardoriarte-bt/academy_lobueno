@@ -1,0 +1,153 @@
+---
+id: tu-primer-asistente
+tipo: reto
+titulo: Tu primer asistente
+resumen: Un Gem en Gemini que hace por ti una tarea que repites cada semana, con tus instrucciones y tu documento de referencia.
+para_que_sirve: Dejar de explicarle lo mismo a la IA cada vez y tener un primer borrador de esa tarea en un minuto.
+categorias: [asistentes]
+nivel: 1
+areas: [todas]
+recorrido: tronco-comun
+orden: 3
+duracion_min: 45
+herramientas: [gemini, gems]
+version: 1
+verificado: pendiente      # probar en la cuenta Enterprise antes de publicar
+aplicaciones:
+  - area: marketing
+    ejemplo: Un asistente que convierte el brief de cada semana en cinco ideas de publicación, con el manual de tono de la marca como conocimiento.
+  - area: pm
+    ejemplo: Un asistente que arma el correo de estado del viernes a partir de tus notas sueltas, con la plantilla de reporte del equipo como conocimiento.
+  - area: comunicaciones
+    ejemplo: Un asistente que redacta el borrador del boletín interno con la guía de estilo de la empresa como conocimiento.
+  - area: creativos
+    ejemplo: Un asistente que revisa un texto contra el brandbook del cliente y propone variaciones dentro de un límite de caracteres.
+  - area: legal
+    ejemplo: Un asistente que explica en lenguaje simple las cláusulas de tu modelo aprobado de contrato, sin datos de casos reales.
+  - area: arquitectura
+    ejemplo: Un asistente que pasa tus notas de visita de obra al formato de acta de la oficina, con ese formato como conocimiento.
+antes_de_empezar:
+  - Terminé "Tu cuaderno de consulta" (reto 2)
+  - Tengo a mano mi plantilla del reto 1
+  - Elegí una tarea que repito cada semana y un documento de referencia, sin datos en rojo
+entrega:
+  instruccion: Sube una captura de tu asistente con la respuesta a la prueba del paso 9.
+  tipo: imagen
+  pregunta:
+    texto: ¿Cuántos minutos por semana te ahorraría tu asistente?
+    tipo: numero
+materiales:
+  - titulo: Plantilla de la fórmula de 5 partes
+    tipo: plantilla
+    url: /recursos/plantillas/formula-prompt.txt
+    para_que: La llenas en el paso 2 para escribir las instrucciones de tu asistente.
+  - titulo: Semáforo de datos de la Academia
+    tipo: guia
+    url: /recursos/semaforo-datos.txt
+    para_que: Lo usas en el paso 1 para elegir el documento que le das al asistente.
+para_aprender_mas:
+  - titulo: Centro de ayuda de Gemini
+    tipo: guia
+    url: https://support.google.com/gemini   # VERIFICAR: que abra en español y el artículo exacto sobre Gems
+    duracion_min: 5
+---
+
+{/* VERIFICAR al grabar los videos: con la interfaz en español, los nombres de «Explorar Gems»,
+    «Nuevo Gem», los campos «Nombre», «Instrucciones» y «Conocimiento», el botón «Guardar» y el
+    panel de vista previa; que los Gems estén habilitados para la organización. */}
+
+<Paso id="elegir-tarea" titulo="Elige una tarea de cada semana">
+  Piensa en una tarea que haces todas las semanas y que siempre sigue más o menos el mismo
+  formato: un correo de estado, un resumen, una revisión de textos, un acta. Elige también un
+  documento que uses como referencia para hacerla bien, y revísalo con el [[semaforo-de-datos]].
+
+  <Recurso titulo="Semáforo de datos de la Academia" tipo="guia" url="/recursos/semaforo-datos.txt" />
+  <Ojo>El asistente guarda el documento que le das. Si tiene algo en rojo del semáforo, usa otro o quita ese dato antes.</Ojo>
+  <DeberiasVer>Una tarea concreta en una frase y un documento de referencia en verde o en amarillo.</DeberiasVer>
+</Paso>
+
+<Paso id="llenar-plantilla" titulo="Escribe las instrucciones con tu plantilla del reto 1">
+  Abre tu plantilla del reto 1 y llénala para esta tarea: [[rol]], [[contexto]], tarea,
+  [[formato]] y límites. En los límites agrega esta línea, que viene de la prueba del reto 2:
+
+  ```text
+  Si la respuesta no está en tu conocimiento ni en lo que te doy, dilo. No inventes datos;
+  si te falta uno, déjalo entre corchetes.
+  ```
+
+  <Recurso titulo="Plantilla de la fórmula de 5 partes" tipo="plantilla" url="/recursos/plantillas/formula-prompt.txt" />
+  <Ojo>Escribe para la tarea de todas las semanas, no para la de esta semana: nada de fechas ni nombres puntuales.</Ojo>
+  <DeberiasVer>Tus instrucciones con las cinco partes, cada una en su línea, y la línea de «no inventes» en los límites.</DeberiasVer>
+</Paso>
+
+<Paso id="crear-gem" titulo="Crea un Gem nuevo">
+  Entra a gemini.google.com con tu cuenta de trabajo. En el menú de la izquierda, entra a
+  «Explorar Gems» > «Nuevo Gem». Un [[gem]] es un asistente de Gemini que tú armas
+  una vez y usas cuando quieras. {/* VERIFICAR: «Explorar Gems» y «Nuevo Gem» en español */}
+
+  <DeberiasVer>Una pantalla para armar tu Gem, con espacios para el nombre y las instrucciones, y una vista previa a la derecha.</DeberiasVer>
+</Paso>
+
+<Paso id="pegar-instrucciones" titulo="Ponle nombre y pega tus instrucciones">
+  En «Nombre», escribe la tarea en pocas palabras, por ejemplo «Correo de estado semanal».
+  En «Instrucciones», pega lo que escribiste en el paso 2. {/* VERIFICAR: nombres de los campos */}
+
+  <DeberiasVer>Tu Gem con nombre y con tus instrucciones completas en el campo de instrucciones.</DeberiasVer>
+</Paso>
+
+<Paso id="cargar-conocimiento" titulo="Agrega tu documento como conocimiento">
+  En la sección «Conocimiento», agrega tu documento de referencia desde Google Drive o desde tu
+  computador. El [[conocimiento]] es lo que tu asistente consulta antes de responder. {/* VERIFICAR: nombre de la sección y del botón para agregar archivos */}
+
+  <Ojo>Agrégalo desde Google Drive cuando puedas: así es más fácil cambiarlo después por una versión nueva.</Ojo>
+  <DeberiasVer>El nombre de tu documento debajo de «Conocimiento».</DeberiasVer>
+</Paso>
+
+<Paso id="guardar-gem" titulo="Guarda tu Gem">
+  Toca «Guardar». {/* VERIFICAR: nombre del botón */}
+
+  <Ojo>Si cierras la pantalla sin guardar, pierdes las instrucciones. Guarda antes de probar.</Ojo>
+  <DeberiasVer>Tu Gem en la lista de Gems, con el nombre que le pusiste.</DeberiasVer>
+</Paso>
+
+<Paso id="caso-normal" titulo="Pruébalo con un caso de esta semana">
+  Abre tu Gem y dale el material de esta semana tal como lo tienes: tus notas, el borrador o
+  el texto a revisar. No le expliques nada más; eso ya está en las instrucciones.
+
+  <DeberiasVer>Un primer borrador con el formato y el tono que pediste, que podrías usar con pocos cambios.</DeberiasVer>
+</Paso>
+
+<Paso id="caso-incompleto" titulo="Pruébalo con un caso al que le falta un dato">
+  Dale un material parecido al anterior pero quítale un dato importante, por ejemplo la fecha
+  de entrega o el nombre del producto.
+
+  <DeberiasVer>Un borrador que deja el dato que falta entre corchetes, o que te lo pregunta, en vez de inventarlo.</DeberiasVer>
+</Paso>
+
+<Paso id="caso-trampa" titulo="Prueba si inventa o admite que no sabe">
+  Igual que en el reto 2, pregúntale algo que suene lógico para tu tarea pero que **no** esté
+  en tu documento ni en lo que le diste. Si inventa con seguridad, es una [[alucinacion]].
+
+  <DeberiasVer>Una respuesta que dice que no tiene esa información. Si en cambio te da un dato que no sale de ningún lado, anótalo: tu asistente inventó.</DeberiasVer>
+</Paso>
+
+<Paso id="ajustar-instrucciones" titulo="Corrige las instrucciones con lo que falló">
+  Si alguna de las tres pruebas falló, edita tu Gem: cambia solo la parte de las instrucciones
+  que tiene que ver con ese error, guarda y vuelve a hacer esa prueba. Si las tres salieron
+  bien, no cambies nada.
+  {/* VERIFICAR: dónde se edita un Gem guardado (ícono de lápiz o menú) */}
+
+  <DeberiasVer>Tu asistente pasa las tres pruebas: un borrador útil, el dato que falta entre corchetes y un «no tengo esa información».</DeberiasVer>
+</Paso>
+
+<SiAlgoFalla>
+  - **No veo la opción de Gems:** puede que no esté activada para tu cuenta o que entraste con tu cuenta personal. Revisa la cuenta arriba a la derecha y, si es la de trabajo, avísale a Ger.
+  - **El asistente ignora el documento:** pídele de forma explícita en las instrucciones «Antes de responder, consulta el documento de tu conocimiento». Guarda y prueba de nuevo.
+  - **El asistente inventa datos aunque se lo prohibiste:** pon la línea de «no inventes» al final de las instrucciones, no en el medio, y repítela con otras palabras.
+</SiAlgoFalla>
+
+<ParaIrMasAlla>
+  Comparte tu Gem con una persona de tu equipo que haga la misma tarea. Pídele que lo use una
+  semana y que te cuente en qué falló. Sus casos te van a mostrar lo que tus tres pruebas no
+  cubrieron. {/* VERIFICAR: que compartir Gems esté habilitado en la cuenta Enterprise */}
+</ParaIrMasAlla>

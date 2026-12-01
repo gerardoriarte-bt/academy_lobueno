@@ -1,0 +1,167 @@
+---
+id: disena-tu-sistema
+tipo: reto
+titulo: Diseña tu sistema de agentes
+resumen: Diseñas en papel un sistema de agentes para un problema real de tu área y construyes una versión mínima en la herramienta que prefieras.
+para_que_sirve: Juntar todo lo de la ruta en una decisión de arquitectura propia, defendible y medible, lista para mostrarle a tu equipo.
+categorias: [automatizacion]
+nivel: 3
+areas: [todas]
+recorrido: ruta
+ruta: agentes
+orden: 6
+duracion_min: 90
+herramientas: [workspace-studio, n8n, claude-code, chatgpt]
+version: 1
+verificado: pendiente      # revisar con la primera persona que lo haga
+caminos:
+  - id: google
+    titulo: Con Workspace Studio
+    requisitos: [Acceso a Workspace Studio con tu cuenta de trabajo]
+  - id: n8n
+    titulo: Con n8n (Gemini, Claude o GPT)
+    requisitos: [Usuario en el n8n de la Academia]
+  - id: claude
+    titulo: Con subagentes de Claude Code
+    requisitos: [Un plan de Claude que incluya Claude Code]
+  - id: chatgpt
+    titulo: Con un agente de ChatGPT
+    requisitos: [ChatGPT Business o Enterprise con agentes de workspace activos]
+aplicaciones:
+  - area: marketing
+    ejemplo: Un sistema que arma el informe mensual de campañas, lo revisa contra las cifras y lo deja listo para tu aprobación.
+  - area: pm
+    ejemplo: Un sistema que detecta proyectos atrasados, redacta el aviso a cada responsable y te pide aprobación antes de enviar.
+  - area: comunicaciones
+    ejemplo: Un sistema que prepara la agenda semanal de publicaciones con borradores revisados contra el manual de tono.
+  - area: creativos
+    ejemplo: Un sistema que recibe briefs, los completa con la guía de marca y propone rutas creativas para revisar.
+  - area: legal
+    ejemplo: Un sistema que recibe consultas, busca en normas públicas y redacta una respuesta preliminar para tu revisión.
+  - area: arquitectura
+    ejemplo: Un sistema que recibe consultas técnicas, busca en las especificaciones y prepara la respuesta para tu firma.
+antes_de_empezar:
+  - Terminé "Equipo con control"
+  - Elegí un problema real de mi área que se repite cada semana
+  - Reservé 90 minutos, o dos sesiones de 45
+materiales:
+  - titulo: Plantilla de diseño de un sistema de agentes
+    tipo: plantilla
+    url: /recursos/plantillas/diseno-sistema-agentes.txt
+    para_que: La llenas completa en los pasos 1 a 3, antes de construir.
+  - titulo: Plantilla de contrato de contexto
+    tipo: plantilla
+    url: /recursos/plantillas/contrato-de-contexto.txt
+    para_que: Un contrato por cada rol de tu sistema.
+  - titulo: Ficha de subagente
+    tipo: plantilla
+    url: /recursos/plantillas/ficha-de-subagente.txt
+    para_que: Si tu diseño usa un orquestador con subagentes.
+entrega:
+  instruccion: Sube tu plantilla de diseño completa, una captura del sistema funcionando con un caso real y una línea sobre qué le falta para usarlo todas las semanas.
+  tipo: imagen
+  pregunta:
+    texto: ¿Cuántos minutos por semana le ahorraría este sistema a tu equipo?
+    tipo: numero
+para_aprender_mas:
+  - titulo: Crear subagentes personalizados en Claude Code
+    tipo: guia
+    url: https://code.claude.com/docs/es/sub-agents
+    duracion_min: 15
+  - titulo: Guía de inicios y pasos en Workspace Studio
+    tipo: guia
+    url: https://support.google.com/workspace-studio/answer/16765661?hl=es
+    duracion_min: 10
+---
+
+<Paso id="problema-y-patron" titulo="Define el problema y elige el patrón">
+  Llena las secciones 1 a 4 de la plantilla de diseño: el problema, si conviene un flujo o un
+  agente, los roles y el patrón.
+
+  <Recurso titulo="Plantilla de diseño de un sistema de agentes" tipo="plantilla" url="/recursos/plantillas/diseno-sistema-agentes.txt" />
+  <Ojo>Si los pasos son siempre los mismos, elige un flujo. Un agente que hace siempre lo mismo es un flujo más caro y menos predecible.</Ojo>
+  <DeberiasVer>El problema en dos frases, tu elección de flujo o agente con su razón, hasta 4 roles y un patrón marcado.</DeberiasVer>
+</Paso>
+
+<Paso id="contratos-y-frenos" titulo="Escribe los contratos y los frenos">
+  Llena las secciones 5 a 7: un contrato de contexto por rol, cuándo para el sistema y dónde
+  aprueba una persona.
+
+  <DeberiasVer>Un contrato por rol y las reglas de parada y aprobación. Con eso, otra persona podría construir tu sistema sin preguntarte.</DeberiasVer>
+</Paso>
+
+<Paso id="datos-costo-medicion" titulo="Revisa datos, costo y cómo vas a medir">
+  Llena las secciones 8 a 10: qué datos toca cada rol según el semáforo, cuántas llamadas al
+  modelo hace en el peor caso y tus 3 casos de prueba.
+
+  Con el diseño completo, elige el camino donde lo vas a construir: el que mejor encaja con
+  el patrón y las herramientas a las que tienes acceso.
+
+  <Ojo>Si algún rol toca datos en rojo del semáforo, cambia el diseño antes de construir. No hay herramienta que lo arregle después.</Ojo>
+  <DeberiasVer>La plantilla completa y tu camino elegido.</DeberiasVer>
+</Paso>
+
+<Camino id="google">
+
+<Paso id="g-construir" titulo="Construye la versión mínima en Workspace Studio">
+  Si tu patrón es una cadena o un enrutador, constrúyelo como en "Cadena de especialistas":
+  un paso de IA por rol, con «Repetir para cada» o condiciones donde haga falta, y Gems con
+  las instrucciones de cada contrato.
+
+  <DeberiasVer>El flujo corriendo con tu primer caso de prueba.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Camino id="n8n">
+
+<Paso id="n-construir" titulo="Construye la versión mínima en n8n">
+  Parte de la plantilla del reto que más se parece a tu patrón: A1 para cadenas, A3 para
+  orquestador con subagentes y A4 para evaluador y optimizador. Ajusta los roles a tu diseño.
+
+  <DeberiasVer>El flujo corriendo con tu primer caso de prueba y los pasos intermedios visibles.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Camino id="claude">
+
+<Paso id="c-construir" titulo="Construye la versión mínima con Claude Code">
+  Crea un subagente por rol con `/agents`, usando tus fichas y contratos. Desde la sesión
+  principal, pide el trabajo indicando el orden, el límite de rondas y que te muestre el
+  resultado antes de cualquier acción hacia afuera.
+
+  <DeberiasVer>Tus subagentes en .claude/agents y el sistema resolviendo tu primer caso de prueba.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Camino id="chatgpt">
+
+<Paso id="o-construir" titulo="Construye la versión mínima con un agente de ChatGPT">
+  Crea un agente en «Agents» y pégale tu plantilla de diseño como descripción del trabajo:
+  roles, orden, criterios, límite de rondas y punto de aprobación. Revisa en el editor que
+  los pasos coincidan con tu diseño.
+
+  <DeberiasVer>El agente resolviendo tu primer caso de prueba, con el punto de aprobación donde lo diseñaste.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Paso id="tres-casos" titulo="Córrelo con tus tres casos de prueba">
+  Corre el sistema con los 3 casos de la sección 10: uno normal, uno incompleto y uno que
+  debería rechazar. Anota qué hizo en cada uno y compáralo con lo que diseñaste.
+
+  <DeberiasVer>Los tres casos con su resultado. Donde el sistema hizo algo distinto a tu diseño, una línea con qué cambiarías.</DeberiasVer>
+</Paso>
+
+<SiAlgoFalla>
+  - **No sé qué patrón elegir:** empieza por una cadena. Solo pasa a agente si encuentras un caso que la cadena no resuelve.
+  - **El sistema funciona, pero es lento o caro:** cuenta las llamadas al modelo y saca el rol que menos aporta, o cámbialo por un modelo más económico.
+  - **Hace algo distinto a lo que diseñé:** casi siempre es un contrato de contexto incompleto. Revisa qué recibe el rol que falló.
+</SiAlgoFalla>
+
+<ParaIrMasAlla>
+  Muéstrale tu diseño a tu equipo y pídeles un caso de prueba que no se te haya ocurrido. Si
+  el sistema lo resuelve, está listo para que Ger evalúe pasarlo a uso real.
+</ParaIrMasAlla>

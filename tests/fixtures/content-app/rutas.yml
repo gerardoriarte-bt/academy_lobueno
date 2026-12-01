@@ -1,0 +1,6 @@
+# Ruta de prueba (no es contenido real): sirve a los e2e y a los tests de desbloqueo y caminos.
+demo:
+  titulo: Ruta de prueba
+  descripcion: Una ruta de ejemplo para los tests.
+  para_quien: Quien prueba la plataforma.
+  areas: [legal]

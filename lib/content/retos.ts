@@ -1,5 +1,5 @@
 import { cargarContenido, formatearErrores, type ResultadoCarga } from "./cargar.ts";
-import type { Glosario, Reto } from "./tipos.ts";
+import type { Atajo, Glosario, Reto, Ruta } from "./tipos.ts";
 
 /**
  * Acceso al contenido desde las pantallas (servidor). Si algo no valida, **lanza**: así
@@ -25,6 +25,15 @@ export function getRetos(): Reto[] {
 
 export function getReto(slug: string): Reto | undefined {
   return cargar().retos.find((r) => r.slug === slug);
+}
+
+export function getRutas(): Ruta[] {
+  return cargar().rutas;
+}
+
+/** Atajos cargados (S2b: solo schema y loader; sin pantalla todavía). */
+export function getAtajos(): Atajo[] {
+  return cargar().atajos;
 }
 
 export function getGlosario(): Glosario {

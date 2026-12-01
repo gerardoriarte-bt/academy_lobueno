@@ -43,6 +43,7 @@ export function EntregaPanel({
   const router = useRouter();
   const [texto, setTexto] = useState("");
   const [archivo, setArchivo] = useState<File | null>(null);
+  const [impacto, setImpacto] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // Un intento por clic en «Enviar»: si la petición se repite, el servidor lo reconoce (I5).
@@ -72,14 +73,16 @@ export function EntregaPanel({
       const datos = new FormData();
       datos.set("archivo", archivo);
       datos.set("intento", intento);
+      if (impacto.trim()) datos.set("impacto", impacto);
       r = await enviarFormulario(`/api/retos/${retoSlug}/entrega`, datos);
     } else {
-      r = await enviarJson(`/api/retos/${retoSlug}/entrega`, "POST", { contenido: texto, intento });
+      r = await enviarJson(`/api/retos/${retoSlug}/entrega`, "POST", { contenido: texto, intento, impacto: impacto.trim() || undefined });
     }
     setEnviando(false);
     if (r.ok) {
       setTexto("");
       setArchivo(null);
+      setImpacto("");
       setIntento(crypto.randomUUID());
       router.refresh(); // el servidor es la fuente de verdad del estado
     } else {
@@ -176,6 +179,22 @@ export function EntregaPanel({
                 />
               )}
             </div>
+            {entrega.pregunta && (
+              <div>
+                <label htmlFor="entrega-impacto" className="mb-1 block text-sm font-medium">
+                  {entrega.pregunta.texto} <span className="font-normal text-neutral-700">(opcional)</span>
+                </label>
+                <input
+                  id="entrega-impacto"
+                  type="text"
+                  inputMode={entrega.pregunta.tipo === "numero" ? "decimal" : "text"}
+                  value={impacto}
+                  onChange={(e) => setImpacto(e.target.value)}
+                  maxLength={entrega.pregunta.tipo === "numero" ? 9 : 500}
+                  className="min-h-11 w-full rounded-input border border-neutral-300 bg-neutral-0 px-3 text-neutral-900"
+                />
+              </div>
+            )}
             <Button type="submit" variant="secondary" disabled={enviando || !listo}>
               {vigente ? "Enviar entrega ajustada" : "Enviar entrega"}
             </Button>

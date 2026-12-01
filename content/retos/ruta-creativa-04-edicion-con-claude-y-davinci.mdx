@@ -1,0 +1,156 @@
+---
+id: edicion-con-claude-y-davinci
+tipo: reto
+titulo: Edición de video con IA y DaVinci Resolve
+resumen: Edita un video corto en DaVinci Resolve gratis con Claude o Gemini. La transcripción se hace en tu computador, la IA arma el primer corte según tu pauta y tú lo importas y lo terminas.
+para_que_sirve: Bajar el tiempo de las tareas repetitivas de edición (transcribir, encontrar las mejores frases, armar el primer corte, subtitular) y dedicarlo a las decisiones creativas.
+categorias: [contenido-creatividad]
+nivel: 3
+areas: [creativos, comunicaciones, marketing]
+recorrido: ruta
+ruta: creativa
+orden: 4
+duracion_min: 50
+requiere_equipo: mac-apple
+herramientas: [davinci-resolve, claude, gemini-cli, resolve-pilot]
+version: 1
+verificado: pendiente      # probar en un Mac con Resolve gratis, con ambos caminos
+caminos:
+  - id: claude
+    titulo: Con Claude Desktop
+    requisitos: [El conector resolve-pilot funcionando en Claude Desktop]
+  - id: google
+    titulo: Con Gemini CLI
+    requisitos: [El conector resolve-pilot funcionando en Gemini CLI]
+aplicaciones:
+  - area: creativos
+    ejemplo: De una hora de entrevista a un video de 60 segundos con las mejores frases y subtítulos.
+  - area: comunicaciones
+    ejemplo: Una declaración en video recortada y subtitulada, lista para publicar en redes.
+  - area: marketing
+    ejemplo: Versiones de 15, 30 y 60 segundos de un mismo testimonio, cada una en su formato.
+antes_de_empezar:
+  - Terminé "Animaciones de marca con Remotion" (uso su intro o cierre)
+  - Terminé "Conecta la IA con DaVinci Resolve" (el conector funciona en mi asistente)
+  - Tengo entre 3 y 10 minutos de material, con permiso para usarlo
+materiales:
+  - titulo: Pauta de edición
+    tipo: plantilla
+    url: /recursos/plantillas/pauta-edicion-video.txt
+    para_que: La llenas en el paso 1; es lo que la IA usa para decidir qué entra al corte.
+  - titulo: Semáforo de datos de la Academia
+    tipo: guia
+    url: /recursos/semaforo-datos.txt
+    para_que: Para revisar si lo que se dice en el material tiene datos en rojo antes de pasarle la transcripción a la IA.
+entrega:
+  instruccion: Pega el link de Drive al video final (con acceso para Ger) y a tu pauta de edición.
+  tipo: link
+  pregunta:
+    texto: ¿Cuántos minutos te ahorró en este video, comparado con editarlo solo?
+    tipo: numero
+para_aprender_mas:
+  - titulo: Repositorio de resolve-pilot (el conector de DaVinci Resolve)
+    tipo: herramienta
+    url: https://github.com/emircbngl/davinci-resolve-mcp-free
+    idioma: en
+    duracion_min: 5
+    requiere_codigo: true
+---
+
+{/* VERIFICAR, camino de Google: transcripción, FCPXML y SRT pedidos desde Gemini CLI con resolve-pilot. */}
+
+{/* VERIFICAR al grabar: con la interfaz de Resolve en español, los nombres de «File > Import >
+    Timeline» y de la opción para importar subtítulos .srt; que el FCPXML importe los clips
+    sin volver a vincularlos; y que la transcripción en español respete tildes y nombres. */}
+
+<Paso id="pauta" titulo="Escribe la pauta de edición">
+  Llena la plantilla: objetivo, duración final, formato, mensajes clave en orden y lo que no
+  puede entrar. Sin pauta, la IA corta "bien" pero no cuenta la historia que necesitas.
+
+  <Recurso titulo="Pauta de edición" tipo="plantilla" url="/recursos/plantillas/pauta-edicion-video.txt" />
+  <DeberiasVer>Una pauta con 3 mensajes clave en orden y una duración final concreta.</DeberiasVer>
+</Paso>
+
+<Camino id="claude">
+
+<Paso id="c-abrir" titulo="Abre Claude Desktop con el conector">
+  Pon todos tus clips y tu animación de Remotion en una carpeta, y no los muevas hasta
+  terminar. Abre Claude Desktop, toca el botón «+» debajo del cuadro para escribir y revisa en
+  «Conectores» que resolve-pilot esté activo.
+
+  <DeberiasVer>Tus clips en una carpeta y resolve-pilot activo en Claude Desktop.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Camino id="google">
+
+<Paso id="g-abrir" titulo="Abre Gemini CLI con el conector">
+  Pon todos tus clips y tu animación de Remotion en una carpeta, y no los muevas hasta
+  terminar. Abre la terminal en esa carpeta, escribe `gemini` y después `/mcp`.
+
+  <DeberiasVer>Tus clips en una carpeta y resolve-pilot conectado en Gemini CLI.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Paso id="transcribir" titulo="Transcribe los clips con voz">
+  En tu asistente, con el [[conector]] resolve-pilot activo, pega la ruta de la carpeta y pide: «Transcribe el audio de cada clip de esta carpeta y escribe un SRT al lado de
+  cada uno: [ruta de la carpeta]. Después dame la lista de nombres propios y cifras que aparecen».
+
+  La [[transcripcion]] se hace en tu computador: el audio no se sube a ningún lado y a la IA
+  solo le llega el texto.
+
+  <Ojo>Revisa la lista de nombres y cifras y corrige lo que esté mal ahora. La IA va a elegir las frases leyendo ese texto.</Ojo>
+  <DeberiasVer>Un archivo [[srt]] junto a cada clip con voz, y los nombres y cifras corregidos en la conversación.</DeberiasVer>
+</Paso>
+
+<Paso id="primer-corte" titulo="Pídele que arme el primer corte">
+  Pega tu pauta y escribe: «Con esta pauta y las transcripciones, arma un corte preliminar y
+  expórtalo en FCPXML. Pon al inicio la animación que está en [ruta]. Usa solo las frases
+  que cuentan los 3 mensajes, en orden, y dime por qué elegiste cada una».
+
+  Lee la lista antes de importar. Si una frase no va, pídele que la cambie ahora: es más
+  rápido que corregirlo en Resolve.
+
+  <DeberiasVer>Un archivo [[fcpxml]] en tu carpeta y, en la conversación, la lista de frases elegidas con el motivo de cada una.</DeberiasVer>
+</Paso>
+
+<Paso id="importar-corte" titulo="Importa el corte en DaVinci Resolve">
+  En DaVinci Resolve, crea un proyecto nuevo y abre el archivo del corte con «File > Import >
+  Timeline».
+
+  {/* MEDIA pendiente: <Media src="/media/edicion-con-claude-y-davinci/importar-corte.mp4" descripcion="DaVinci Resolve importando el archivo FCPXML y mostrando la línea de tiempo con la animación al inicio y las frases en orden" /> */}
+  <Ojo>Si moviste o renombraste algún clip después de transcribirlo, Resolve no lo encuentra. Devuélvelo a su carpeta antes de importar.</Ojo>
+  <DeberiasVer>Una línea de tiempo con la animación al inicio y tus frases en el orden que propuso la IA.</DeberiasVer>
+</Paso>
+
+<Paso id="subtitulos" titulo="Agrega los subtítulos del corte">
+  Pídele a tu asistente: «Escribe el SRT del corte con los tiempos de la línea de tiempo, incluida la
+  animación del inicio. Corrige nombres y cifras según mi pauta y usa máximo dos líneas por
+  subtítulo». Importa ese archivo en Resolve y llévalo a la línea de tiempo.
+
+  {/* MEDIA pendiente: <Media src="/media/edicion-con-claude-y-davinci/subtitulos.mp4" descripcion="Pista de subtítulos importada desde un SRT, sincronizada con las frases de la línea de tiempo" /> */}
+  <Ojo>Si los subtítulos aparecen corridos, dile a tu asistente cuántos segundos dura la animación del inicio y pídele que ajuste todos los tiempos.</Ojo>
+  <DeberiasVer>Subtítulos sincronizados con cada frase, sin errores en nombres ni cifras y con máximo dos líneas.</DeberiasVer>
+</Paso>
+
+<Paso id="revision-final" titulo="Exporta y mira el video como lo vería el público">
+  Exporta el video en el formato principal de tu pauta. Míralo completo de corrido, sin pausar,
+  y después en el celular sin sonido. Anota qué cambiarías: eso que anotes es lo que todavía
+  no está en tu pauta.
+
+  <DeberiasVer>Un video que se entiende sin sonido, cuenta los 3 mensajes en orden y dura lo que pediste.</DeberiasVer>
+</Paso>
+
+<SiAlgoFalla>
+  - **resolve-pilot no aparece:** cierra y vuelve a abrir tu asistente (Comando + Q en Claude Desktop; `/exit` y `gemini` en Gemini CLI). Si sigue sin aparecer, repite los pasos 4 y 5 del reto «Conecta la IA con DaVinci Resolve».
+  - **Después de importar, Resolve muestra clips en rojo o sin imagen:** algún clip cambió de carpeta o de nombre. Devuélvelo a su lugar o pídele a tu asistente que genere el FCPXML de nuevo con las rutas actuales.
+  - **La IA elige frases que no cuentan la historia:** la pauta es vaga. Escribe los mensajes clave como frases completas y en orden.
+</SiAlgoFalla>
+
+<ParaIrMasAlla>
+  Pídele un corte vertical en 9:16 del mismo material y tres versiones de 15, 30 y 60
+  segundos desde la misma pauta. Compara qué frases sobreviven en todas: esas son el corazón
+  del mensaje.
+</ParaIrMasAlla>

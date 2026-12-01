@@ -1,53 +1,157 @@
-# Glosario: términos con explicación en lenguaje simple.
-# En un reto se usan como [[clave]] (por ejemplo [[prompt]]).
-# `corta` sale en el popover; `larga` aparece al tocar «Ver más».
-
+# Glosario de la Academia. Términos con explicación en lenguaje simple (docs/retos-contenido.md).
 prompt:
   termino: prompt
   corta: El texto que le escribes a la IA para pedirle algo.
   larga: Mientras más claro sea tu prompt (quién eres, qué necesitas y cómo lo quieres), mejor será la respuesta.
-
 rol:
   termino: rol
   corta: El papel que le pides a la IA que tome, por ejemplo «editora de textos».
   larga: Decirle quién debe ser la IA cambia el tono y el nivel de detalle de lo que responde. No es magia, es darle una pista de cómo quieres que piense.
-
 contexto:
   termino: contexto
   corta: Los datos de tu situación que la IA no puede adivinar.
   larga: Por ejemplo, para quién es el texto, qué pasó antes o qué restricciones tienes. Sin contexto, la IA rellena con suposiciones.
-
 formato:
   termino: formato
   corta: La forma en que quieres la respuesta, como la longitud o una lista.
   larga: Puedes pedir un máximo de líneas, una tabla, una lista o un tono concreto. Si no lo pides, la IA elige por ti.
-
 alucinacion:
   termino: alucinación
   corta: Cuando la IA inventa un dato y lo dice con total seguridad.
   larga: Pasa porque la IA predice palabras que suenan bien, no consulta una fuente confiable. Por eso verificas siempre los datos que importan, como cifras, fechas, nombres y citas.
-
 workflow:
   termino: workflow
   corta: Una receta de pasos que n8n sigue sola, de principio a fin.
   larga: Cada workflow es una lista de cajas unidas por líneas. Tú armas la receta una vez y n8n la repite cuando la necesites.
-
 nodo:
   termino: nodo
   corta: Cada caja de un workflow. Hace una sola tarea.
   larga: Por ejemplo, una caja recibe tu mensaje y otra se lo pasa a la IA. Las líneas entre cajas indican el orden.
-
 credencial:
   termino: credencial
   corta: La llave que permite a n8n usar un servicio por ti.
   larga: Las credenciales las administra Ger. Nunca las cambies ni las copies; si algo falla con una, avísale.
-
-system-message:
-  termino: System Message
-  corta: Las instrucciones fijas que le das al bot antes de que alguien le escriba.
-  larga: Es el lugar donde le dices al bot quién es, qué sabe y qué no debe hacer. El bot lo lee antes de cada pregunta.
-
-bot:
-  termino: bot
-  corta: Un programa que conversa contigo y responde con ayuda de una IA.
-  larga: El bot que haces en este reto responde solo con la información que tú le das, como una política o un reglamento.
+agente:
+  termino: Agente
+  corta: Una IA que, además de responder, decide qué pasos dar y usa herramientas para cumplir un encargo.
+  larga: Un chat te contesta y ahí termina. Un agente recibe un encargo, por ejemplo «revisa las solicitudes de hoy y responde las que están completas», y decide solo qué leer, qué revisar y qué enviar hasta terminarlo.
+flujo:
+  termino: Flujo
+  corta: Una secuencia de pasos que se ejecuta sola, siempre en el mismo orden, cuando pasa algo que la inicia.
+  larga: Por ejemplo, «cuando llega una respuesta al formulario, pásala por la IA y anótala en una hoja». Lo armas una vez en Workspace Studio o en n8n y después corre sin que estés mirando.
+gem:
+  termino: Gem
+  corta: Un asistente de Gemini que armas una vez, con tus instrucciones y tus documentos, y usas cuando quieras.
+  larga: En vez de explicarle lo mismo a Gemini en cada chat, lo dejas escrito en el Gem. Por ejemplo, un Gem «Correo de estado» que ya conoce tu formato y tu plantilla de reporte.
+modelo:
+  termino: Modelo
+  corta: El «motor» de IA que genera las respuestas. Gemini, Claude y GPT son modelos distintos.
+  larga: Cada modelo escribe y razona un poco diferente, y algunos son más rápidos o más baratos que otros. En una herramienta como n8n eliges qué modelo usa cada paso, como quien elige a qué persona del equipo le pasa una tarea.
+subagente:
+  termino: Subagente
+  corta: Un agente especialista al que otro agente le pasa una parte del trabajo.
+  larga: Por ejemplo, un agente principal recibe «prepara un informe» y le pide a un subagente investigador que busque los datos y a otro redactor que escriba. Cada subagente recibe solo lo que necesita para su parte.
+terminal:
+  termino: Terminal
+  corta: Una ventana donde le das órdenes al computador escribiendo texto, en vez de hacer clic.
+  larga: En Mac se llama Terminal y en Windows, PowerShell. Ahí abres herramientas como Claude Code o Gemini CLI. Si una orden no la entiendes, pídele a la IA que te la explique antes de ejecutarla.
+herramienta:
+  termino: Herramienta
+  corta: Una acción concreta que le das permiso a un agente para usar, como leer una hoja, buscar en la web o enviar un correo.
+  larga: Un agente sin herramientas solo puede conversar. Con herramientas puede hacer cosas en el mundo. Por eso conviene darle solo las que necesita para su tarea, igual que no le das las llaves de toda la oficina a quien viene a arreglar una ventana.
+variable:
+  termino: Variable
+  corta: Un espacio con nombre que guarda un dato que cambia cada vez, como la respuesta a una pregunta de un formulario.
+  larga: En un flujo no escribes el nombre de quien pidió un logo, sino que usas la variable «Nombre» y la variable «Pedido». Cada vez que llega una solicitud nueva, el flujo las llena con los datos de esa solicitud.
+conocimiento:
+  termino: Conocimiento
+  corta: Los documentos que le cargas a un Gem para que los consulte antes de responder.
+  larga: Por ejemplo, el manual de tono de la marca o la plantilla de reporte del equipo. El Gem responde apoyándose en esos archivos, así que conviene que estén al día y que pasen el semáforo de datos.
+contrato-de-contexto:
+  termino: Contrato de contexto
+  corta: Una ficha que dice qué recibe cada agente, qué no recibe a propósito y qué devuelve, en un formato fijo.
+  larga: La regla es darle a cada agente solo lo que necesita para su tarea. Por ejemplo, el redactor de correos recibe una tarea, su responsable y su fecha, pero no las notas completas de la reunión. Así trabaja más rápido y se equivoca menos.
+node-js:
+  termino: Node.js
+  corta: Un programa gratuito que muchas herramientas necesitan instalado en tu computador para funcionar.
+  larga: No lo abres ni lo usas directamente. Es como el motor que hace andar a otras herramientas, por ejemplo Remotion para hacer animaciones. Si una herramienta dice que le falta Node.js, hay que instalarlo una vez.
+skill:
+  termino: Skill
+  corta: Un paquete de instrucciones que le enseña a un agente como Claude Code a hacer bien un tipo de tarea.
+  larga: Es como el manual que le das a alguien nuevo en el equipo. Por ejemplo, una skill de Remotion le explica a Claude Code cómo armar animaciones con esa herramienta, para que no tenga que adivinarlo.
+renderizar:
+  termino: Renderizar
+  corta: Convertir un proyecto de animación o de video en el archivo final que puedes ver y compartir, por ejemplo un MP4.
+  larga: Mientras trabajas, ves una vista previa. Al renderizar, el programa calcula cada cuadro y arma el archivo definitivo. Puede tardar unos minutos según la duración y la calidad que pidas.
+transcripcion:
+  termino: Transcripción
+  corta: El texto de todo lo que se dice en un audio o un video, con el momento exacto de cada frase.
+  larga: Sirve para buscar una frase sin volver a ver todo el video, o para que la IA proponga un corte. Por ejemplo, de una entrevista de 20 minutos sacas la transcripción y le pides las tres mejores citas.
+orquestador:
+  termino: Orquestador
+  corta: El agente principal que recibe el pedido, decide a qué subagente llamar y arma la respuesta final.
+  larga: "Funciona como quien coordina un proyecto. No hace todo el trabajo, sino que reparte: le pide la investigación a un subagente, el texto a otro y al final junta las partes."
+enrutador:
+  termino: Enrutador
+  corta: Un agente que lee cada pedido, lo clasifica y lo manda por el camino que le corresponde.
+  larga: Como la persona de recepción que decide a qué área va cada llamada. Por ejemplo, si el pedido es simple pasa directo al redactor; si es delicado, pasa también por el revisor.
+patron:
+  termino: Patrón
+  corta: Una forma probada de organizar varios agentes para que trabajen juntos.
+  larga: "En la ruta de agentes ves cuatro: la cadena (uno detrás de otro), el orquestador con subagentes, el redactor con un revisor que lo corrige, y el enrutador. Elegir el patrón es como elegir cómo organizar a un equipo antes de repartir el trabajo."
+bucle-agentico:
+  termino: Bucle agéntico
+  corta: El ciclo que repite un agente para cumplir un encargo, pensar, elegir una herramienta, usarla y mirar el resultado, hasta poder responder.
+  larga: Por ejemplo, para responder «¿qué proyecto está más atrasado?», el agente abre una hoja, ve que le falta un dato, abre otra, compara y recién ahí responde. El bucle necesita una condición para parar; si no, sigue dando vueltas.
+pasos-intermedios:
+  termino: Pasos intermedios
+  corta: El registro de lo que hizo un agente en cada vuelta, qué herramienta eligió, con qué datos y qué le devolvió.
+  larga: Es como el historial de una conversación interna del agente. Si la respuesta final está mal, ahí ves en qué vuelta se equivocó. En n8n aparece en la salida del agente.
+semaforo-de-datos:
+  termino: Semáforo de datos
+  corta: La guía de la Academia que dice qué documentos puedes usar con la IA, en verde, amarillo o rojo.
+  larga: Verde se usa sin problema, como un manual interno. Amarillo, solo con tu cuenta de trabajo, como un brief sin datos personales. Rojo, nunca, como un contrato firmado o datos de salud. Si dudas, trátalo como rojo y pregúntale a Ger.
+fuente:
+  termino: Fuente
+  corta: Cada documento que le das a NotebookLM para que responda con él.
+  larga: NotebookLM responde solo con lo que dicen tus fuentes, no con lo que encuentra en internet. Por ejemplo, si cargas el manual de marca y el brief, sus respuestas salen de esos dos documentos.
+cita:
+  termino: Cita
+  corta: La marca que muestra de qué parte exacta de tu documento sale una frase de la respuesta.
+  larga: "En NotebookLM aparece como un número al lado de la frase. Al tocarlo ves el texto original. Sirve para verificar, pero no garantiza que la respuesta haya entendido bien: eso lo revisas tú."
+conector:
+  termino: Conector
+  corta: Un complemento que le da a Claude acceso a otra aplicación o a herramientas de tu computador.
+  larga: Con un conector, Claude puede hacer cosas fuera de la conversación, como transcribir un video o generar un archivo de corte. Técnicamente se llaman MCP. Instala solo los que aprobó Ger.
+fcpxml:
+  termino: FCPXML
+  corta: Un archivo que describe una línea de tiempo (qué clips van, en qué orden y de qué segundo a qué segundo) y que DaVinci Resolve puede importar.
+  larga: Claude no edita dentro de Resolve. Escribe este archivo con el corte y tú lo importas. Los clips no viajan dentro del archivo, solo su ubicación, así que no hay que moverlos de carpeta.
+srt:
+  termino: SRT
+  corta: El formato de archivo más común para subtítulos, con cada frase y su tiempo de entrada y de salida.
+  larga: Es un archivo de texto que puedes abrir y corregir. Lo aceptan DaVinci Resolve, YouTube y la mayoría de las redes sociales.
+clonar:
+  termino: Clonar
+  corta: Descargar a tu computador una copia completa de un repositorio.
+  larga: Al clonar, tienes en una carpeta todo el código y las instrucciones de la herramienta. Desde ahí se instala. Si el autor publica una versión nueva, la copia se puede actualizar.
+ffmpeg:
+  termino: ffmpeg
+  corta: Un programa gratuito que lee, convierte y analiza archivos de audio y video.
+  larga: Muchas herramientas de video lo usan por dentro, aunque nunca lo abras. Si una herramienta dice que no encuentra ffmpeg, es que falta instalarlo o que no sabe dónde está.
+readme:
+  termino: README
+  corta: El archivo de un repositorio que explica qué hace la herramienta y cómo se instala.
+  larga: Es lo primero que conviene leer, o pedirle a la IA que te explique, antes de instalar algo. Si un repositorio no tiene README o no explica qué instala, desconfía.
+repositorio:
+  termino: Repositorio
+  corta: La carpeta pública, por ejemplo en GitHub, donde alguien comparte el código de una herramienta y sus instrucciones.
+  larga: Muestra quién lo hizo, cuándo se actualizó, qué licencia tiene y cuánta gente lo usa. Revisar eso antes de instalar es la forma de saber si te puedes fiar de la herramienta.
+memoria:
+  termino: Memoria
+  corta: Lo que Claude guarda de tus conversaciones para usarlo en chats nuevos, como tu rol o los proyectos en los que estás.
+  larga: Se activa y se revisa en la configuración, donde puedes leer, editar o borrar cada cosa que recuerda. Si un tema es delicado, usa un chat incógnito o apaga la memoria solo para ese chat.
+proyecto-claude:
+  termino: Proyecto de Claude
+  corta: Un espacio de trabajo en Claude con sus propias instrucciones, documentos de referencia y chats.
+  larga: Lo armas una vez para una tarea que repites, por ejemplo los correos de estado de una cuenta. Cada chat que abres dentro del proyecto ya arranca con esas instrucciones y esos documentos, sin que los pegues de nuevo.

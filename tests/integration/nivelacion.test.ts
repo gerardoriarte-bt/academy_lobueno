@@ -6,7 +6,7 @@ import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { getDb } from "../../db/index.ts";
 import { events, nivelacionTomas, users } from "../../db/schema.ts";
 import { listarPersonas } from "../../lib/admin/personas.ts";
-import { retosParaArea } from "../../lib/nivelacion/area.ts";
+import { esRecomendada, ordenarAplicaciones } from "../../lib/content/rutas.ts";
 import { areaDe, nivelRecalculado, obtenerToma1, registrarToma1, tieneToma1, tomasDe } from "../../lib/nivelacion/toma.ts";
 import { CUESTIONARIO_VERSION, type Respuestas } from "../../lib/nivelacion/cuestionario.ts";
 import { calcularNivel, SCORING_VERSION, UMBRALES_V1 } from "../../lib/nivelacion/score.ts";
@@ -392,7 +392,7 @@ describe("I3 · nadie ve las respuestas de otra persona salvo el superadmin", ()
   });
 });
 
-describe("D8 · el área sale de P1 de la toma más reciente; «Otra» no tiene rama", () => {
+describe("D8 · el área sale de P1 de la toma más reciente; D12: «Otra» no destaca ninguna ruta", () => {
   it("areaDe lee la toma más reciente; «Otra» → null", async () => {
     const p = await personaConSesion("ana@academia.test", "participante", { nivelar: false });
     await registrarToma1(p.userId, { ...RESPUESTAS, P1: "pm" });
@@ -408,14 +408,18 @@ describe("D8 · el área sale de P1 de la toma más reciente; «Otra» no tiene 
     expect((await obtenerToma1(p.userId))!.area).toBe("pm");
   });
 
-  it("«Otra» ve solo retos areas:[todas]; un área concreta ve el catálogo completo", () => {
-    const retos = [
-      { id: "a", areas: ["todas"] },
-      { id: "b", areas: ["legal"] },
-      { id: "c", areas: ["marketing", "legal"] },
+  it("D12: el área solo DESTACA (rutas y ejemplos); «Otra» no destaca nada y nadie pierde retos", () => {
+    const ruta = { areas: ["legal", "pm"] as ("legal" | "pm")[] };
+    expect(esRecomendada(ruta, "legal")).toBe(true);
+    expect(esRecomendada(ruta, "marketing")).toBe(false);
+    expect(esRecomendada(ruta, null)).toBe(false);
+    const ejemplos = [
+      { area: "marketing" as const, ejemplo: "m" },
+      { area: "legal" as const, ejemplo: "l" },
     ];
-    expect(retosParaArea(retos, null).map((r) => r.id)).toEqual(["a"]);
-    expect(retosParaArea(retos, "legal").map((r) => r.id)).toEqual(["a", "b", "c"]);
+    // Los del área primero; nada se quita.
+    expect(ordenarAplicaciones(ejemplos, "legal").map((a) => a.ejemplo)).toEqual(["l", "m"]);
+    expect(ordenarAplicaciones(ejemplos, null).map((a) => a.ejemplo)).toEqual(["m", "l"]);
   });
 });
 

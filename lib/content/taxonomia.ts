@@ -52,13 +52,33 @@ export const AREA_LABEL: Record<AreaOTodas, string> = {
   arquitectura: "Arquitectura",
 };
 
-export const RECORRIDOS = ["tronco-comun", "area"] as const;
+/** D12: el tronco común y las rutas (profundización pasó a ser la ruta `agentes`). */
+export const RECORRIDOS = ["tronco-comun", "ruta"] as const;
 export type Recorrido = (typeof RECORRIDOS)[number];
 
 export const RECORRIDO_LABEL: Record<Recorrido, string> = {
   "tronco-comun": "Tronco común",
-  area: "Rama por área",
+  ruta: "Ruta",
 };
+
+/** D13: caminos = la misma práctica con distinta herramienta. `google` abarca cualquier herramienta de Google. */
+export const CAMINOS = ["google", "n8n", "claude", "chatgpt"] as const;
+export type Camino = (typeof CAMINOS)[number];
+export const CAMINO_LABEL: Record<Camino, string> = {
+  google: "Google",
+  n8n: "n8n",
+  claude: "Claude",
+  chatgpt: "ChatGPT",
+};
+/** Caminos que todo reto de nivel 2 y 3 tiene que ofrecer (D13). */
+export const CAMINOS_OBLIGATORIOS: readonly Camino[] = ["google", "claude"];
+
+/** Equipos que un reto puede exigir (solo informativo, D12). */
+export const EQUIPOS = ["mac-apple"] as const;
+export type Equipo = (typeof EQUIPOS)[number];
+export const EQUIPO_LABEL: Record<Equipo, string> = { "mac-apple": "Mac con chip Apple" };
+
+export const TIPOS_CONTENIDO = ["reto", "atajo"] as const;
 
 export const TIPOS_RECURSO = [
   "guia",

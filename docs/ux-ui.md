@@ -107,7 +107,11 @@ Contrastes calculados con la fórmula WCAG 2.1. **Ningún color fuera de esta ta
 | Paso desplegable | `<button aria-expanded>` real. Cerrado: número o check + título. Abierto: texto, video, "Deberías ver", recursos del paso, "Marcar como hecho", "Me trabé". Al marcar hecho se abre el siguiente. |
 | Callout "Deberías ver" | Fondo `neutral-100`, ícono ojo, texto `neutral-900`. |
 | Callout "Si algo falla" | Desplegable al final del reto, fondo `accent-50`, los 3 errores más comunes. |
-| Recurso de apoyo | Ícono por tipo (guía, video, plantilla, documento, herramienta), título, duración, idioma si no es español. Abre en pestaña nueva. |
+| Bloque "Cómo lo aplicas" | Arriba del reto. Ejemplos por área como lista; los del área de la persona (según la nivelación) primero y destacados, el resto plegados en "Ver otras áreas". |
+| Bloque "Materiales" | Arriba del reto, después de "Antes de empezar". Cada material con ícono por tipo, título, "para qué" en una línea y botón de descarga o apertura. |
+| Selector de camino | En retos con caminos, después de "Materiales": tarjetas por camino con nombre, requisitos y un botón "Elegir". Cambiar de camino se puede siempre, con aviso de que el progreso común se conserva. |
+| Callout "Ojo" | Dentro del paso, antes de "Deberías ver". Fondo `accent-50`, ícono de alerta, texto `accent-800` (6.88:1). Una línea o dos, nunca un párrafo. |
+| Recurso de apoyo | Ícono por tipo (guía, video, plantilla, documento, herramienta), título, duración, etiqueta "En inglés" si aplica y etiqueta "Requiere código" si `requiere_codigo` es true. Abre en pestaña nueva. |
 | Chip de filtro | `aria-pressed`. Activo: fondo `neutral-950` + texto blanco. |
 | Glosario | Término con subrayado punteado → popover de una línea + "Ver más". |
 | Encuesta | Una pregunta por pantalla, barra de progreso, "Atrás" siempre disponible. |
