@@ -3,8 +3,8 @@
 Cómo armar y entregar contenido para que entre a la plataforma sin retrabajo. El modelo completo
 (por qué cada regla) está en `docs/retos-contenido.md`; esta guía es la parte operativa.
 
-> **Estado:** describe el formato **v2** (atajos, aplicaciones, materiales, `<Ojo>`, caminos,
-> `verificado`, `requiere_codigo`). La plataforma lo acepta cuando cierre el slice S2b. Hasta
+> **Estado:** describe el formato **v2** (atajos, rutas, `categorias`, aplicaciones, materiales,
+> `<Ojo>`, caminos, `bloquea`, `verificado`, `requiere_codigo`). La plataforma lo acepta cuando cierre el slice S2b. Hasta
 > entonces, `pnpm content:check` rechaza los campos nuevos: es esperado.
 
 ---
@@ -17,7 +17,8 @@ Un **zip** con las rutas tal cual van en el repo:
 entrega-AAAA-MM-DD/
   CAMBIOS.md                          ← obligatorio (sección 7)
   content/
-    retos/<recorrido>-<orden>-<slug>.mdx       ← en rutas: ruta-<ruta>-<orden>-<slug>.mdx
+    retos/tronco-comun-<orden>-<slug>.mdx       ← o ruta-<ruta>-<orden>-<slug>.mdx
+    rutas.yml                         ← solo si creas o cambias una ruta (sección 2.b)
     atajos/<slug>.mdx
     glosario.yml                      ← solo los términos NUEVOS (sección 6)
   public/
@@ -51,6 +52,40 @@ spec y a las guías.
 
 ---
 
+## 2.b Rutas: cómo organizar y sumar retos
+
+Dos niveles: un **tronco común** obligatorio y **rutas temáticas** opcionales, organizadas por lo
+que la persona logra (no por área: una ruta puede servir a varias áreas).
+
+| Ruta (`ruta:`) | Para qué | Retos (en orden) | Niveles |
+|---|---|---|---|
+| *(tronco común)* | Lo básico para todos | Prompts que sirven · Tu cuaderno de consulta · Tu primer asistente · Configura Claude (`bloquea: false`) | 1 |
+| `agentes` · Arquitectura de agentes | Delegar trabajo en agentes | Tu primer agente → Cadena de especialistas → Tu primer bucle agéntico → Un agente que delega → Equipo con control → Diseña tu sistema | 2 → 3 |
+| `creativa` · Producción creativa | Piezas de marca, video y animación | Tu brandbook en la web → Animaciones con Remotion → Conecta la IA con DaVinci → Edición con IA y DaVinci | 3 |
+| `gestion-proyectos` · Proyectos con IA | Seguimiento, estimación y riesgo | Tracker legible para la IA → Estimador con histórico → Radar de portafolio | 2 → 3 |
+| *Sugeridas:* `documentos`, `datos`, `comunicacion` | | | |
+
+Reglas:
+1. Cada ruta tiene **3 a 6 retos** y sube de nivel (empieza en 2 si se puede, termina en 3).
+2. **Todas las rutas se abren juntas** al terminar el tronco común. Dentro de una ruta, en orden.
+3. **El área recomienda, no limita:** `areas` destaca la ruta "para ti" según la nivelación, pero
+   cualquiera puede hacer cualquier ruta.
+4. **La categoría es la habilidad** que entrena (`categorias`, 1 a 3) y sirve para filtrar; no
+   tiene que coincidir con la ruta.
+5. **Un reto nuevo va al final de su ruta.** Si se inserta en el medio, nadie pierde lo que ya
+   tenía abierto (D15).
+6. **Una ruta nueva se define una vez** en `content/rutas.yml`:
+
+```yaml
+creativa:
+  titulo: Producción creativa
+  descripcion: Piezas de marca, animación y video con IA, de la idea al archivo final.
+  para_quien: Quien produce contenido visual o audiovisual.
+  areas: [creativos, comunicaciones, marketing]   # recomendadas, no obligatorias
+```
+
+---
+
 ## 3. Frontmatter de un reto
 
 Copia esta plantilla. Todos los campos se validan; un campo mal escrito hace fallar el build.
@@ -65,8 +100,9 @@ para_que_sirve: Una frase con lo que ganas en tu trabajo.
 categorias: [documentos-analisis]               # 1 a 3, ver tabla de valores; la primera es la principal
 nivel: 1                                        # 1 | 2 | 3
 areas: [todas]                                  # [todas] o lista de áreas, sin mezclar
-recorrido: tronco-comun                         # tronco-comun | profundizacion | ruta
-# ruta: creativa                                # SOLO si recorrido es ruta (nivel 3): id kebab de la ruta
+recorrido: tronco-comun                         # tronco-comun | ruta
+# ruta: creativa                                # SOLO si recorrido es ruta: id de content/rutas.yml
+# bloquea: false                                # opcional: el reto no frena lo siguiente (D14)
 orden: 2                                        # posición dentro del recorrido (o de la ruta)
 # requiere_equipo: mac-apple                    # opcional: hoy solo mac-apple; se muestra como requisito
 duracion_min: 40                                # 30 a 60
@@ -116,8 +152,9 @@ para_aprender_mas:                              # lecturas opcionales (puede omi
 |---|---|
 | `categorias` (lista, 1 a 3) | `prompts-criterio` · `asistentes` · `automatizacion` · `documentos-analisis` · `contenido-creatividad` |
 | `areas` / `aplicaciones[].area` | `todas` (solo en `areas`) · `marketing` · `pm` · `comunicaciones` · `creativos` · `legal` · `arquitectura` |
-| `recorrido` | `tronco-comun` · `profundizacion` · `ruta` |
-| `ruta` | id kebab libre (p. ej. `creativa`). Cada ruta tiene su propio `orden` 1, 2, 3… y se desbloquea en ese orden |
+| `recorrido` | `tronco-comun` · `ruta` (profundización pasó a ser la ruta `agentes`) |
+| `ruta` | un id de `content/rutas.yml` (sección 2.b). Cada ruta tiene su propio `orden` 1, 2, 3… |
+| `bloquea` | `false` para un reto que depende de una sola herramienta o cuenta (p. ej. «Configura Claude»): queda abierto y no frena lo siguiente |
 | `requiere_equipo` | `mac-apple` |
 | tipo de recurso | `guia` · `video` · `plantilla` · `documento` · `herramienta` · `externo` |
 | `idioma` | `en` (omitir si es español) |
@@ -178,9 +215,12 @@ ninguna palabra técnica sin `[[glosario]]`.
 
 ---
 
-## 5. Caminos (solo nivel 3)
+## 5. Caminos (nivel 2 y 3, obligatorios)
 
-Mismo concepto con distintas herramientas. En el frontmatter:
+Mismo concepto con distintas herramientas (D13). Nivel 1: sin caminos. Nivel 2 y 3: `caminos`
+obligatorio, con al menos `google` y `claude` (`google` abarca Gems, Workspace Studio, Gemini en
+Sheets o Gemini CLI). `n8n` y `chatgpt` son opcionales. Ninguna cuenta bloquea: tener la
+herramienta es un requisito recomendado (D14). En el frontmatter:
 
 ```yaml
 caminos:

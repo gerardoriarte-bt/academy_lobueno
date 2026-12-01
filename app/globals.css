@@ -69,12 +69,15 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-h1,
-h2,
-h3 {
-  font-family: var(--font-display);
-  line-height: 1.15;
-  color: var(--color-neutral-900);
+/* En la capa base para que una utilidad (p. ej. `text-neutral-0` sobre fondo oscuro) pueda pisarlo. */
+@layer base {
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    line-height: 1.15;
+    color: var(--color-neutral-900);
+  }
 }
 
 /* Foco visible: anillo de 2 px en accent-600 */
