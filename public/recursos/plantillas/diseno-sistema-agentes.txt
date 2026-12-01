@@ -1,0 +1,116 @@
+DISEÑO DE UN SISTEMA DE AGENTES · Academy LoBueno
+Reto «Diseña tu sistema de agentes». Llénala completa ANTES de construir.
+Regla: si otra persona no puede construir tu sistema leyendo solo esta hoja, falta algo.
+
+─────────────────────────────────────────────
+1. EL PROBLEMA
+─────────────────────────────────────────────
+¿Qué pasa hoy? (dos frases)
+[Ej.: Cada lunes reviso 12 proyectos a mano para ver cuáles van atrasados y escribo un correo
+a cada responsable. Me toma 2 horas y a veces se me escapa alguno.]
+
+¿Cada cuánto se repite?        [Ej.: todas las semanas]
+¿Cuánto tiempo toma hoy?       [Ej.: 2 horas]
+¿Cómo sabrás que funcionó?     [Ej.: el lunes a las 9 tengo los borradores listos y solo apruebo]
+
+─────────────────────────────────────────────
+2. ¿FLUJO O AGENTE?
+─────────────────────────────────────────────
+Marca una:
+[ ] FLUJO: los pasos son siempre los mismos y en el mismo orden.
+[ ] AGENTE: hay que decidir en cada caso qué hacer, qué buscar o cuándo parar.
+
+¿Por qué? (una frase)
+[Ej.: Siempre es leer el tablero, filtrar atrasados y redactar: es un flujo.]
+
+Recuerda: un agente que hace siempre lo mismo es un flujo más caro y menos predecible.
+
+─────────────────────────────────────────────
+3. ROLES (hasta 4)
+─────────────────────────────────────────────
+Un rol = una tarea clara. Si un rol hace "y además…", son dos roles.
+
+Rol 1: [Nombre]  →  [Su tarea en una frase]
+Rol 2: [Nombre]  →  [Su tarea en una frase]
+Rol 3: [Nombre]  →  [Su tarea en una frase]
+Rol 4: [Nombre]  →  [Su tarea en una frase]
+
+─────────────────────────────────────────────
+4. PATRÓN
+─────────────────────────────────────────────
+Marca el que más se parece a tu sistema:
+[ ] CADENA: cada rol le pasa su resultado al siguiente (A → B → C).
+[ ] ENRUTADOR: un rol decide a cuál de los otros mandarle cada caso.
+[ ] ORQUESTADOR CON SUBAGENTES: un rol reparte el trabajo y junta los resultados.
+[ ] EVALUADOR Y OPTIMIZADOR: un rol produce, otro revisa y pide cambios hasta que esté bien.
+
+Dibújalo en una línea:
+[Ej.: Lector del tablero → Detector de atrasos → Redactor de avisos → (tú apruebas)]
+
+─────────────────────────────────────────────
+5. CONTRATOS DE CONTEXTO
+─────────────────────────────────────────────
+Llena un «Contrato de contexto» por rol (plantilla aparte: contrato-de-contexto.txt).
+Si usas un orquestador, llena también una «Ficha de subagente» por cada subagente.
+
+[ ] Contrato del rol 1   [ ] Contrato del rol 2   [ ] Contrato del rol 3   [ ] Contrato del rol 4
+
+─────────────────────────────────────────────
+6. CUÁNDO PARA
+─────────────────────────────────────────────
+Todo sistema necesita un freno. Completa las que apliquen:
+- Máximo de vueltas o rondas:           [Ej.: 3 rondas de revisión]
+- Máximo de casos por corrida:          [Ej.: 20 proyectos]
+- Para si…                              [Ej.: no encuentra el tablero o le falta un dato]
+- Qué hace cuando para:                 [Ej.: te deja un aviso con lo que no pudo resolver]
+
+─────────────────────────────────────────────
+7. DÓNDE APRUEBA UNA PERSONA
+─────────────────────────────────────────────
+Nada sale hacia afuera (correos, mensajes, publicaciones, cambios en archivos compartidos)
+sin que una persona lo apruebe.
+
+Punto de aprobación:   [Ej.: los avisos quedan como borradores en Gmail y yo los envío]
+Quién aprueba:         [Ej.: yo]
+Qué revisa:            [Ej.: que el responsable y la fecha sean correctos]
+
+─────────────────────────────────────────────
+8. DATOS (con el semáforo de datos)
+─────────────────────────────────────────────
+Por cada rol, ¿qué datos toca y de qué color son? (ver semaforo-datos.txt)
+
+Rol 1: [datos]  →  [ ] verde  [ ] amarillo  [ ] rojo
+Rol 2: [datos]  →  [ ] verde  [ ] amarillo  [ ] rojo
+Rol 3: [datos]  →  [ ] verde  [ ] amarillo  [ ] rojo
+Rol 4: [datos]  →  [ ] verde  [ ] amarillo  [ ] rojo
+
+Si algún rol toca datos en ROJO: cambia el diseño antes de construir.
+
+─────────────────────────────────────────────
+9. COSTO (peor caso)
+─────────────────────────────────────────────
+¿Cuántas veces llama a la IA en una corrida, en el peor caso?
+
+Cuenta: [Ej.: 1 lectura + 20 proyectos × 1 redacción + 3 rondas de revisión × 20 = 81 llamadas]
+¿Cada cuánto corre?          [Ej.: una vez por semana]
+¿Te parece razonable?        [ ] Sí   [ ] No → reduce casos, rondas o roles
+
+─────────────────────────────────────────────
+10. TRES CASOS DE PRUEBA
+─────────────────────────────────────────────
+Antes de usarlo de verdad, pruébalo con estos tres casos:
+
+Caso normal:      [Ej.: semana con 3 proyectos atrasados]
+  Debería:        [Ej.: dejar 3 borradores, uno por responsable]
+
+Caso incompleto:  [Ej.: un proyecto sin responsable asignado]
+  Debería:        [Ej.: avisarte que falta el responsable, sin inventarlo]
+
+Caso trampa:      [Ej.: semana sin ningún proyecto atrasado]
+  Debería:        [Ej.: decir que no hay atrasos y no redactar nada]
+
+─────────────────────────────────────────────
+CAMINO ELEGIDO
+─────────────────────────────────────────────
+[ ] Workspace Studio   [ ] n8n   [ ] Claude Code   [ ] Agente de ChatGPT
+¿Por qué este? [Ej.: mi patrón es una cadena y todo vive en Google Sheets y Gmail]

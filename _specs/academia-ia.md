@@ -68,6 +68,7 @@ estado: aprobado (2026-11-30, después del challenger; B1–B7 → invariantes, 
 | D13 | **Caminos desde el nivel 2** (dueño, 2026-12-01, entrega e): nivel 1 sin caminos; nivel 2 y 3 con `caminos` obligatorio y al menos `google` y `claude` (más `n8n` o `chatgpt` si aplica). `google` abarca cualquier herramienta de Google. Se implementa en S2b. |
 | D14 | **Ninguna cuenta de proveedor bloquea en la plataforma** (dueño, 2026-12-01): tener Claude, ChatGPT o una licencia es un prerrequisito **recomendado**, no un candado; la idea es poder hacer cada reto con cualquier IA. Un reto que depende de una sola herramienta (p. ej. «Configura Claude») se marca `bloquea: false`: queda abierto cuando se abre su recorrido y no cuenta para desbloquear lo siguiente. Se implementa en S2b. |
 | D15 | **Agregar retos nunca re-bloquea a nadie** (2026-12-01): un reto que alguien ya abrió queda abierto aunque después se inserte otro antes en la ruta. Retos nuevos se suman preferentemente al final de la ruta. Se implementa en S2b. |
+| D17 | **Duración hasta 90 min** (dueño, 2026-12-01): un reto puede durar más de 60 min si lo pide su contenido («Diseña tu sistema de agentes», 90 min, sugiere dos sesiones de 45). `content:check` avisa entre 61 y 90 y rechaza más de 90. Áreas recomendadas de `rutas.yml` aprobadas tal como quedaron. |
 
 ### Pendientes (resolver antes del slice indicado)
 
