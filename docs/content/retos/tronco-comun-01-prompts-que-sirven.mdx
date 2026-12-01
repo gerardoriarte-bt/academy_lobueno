@@ -1,0 +1,135 @@
+---
+id: prompts-que-sirven
+tipo: reto
+titulo: Prompts que sirven
+resumen: La fórmula para pedirle cosas a la IA y que te entienda a la primera.
+para_que_sirve: Dejar de reescribir lo que te devuelve la IA y obtener algo que puedas usar casi sin editar.
+categoria: prompts-criterio
+nivel: 1
+areas: [todas]
+recorrido: tronco-comun
+orden: 1
+duracion_min: 30
+herramientas: [gemini]
+version: 1
+verificado: pendiente      # probar en la cuenta Enterprise antes de publicar
+antes_de_empezar:
+  - Puedo entrar a Gemini con mi cuenta de trabajo
+  - Tengo en mente una tarea real de mi semana (un correo, un resumen, una idea)
+entrega:
+  instruccion: Sube una captura de tu documento con el antes, el después y tu plantilla.
+  tipo: imagen
+aplicaciones:
+  - area: marketing
+    ejemplo: Pedir cinco asuntos para el correo de una campaña, con el tono de la marca.
+  - area: pm
+    ejemplo: Convertir tus notas sueltas en un correo de estado del proyecto para el cliente.
+  - area: comunicaciones
+    ejemplo: Sacar el primer borrador de un comunicado a partir de tres datos clave.
+  - area: creativos
+    ejemplo: Pedir variaciones de un texto que respeten un límite de caracteres.
+  - area: legal
+    ejemplo: Explicar una cláusula en lenguaje simple para un cliente, sin datos reales.
+  - area: arquitectura
+    ejemplo: Redactar la memoria descriptiva corta de un proyecto a partir de tus notas.
+materiales:
+  - titulo: Plantilla de la fórmula de 5 partes
+    tipo: plantilla
+    url: /recursos/plantillas/formula-prompt.txt
+    para_que: La copias en el paso 3 y la guardas al final como tu plantilla.
+para_aprender_mas:
+  - titulo: Cómo escribir instrucciones eficaces (guía oficial de Google)
+    tipo: guia
+    url: https://workspace.google.com/intl/es-419/resources/ai/writing-effective-prompts
+    duracion_min: 10
+---
+
+{/* VERIFICAR al grabar los videos: el nombre exacto del botón para iniciar un chat nuevo
+    en Gemini con la interfaz en español. */}
+
+<Paso id="abrir-gemini" titulo="Abre Gemini con tu cuenta de trabajo">
+  Entra a gemini.google.com. Mira arriba a la derecha: tiene que aparecer tu cuenta de
+  trabajo, no una personal. Si ves tu cuenta personal, toca tu foto y cambia de cuenta.
+
+  <Media src="/media/r1/abrir-gemini.mp4" descripcion="Gemini abierto, con el cursor señalando la foto de la cuenta de trabajo arriba a la derecha" />
+  <Ojo>Con una cuenta personal tus conversaciones no tienen las protecciones de la cuenta de trabajo. Revisa la cuenta antes de escribir nada.</Ojo>
+  <DeberiasVer>Un cuadro para escribir en el centro y tu cuenta de trabajo arriba a la derecha.</DeberiasVer>
+</Paso>
+
+<Paso id="pedido-como-siempre" titulo="Pide algo como lo pedirías siempre">
+  Escribe un pedido corto sobre tu tarea real, como lo harías normalmente. Por ejemplo:
+  «Escribe un correo para un cliente que pidió un cambio de último minuto».
+
+  Envíalo. Después abre un documento nuevo en Google Docs, ponle de título "Reto 1" y pega
+  la respuesta debajo de un subtítulo que diga **Antes**.
+
+  <Ojo>No uses nombres reales de clientes ni datos confidenciales: invéntalos.</Ojo>
+  <DeberiasVer>Una respuesta que sirve de base, pero que tendrías que cambiar bastante antes de usarla.</DeberiasVer>
+</Paso>
+
+<Paso id="formula-5-partes" titulo="Reescribe tu pedido con la fórmula de 5 partes">
+  Un buen pedido tiene cinco partes:
+
+  - **Rol:** quién quieres que sea la IA.
+  - **Contexto:** qué está pasando y para quién es.
+  - **Tarea:** qué tiene que hacer exactamente. Empieza con un verbo.
+  - **Formato:** cómo lo quieres: largo, estructura, tono.
+  - **Límites:** qué no debe hacer.
+
+  Así se ve el ejemplo del correo:
+
+  ```text
+  Eres un ejecutivo de cuentas de una agencia de publicidad.
+  Un cliente pidió cambiar el texto de una pieza que ya estaba aprobada, un día antes de publicarla.
+  Escribe un correo que acepte el cambio y explique que la entrega se mueve un día.
+  Máximo 120 palabras, tono cordial y directo, con un asunto claro.
+  No pidas disculpas ni culpes al cliente. Si te falta un dato, déjalo entre corchetes.
+  ```
+
+  Ahora escribe tu propia versión, con tu tarea real.
+
+  <Recurso titulo="Plantilla de la fórmula de 5 partes" tipo="plantilla" url="/recursos/plantillas/formula-prompt.txt" />
+  <DeberiasVer>Tu pedido con las cinco partes, cada una en su propia línea.</DeberiasVer>
+</Paso>
+
+<Paso id="comparar" titulo="Compara las dos respuestas">
+  Abre un chat nuevo en Gemini y envía tu pedido nuevo. Pega la respuesta en tu documento,
+  debajo de un subtítulo que diga **Después**.
+
+  Léelas una después de la otra y pregúntate: ¿cuál podrías enviar con menos cambios?
+
+  <Media src="/media/r1/comparar.mp4" descripcion="Documento de Google Docs con las secciones Antes y Después, una debajo de la otra" />
+  <DeberiasVer>Que la segunda respuesta respeta el largo, el tono y los límites que pediste.</DeberiasVer>
+</Paso>
+
+<Paso id="ajustar" titulo="Pide dos ajustes sin empezar de cero">
+  En ese mismo chat, pide dos cambios cortos. Por ejemplo: «Hazlo más corto» y después
+  «Agrega una línea que ofrezca una llamada».
+
+  Gemini recuerda lo que hablaron en ese chat, así que no hace falta repetir todo.
+
+  <Ojo>Si abres un chat nuevo, Gemini no recuerda lo anterior y tienes que volver a pegar el pedido completo.</Ojo>
+  <DeberiasVer>Que la respuesta cambia solo en lo que pediste y mantiene todo lo demás.</DeberiasVer>
+</Paso>
+
+<Paso id="plantilla" titulo="Guarda tu fórmula como plantilla">
+  Copia tu pedido del paso 3 al final del documento, debajo de un subtítulo que diga
+  **Mi plantilla**. Reemplaza lo específico de esta tarea por espacios para llenar:
+  [ROL], [CONTEXTO], [TAREA], [FORMATO], [LÍMITES].
+
+  La próxima vez que tengas una tarea parecida, solo llenas los espacios. Guárdala bien: en el
+  reto 3 la vas a usar para construir tu primer asistente.
+
+  <DeberiasVer>Un documento con tres partes: Antes, Después y Mi plantilla.</DeberiasVer>
+</Paso>
+
+<SiAlgoFalla>
+  - **No puedo entrar a Gemini con mi cuenta de trabajo:** puede que no esté activado para tu cuenta. Avísale a Ger.
+  - **La respuesta ignora el largo o el tono:** pon el formato en una línea aparte y repítelo al final del pedido.
+  - **La respuesta inventa nombres, fechas o precios:** agrega en los límites «Si te falta un dato, déjalo entre corchetes».
+</SiAlgoFalla>
+
+<ParaIrMasAlla>
+  Agrega al final de tu pedido: «Antes de escribir, hazme las preguntas que necesites para
+  hacerlo bien». Compara si el resultado mejora cuando la IA te pregunta primero.
+</ParaIrMasAlla>

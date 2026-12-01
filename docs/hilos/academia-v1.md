@@ -2,45 +2,26 @@
 actualizado: 2026-12-01
 
 ## Dónde quedó
-- **Spec aprobado** (`_specs/academia-ia.md`): 25 invariantes. Plan: `docs/plans/2026-11-30-piloto.md`
-  (piloto mié 9-dic). B9 (Ley 1581) = deuda 1.b. **D9 (backups) deja de bloquear el piloto**
-  (dueño, 2026-12-01: "lo resolvemos cuando empiecen a usarlo") → pasar a deuda en el spec.
-- **Rama `claude/feature/academia-ia-v1`, HEAD `6616352`, sin push desde `8ddc628`.**
-  - **S1 · Acceso, base y eventos: CERRADO** (checker 6ª corrida, 10/10). I24 cerrado con
-    unique `(user_id, provider)` + tests de carrera y de tokens troceados; proxy, guard y DAL leen
-    la sesión con `tokenDeSesionActiva`. Mutación viva equivalente: T2 (orden inverso de candidatos).
-  - **S2 · Contenido y catálogo:** mergeado, **sin checker todavía**.
-  - **S4 · Entregas y revisión: CERRADO** (checker 2.ª corrida, I3 I5 I19 I20). Captura a MinIO
-    (bucket privado, URL firmada 60 s, metadatos fuera en JPEG/PNG/WebP sin re-codificar; corpus de
-    420 JPEG reales sin falsos rechazos), cola de revisión real, reenvío vinculado. MinIO local en
-    :54341/:54342 (imagen fijada por digest); `pnpm db:up` crea el bucket. Variables `S3_*` en `.env.local`.
-    Deuda: marcadores JPEG reservados se conservan (sugerido: lista blanca); al quitar EXIF se pierde
-    la orientación (fotos verticales de celular se ven de costado).
-  - **S3 · Reto y progreso: CERRADO** (checker 2ª corrida, I4 I5 I6 I7 I17 I21). Progreso por
-    `(user, reto, paso_id)`, `lib/unlock` (abre con entrega `enviada` o desbloqueo manual con
-    evento, sin bypass del superadmin), entregas mínimas texto/link (imagen = 501 hasta S4),
-    «Me trabé», Admin · Personas real. Contacto desde `CONTACTO_ACCESO_EMAIL` (nunca en el repo).
-- **Verificado tras mergear S4 (HEAD 5c1316f):** lint, typecheck, 254 tests, e2e 5 prod + 56 app.
-- **Demo local:** `pnpm db:up && pnpm db:migrate && pnpm db:seed && pnpm dev`; migración 0002
-  aplicada en `academia`. En dev aparece el aviso de Next «uncached data during prerendering»
-  (desde S1, `getUsuario` fuera de `<Suspense>`); el build de producción pasa.
-- **Contenido v2 del dueño** (zip en `docs/content/`, `docs/docs/`, `docs/_specs/`, sin versionar):
-  basado en el spec draft viejo → **no se copia**. Trae modelo nuevo (atajos, aplicaciones,
-  materiales, `<Ojo>`, caminos, `verificado`, `requiere_codigo`), reto 1 reescrito y
-  profundización 02/03/04/06. Guía para próximas entregas: `docs/guia-entrega-contenido.md`.
+- **Rama `claude/feature/academia-ia-v1`**: S1, S3 y S4 cerrados por checker. **S5-mín (nivelación toma 1)
+  y S2b (modelo de contenido v2 + contenido del dueño) mergeados SIN cierre de checker**: el dueño
+  canceló las corridas por exceso de rigor (2026-12-01). Verificado tras integrar: lint, typecheck,
+  421 tests, e2e 5 prod + 66 app, `content:check` 0 errores (3 avisos: reto de 90 min y 2 videos).
+  - Checker S5 1.ª corrida: I10, I11, I18 cerrados; los 3 huecos que dejó se arreglaron con tests
+    (I3 encuesta ajena, D7/I22 rol degradado, trigger solo cascada real). 2.ª corrida cancelada.
+  - Checker S2b cancelado al 15 %. I26 (caminos) e I27 (no re-bloquear) solo con las mutaciones del maker.
+- **Contenido:** 17 retos (tronco 4, agentes 6, creativa 4, proyectos 3), todos `verificado: pendiente`.
+  Tronco 02, 03, glosario faltante y plantilla de diseño de agentes son **borradores de Claude** para
+  revisión del dueño (`VERIFICAR` en el MDX). Demo local con `CONTENIDO_PENDIENTE_ABIERTO=1` en `.env.local`.
+- **UI:** inicio rediseñado (portada, camino, cómo funciona, rutas) y catálogo compacto agrupado por ruta.
+- **Migraciones:** 0005 = trigger S5, 0006 = S2b (renumerada al integrar).
 
 ## Decisión pendiente
-1. **Del dueño:** mandar el contenido según `docs/guia-entrega-contenido.md` (faltan tronco 02 y 03,
-   «Tu primer agente», profundización 01 y 05, atajos) y confirmar el retiro de «Tu primer bot».
-2. Con eso: **S2b · Modelo de contenido v2** (schema, `content:check`, componentes; caminos como
-   invariante nuevo I26, no I17) + checker. Incluye el checker pendiente de S2.
-3. **S5-mín · Nivelación (toma 1)** (I3, I10, I11, I18): siguiente slice de plataforma para el piloto.
-   Después S6-mín (Personas ya está; falta Acceso + lo que pida el piloto) y deploy a Coolify
-   (MinIO por digest, usuario de servicio no root, TLS en `S3_PUBLIC_ENDPOINT`).
-4. Deudas de S3: `/eventos` sin límite y `recursoUrl` sin validar; Personas muestra los últimos 30
-   «Me trabé» (decidir en S6); progreso atado a `id == slug` del archivo.
-5. Del dueño: cliente OAuth de Workspace, `CONTACTO_ACCESO_EMAIL` en producción, OK a E1–E7,
-   D3 antes de S7, validar la nivelación con 3 personas.
+1. **S5b · Evaluación inicial** (entrega g): 17 preguntas E1–E17, puntaje nuevo, perfiles y reporte de
+   empresa agregado por área (≥ 3 personas). Reemplaza el cuestionario v1 (nadie respondió aún).
+2. Del dueño: revisar borradores de Claude (tronco 02/03, glosario, plantilla) y marcar `verificado`.
+3. Deploy en AWS (D16): confirmar servicios y quién administra la cuenta.
+4. Deudas: catálogo del superadmin muestra «Bloqueado» aunque D7 le abre todo; atajos sin UI;
+   pregunta de impacto no visible en Admin · Entregas; orientación EXIF; `/eventos` sin límite.
 
 ## Por qué frené
 - Pedido del dueño ("documenta, seguimos luego") después de dejar la demo andando con la marca nueva.

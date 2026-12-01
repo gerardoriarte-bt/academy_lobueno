@@ -5,4 +5,4 @@ abrir código**.
 
 | Hilo | Estado | Actualizado | Decisión pendiente |
 |---|---|---|---|
-| [academia-v1](academia-v1.md) | S1, S3 y S4 cerrados por checker; S2 sin checker; contenido v2 en espera | 2026-12-01 | Contenido según la guía → S2b; S5-mín nivelación |
+| [academia-v1](academia-v1.md) | S1, S3, S4 cerrados; S5-mín y S2b mergeados sin checker (decisión del dueño); 17 retos cargados | 2026-12-01 | S5b evaluación inicial; revisar borradores; AWS |

@@ -1,0 +1,163 @@
+---
+id: cadena-de-especialistas
+tipo: reto
+titulo: Cadena de especialistas
+resumen: Un flujo donde un especialista saca una lista de tareas y otro redacta un mensaje por cada una, pasándole a cada uno solo lo que necesita.
+para_que_sirve: Aprender a pasar el contexto justo entre pasos de IA. Es la base de cualquier sistema de agentes, y lo que más mejora la calidad y baja el costo.
+categoria: automatizacion
+nivel: 3
+areas: [todas]
+recorrido: profundizacion
+orden: 2
+duracion_min: 60
+herramientas: [workspace-studio, n8n, gemini, claude, gpt]
+version: 1
+verificado: pendiente      # probar ambos caminos en la cuenta Enterprise y en n8n
+caminos:
+  - id: google
+    titulo: Con Workspace Studio
+    requisitos: [Acceso a Workspace Studio con tu cuenta de trabajo]
+  - id: n8n
+    titulo: Con n8n (Gemini, Claude o GPT)
+    requisitos: [Usuario en el n8n de la Academia, Plantilla del reto que preparó Ger]
+aplicaciones:
+  - area: pm
+    ejemplo: De las notas de una reunión, un correo a cada responsable con su tarea y su fecha.
+  - area: marketing
+    ejemplo: De un informe de campaña, un pedido de ajuste a cada proveedor de medios.
+  - area: comunicaciones
+    ejemplo: De una lista de temas de la semana, un borrador de publicación por cada tema.
+  - area: creativos
+    ejemplo: De un brief con varias piezas, una ficha de producción por cada pieza.
+  - area: legal
+    ejemplo: De una lista de pendientes de un caso, un recordatorio a cada abogado con su plazo.
+  - area: arquitectura
+    ejemplo: De un acta de obra, una solicitud a cada contratista con lo que le toca.
+antes_de_empezar:
+  - Terminé "Tu primer agente" (nivel 2)
+  - Elegí mi camino (Workspace Studio o n8n) y tengo acceso
+  - Tengo un ejemplo real de notas o lista, sin datos en rojo
+materiales:
+  - titulo: Plantilla de contrato de contexto
+    tipo: plantilla
+    url: /recursos/plantillas/contrato-de-contexto.txt
+    para_que: La llenas en el paso 2, una vez por cada especialista.
+  - titulo: Semáforo de datos de la Academia
+    tipo: guia
+    url: /recursos/semaforo-datos.txt
+    para_que: Para revisar el ejemplo que vas a usar.
+entrega:
+  instruccion: Sube tus dos contratos de contexto y una captura con los mensajes que generó la cadena.
+  tipo: imagen
+  pregunta:
+    texto: ¿Cuántos minutos por semana te ahorraría esta cadena?
+    tipo: numero
+para_aprender_mas:
+  - titulo: Ventanas de contexto (documentación de Claude)
+    tipo: guia
+    url: https://platform.claude.com/docs/es/build-with-claude/context-windows
+    duracion_min: 10
+  - titulo: Repetir pasos para cada elemento de una lista en Workspace Studio
+    tipo: guia
+    url: https://workspaceupdates.googleblog.com/2026/06/introducing-ability-to-loop-over-list-of-items-in-Workspace-Studio.html
+    idioma: en
+    duracion_min: 5
+  - titulo: Guía de inicios y pasos en Workspace Studio
+    tipo: guia
+    url: https://support.google.com/workspace-studio/answer/16765661?hl=es
+    duracion_min: 10
+---
+
+{/* VERIFICAR al grabar: en Studio, los nombres en español de «Start manually», «Ask Gemini»
+    (con «Response format» en lista), «Repeat for each» y el paso para crear un borrador en
+    Gmail. En n8n, los nombres de los nodos de la plantilla. */}
+
+<Paso id="elegir-proceso" titulo="Elige el proceso que vas a encadenar">
+  Busca un trabajo con esta forma: **de un documento sale una lista, y por cada ítem de la
+  lista hay que hacer algo**. Los ejemplos de tu área, arriba, siguen ese patrón.
+
+  Escribe el proceso en dos pasos: qué saca el primer especialista y qué hace el segundo con
+  cada ítem.
+
+  <DeberiasVer>Dos frases. Por ejemplo: "El extractor saca las tareas con responsable y fecha" y "El redactor escribe un correo por cada tarea".</DeberiasVer>
+</Paso>
+
+<Paso id="contratos" titulo="Escribe el contrato de contexto de cada especialista">
+  Llena la plantilla de contrato una vez por especialista. Lo más importante es la sección
+  **NO RECIBE**: el redactor no necesita las notas completas, solo la tarea, el responsable
+  y la fecha de cada ítem.
+
+  <Recurso titulo="Plantilla de contrato de contexto" tipo="plantilla" url="/recursos/plantillas/contrato-de-contexto.txt" />
+  <Ojo>Si dudas de si un dato hace falta, déjalo afuera. Lo agregas después si el resultado lo pide; al revés cuesta más darse cuenta.</Ojo>
+  <DeberiasVer>Dos contratos llenos. La salida del extractor coincide exactamente con lo que recibe el redactor.</DeberiasVer>
+</Paso>
+
+<Camino id="google">
+
+<Paso id="g-extractor" titulo="Arma el extractor en Workspace Studio">
+  Crea un flujo nuevo en studio.workspace.google.com con el inicio «Iniciar manualmente» y una
+  entrada de texto llamada "Notas".
+
+  Agrega un paso «Preguntar a Gemini». En la configuración de formato de respuesta elige
+  **Lista**, y pídele que saque cada ítem con los campos de tu contrato, uno por línea.
+
+  <Ojo>Si dejas el formato de respuesta en texto, el paso siguiente no puede recorrer los ítems uno por uno.</Ojo>
+  <DeberiasVer>Un flujo con el inicio manual y el paso de Gemini configurado para responder en formato de lista.</DeberiasVer>
+</Paso>
+
+<Paso id="g-repetir" titulo="Agrega el redactor dentro de «Repetir para cada»">
+  Agrega el paso «Repetir para cada» sobre la lista del extractor. Adentro agrega
+  «Preguntar a un Gem» con tu Gem redactor (o crea uno con el contrato del paso 2), y pásale
+  **solo el ítem actual**, no las notas.
+
+  Después, todavía adentro del bucle, agrega un paso que cree un borrador en Gmail con lo que
+  escribió el redactor.
+
+  <Media src="/media/a1/studio-bucle.mp4" descripcion="Flujo de Workspace Studio con el paso Repetir para cada y, adentro, el Gem redactor y el borrador de Gmail" />
+  <DeberiasVer>Un bucle con dos pasos adentro: el Gem redactor y el borrador de Gmail. El Gem recibe la variable del ítem, no las notas.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Camino id="n8n">
+
+<Paso id="n-plantilla" titulo="Duplica la plantilla y elige el modelo">
+  En el n8n de la Academia, duplica el flujo «A1 · Cadena de especialistas» y renómbralo con
+  tu área y tu nombre. En los nodos de modelo, elige en la lista el modelo que vas a usar:
+  Gemini, Claude o GPT.
+
+  <Ojo>Usa los modelos económicos de la lista que dejó Ger. Para extraer y redactar no hace falta el más potente.</Ojo>
+  <DeberiasVer>Tu copia del flujo con cuatro nodos: entrada, extractor, «Loop Over Items» y redactor.</DeberiasVer>
+</Paso>
+
+<Paso id="n-contratos" titulo="Carga tus contratos en los dos agentes">
+  En el nodo del extractor, escribe en las instrucciones qué tiene que sacar y en qué
+  formato. Pide la salida estructurada, con un campo por dato.
+
+  En el nodo del redactor, usa como entrada **solo los campos del ítem** (arrástralos desde
+  el panel de entrada) y escribe en las instrucciones su contrato.
+
+  <Media src="/media/a1/n8n-campos.mp4" descripcion="Nodo del redactor en n8n recibiendo solo los campos tarea, responsable y fecha" />
+  <DeberiasVer>El redactor recibe tres o cuatro campos sueltos, no el texto completo de las notas.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Paso id="probar-contexto" titulo="Prueba la diferencia del contexto">
+  Corre la cadena con tu ejemplo real. Después haz una prueba más: cámbiale al redactor la
+  entrada y pásale **las notas completas** en vez del ítem. Compara los dos resultados.
+
+  <Ojo>Antes de correrla con el ejemplo real, reemplaza nombres de personas externas y cualquier dato en rojo del semáforo.</Ojo>
+  <DeberiasVer>Con el ítem solo, cada mensaje habla de una tarea. Con las notas completas, es común que los mensajes mezclen tareas o se alarguen. Esa diferencia es el valor del contrato.</DeberiasVer>
+</Paso>
+
+<SiAlgoFalla>
+  - **El bucle corre una sola vez:** el extractor no devolvió una lista. Revisa el formato de respuesta (Studio) o la salida estructurada (n8n).
+  - **El redactor inventa datos:** agrega a su contrato «Si falta un dato, escribe [FALTA]».
+  - **Salen correos duplicados:** el redactor quedó fuera del bucle y recibe toda la lista; muévelo adentro.
+</SiAlgoFalla>
+
+<ParaIrMasAlla>
+  Agrega un tercer especialista: un revisor que lea cada borrador y marque los que no
+  cumplen el formato. Escribe su contrato antes de construirlo.
+</ParaIrMasAlla>

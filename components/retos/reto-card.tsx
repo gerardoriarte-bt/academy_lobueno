@@ -70,7 +70,9 @@ export function RetoCard({
         <p className="mt-auto inline-flex items-start gap-2 border-t border-neutral-200 pt-3 text-sm font-medium text-neutral-900">
           {proximamente
             ? "Lo estamos preparando. Pronto podrás hacerlo."
-            : `Se abre al terminar${retoPrevio ? ` «${retoPrevio.titulo}»` : " el reto anterior"}.`}
+            : reto.recorrido === "ruta" && retoPrevio?.recorrido === "tronco-comun"
+              ? "Se abre al terminar el tronco común."
+              : `Se abre al terminar${retoPrevio ? ` «${retoPrevio.titulo}»` : " el reto anterior"}.`}
         </p>
       ) : (
         <div className="mt-auto pt-1">

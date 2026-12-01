@@ -26,7 +26,7 @@ export default async function CatalogoPage() {
       <header>
         <h1 className="text-3xl font-bold sm:text-4xl">Catálogo de retos</h1>
         <p className="mt-2 max-w-[70ch] text-lg text-neutral-700">
-          Cada reto dura entre 30 y 60 minutos y termina en algo que funciona. Los bloqueados te dicen
+          Cada reto dura entre 30 y 90 minutos y termina en algo que funciona. Los bloqueados te dicen
           qué falta para abrirlos.
         </p>
       </header>
