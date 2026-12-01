@@ -69,7 +69,7 @@ export function RetoCard({
         <EstadoBadge estado={estado} acento={acento} />
       </div>
 
-      <h3 className={cn("mt-3 text-xl font-bold leading-snug", bloqueado && "text-neutral-700")}>{reto.titulo}</h3>
+      <h3 className={cn("mt-3 text-2xl font-bold leading-tight", bloqueado && "text-neutral-700")}>{reto.titulo}</h3>
       <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-neutral-700">{reto.resumen}</p>
 
       <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Datos del reto">

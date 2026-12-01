@@ -1,12 +1,22 @@
 import type { Metadata } from "next";
-import { Inter, Space_Grotesk } from "next/font/google";
+import { Barlow_Condensed, Inter, Libre_Caslon_Text } from "next/font/google";
 import "./globals.css";
 import { NOMBRE_PLATAFORMA } from "@/lib/marca";
 
-const spaceGrotesk = Space_Grotesk({
+// Lo Bueno: Review Condensed (display), Messina Sans (texto) y RT Rondelle (editorial) son
+// comerciales; mientras no estén las licencias se usan sus fallbacks web del sistema de diseño.
+const barlowCondensed = Barlow_Condensed({
   subsets: ["latin"],
-  weight: ["500", "700"],
-  variable: "--font-space-grotesk",
+  weight: ["600", "700", "800"],
+  variable: "--font-barlow-condensed",
+  display: "swap",
+});
+
+const libreCaslon = Libre_Caslon_Text({
+  subsets: ["latin"],
+  weight: ["400"],
+  style: ["normal", "italic"],
+  variable: "--font-libre-caslon",
   display: "swap",
 });
 
@@ -24,7 +34,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es" className={`${spaceGrotesk.variable} ${inter.variable}`}>
+    <html lang="es" className={`${barlowCondensed.variable} ${libreCaslon.variable} ${inter.variable}`}>
       <body>{children}</body>
     </html>
   );

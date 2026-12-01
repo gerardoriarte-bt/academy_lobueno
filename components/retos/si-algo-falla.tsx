@@ -18,7 +18,7 @@ export function SiAlgoFalla({
   const [abierto, setAbierto] = useState(abiertoInicial);
   const avisar = useAviso();
   return (
-    <section id="si-algo-falla" className="rounded-card bg-accent-50 text-neutral-900">
+    <section id="si-algo-falla" className="rounded-card border border-neutral-300 bg-neutral-100 text-neutral-900">
       <h2>
         <button
           type="button"

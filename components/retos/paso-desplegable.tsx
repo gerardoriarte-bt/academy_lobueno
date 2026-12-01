@@ -124,7 +124,7 @@ export function PasoDesplegable({
             id={`${panelId}-ayuda`}
             role="region"
             aria-label="Ayuda para este paso"
-            className="rounded-card bg-accent-50 p-4 text-neutral-900"
+            className="rounded-card border border-neutral-300 bg-neutral-100 p-4 text-neutral-900"
           >
             {avisado ? (
               <p role="status" className="font-semibold">

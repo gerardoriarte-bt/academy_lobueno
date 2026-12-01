@@ -1,7 +1,8 @@
 # UX/UI · Academia IA
 
-Dirección: **sobria, editorial y tranquila.** Escala de grises para todo, un único naranja
-para decir "esto es lo siguiente que tienes que hacer". Quien entra no es técnico y está
+Dirección: **sistema de diseño Lo Bueno** (https://claude.ai/artifact/5EvFwJPrC6Ga4PspcB5Lni, desde el
+brandbook 11.06.24): prensa tradicional, monocromo con **un único acento rojo**, esquinas rectas, filetes
+de periódico. En la academia el rojo dice "esto es lo siguiente que tienes que hacer". Quien entra no es técnico y está
 ocupado: la interfaz tiene que bajarle la ansiedad, no impresionarlo.
 
 ## 1. Principios de UX
@@ -37,39 +38,26 @@ ocupado: la interfaz tiene que bajarle la ansiedad, no impresionarlo.
 
 ## 3. Color
 
-Contrastes calculados con la fórmula WCAG 2.1. **Ningún color fuera de esta tabla.**
+Paleta Lo Bueno mapeada a los tokens de la app (`app/globals.css`). Se conservan los nombres
+`neutral-*` y `accent-*`; los valores son los de la marca. Contrastes WCAG 2.1 medidos.
 
-### Neutros (escala zinc)
+| Token app | Token Lo Bueno | Hex | Uso | Contraste |
+|---|---|---|---|---|
+| `neutral-0` | `blanco-bright` | `#F4F5F0` | Papel: tarjetas y paneles | — |
+| `neutral-50` / `neutral-100` | `surface-alt` | `#E9E8E6` | Fondo de la app; chips de datos (gris ~90 %), hover | — |
+| `neutral-200` / `300` / `400` | `gris-northern-droplet` (`line`) | `#BABEBF` | Filetes y bordes; íconos decorativos. **Nunca texto** sobre claro | — |
+| `neutral-500` / `600` | `gris-oliva` | `#60635A` | Texto secundario | 5.59 papel · 5.0 surface-alt ✓ |
+| `neutral-700` | derivado ink/oliva | `#3D3E3B` | Texto de cuerpo largo | 9.83 ✓ |
+| `neutral-900` / `950` | `negro-neutro` (`ink`) | `#222223` | Texto principal, titulares, barra, bloques invertidos | 14.51 ✓ |
+| `accent-500` / `600` | `rojo-lobueno` | `#EF4323` | Acento gráfico: foco, borde «en curso», progreso, sello. **Texto solo ≥ 24 px** | 3.49 papel (no-texto ✓) |
+| `accent-700` | rojo profundo (derivado) | `#B8321A` | **Botón principal** (texto papel) y texto en rojo | 5.46 ✓ |
+| `accent-800` | rojo profundo hover | `#9A2A15` | Hover del principal; texto sobre tintes | 7.06 ✓ |
+| `accent-50` / `100` | tintes del rojo | `#FCE9E5` / `#F9D3CB` | Solo el callout «Ojo» | — |
 
-| Token | Hex | Uso | Contraste |
-|---|---|---|---|
-| `neutral-0` | `#FFFFFF` | Superficie de tarjetas y paneles | — |
-| `neutral-50` | `#FAFAFA` | Fondo de la app | — |
-| `neutral-100` | `#F4F4F5` | Chips, fondo de bloques secundarios, pista de la barra de progreso | — |
-| `neutral-200` | `#E4E4E7` | Bordes por defecto | — |
-| `neutral-300` | `#D4D4D8` | Bordes fuertes, bordes de inputs, bordes punteados de bloqueado | — |
-| `neutral-400` | `#A1A1AA` | Íconos decorativos. **Nunca texto** sobre fondo claro | 2.56:1 sobre blanco ✗ |
-| `neutral-500` | `#71717A` | Texto secundario **solo** sobre `0` o `50` | 4.83 / 4.63 ✓ |
-| `neutral-600` | `#52525B` | Texto secundario sobre `neutral-100` | 7.03 ✓ |
-| `neutral-700` | `#3F3F46` | Texto de cuerpo largo | 10.44 ✓ |
-| `neutral-900` | `#18181B` | Texto principal, títulos | 17.72 ✓ |
-| `neutral-950` | `#09090B` | Barra de navegación, texto sobre naranja | 19.9 ✓ |
-
-### Acento naranja
-
-| Token | Hex | Uso | Contraste |
-|---|---|---|---|
-| `accent-50` | `#FFF7ED` | Fondo de resaltado ("estás aquí", callout de ayuda) | — |
-| `accent-100` | `#FFEDD5` | Fondo de chip activo | — |
-| `accent-500` | `#F97316` | **Relleno del botón primario**, con texto `neutral-950` | 7.1:1 ✓ |
-| `accent-600` | `#EA580C` | Barra de progreso (sobre pista `neutral-100`), anillo de foco, borde de tarjeta activa | 3.24:1 sobre `neutral-100` ✓ (no-texto) |
-| `accent-700` | `#C2410C` | **Texto y links en naranja** | 5.18:1 sobre blanco ✓ |
-| `accent-800` | `#9A3412` | Hover de links; texto sobre `accent-50` | 6.88:1 ✓ |
-
-**Reglas del naranja**
-- `accent-500` nunca como color de texto ni de ícono informativo (2.8:1 sobre blanco).
-- Máximo 2 apariciones del naranja por vista: el CTA principal + el progreso o el foco.
-- Barra de progreso: relleno `accent-600` sobre pista `neutral-100`, siempre con el número en texto.
+Reglas:
+- **Un solo rojo por pantalla:** el botón principal («lo próximo»). El resto es negro, gris y papel.
+- El `rojo-lobueno` puro no lleva texto chico (3.5:1); para texto y botones se usa `accent-700`.
+- Fotografía, si la hay: blanco y negro. El rojo nunca va en la foto.
 
 ### Estados (sin sumar colores)
 
@@ -79,19 +67,27 @@ Contrastes calculados con la fórmula WCAG 2.1. **Ningún color fuera de esta ta
 | En curso | Borde `accent-600` 2px + etiqueta "En curso" en `accent-700` |
 | Disponible | Borde `neutral-200` + botón "Empezar" |
 | Bloqueado | Fondo `neutral-50`, borde punteado `neutral-300`, ícono candado + texto "Se abre al terminar…" |
-| Error de formulario | Único rojo permitido: `#B91C1C` (6.47:1), con ícono de alerta y texto |
+| Error de formulario | `error` = `#B8321A` (5.46:1), siempre con ícono de alerta y texto |
 
 ## 4. Tipografía
 
-- **Titulares:** Space Grotesk 500/700. **Interfaz y cuerpo:** Inter 400/500/600.
-- Escala (px): 12 · 14 · 16 · 18 · 20 · 24 · 30 · 36 · 48. Cuerpo mínimo 16.
-- Interlineado: 1.5 en cuerpo, 1.15 en titulares. Largo de línea máximo: 70 caracteres.
-- Números de progreso con `font-variant-numeric: tabular-nums`.
+| Rol | Fuente Lo Bueno | Fallback web en uso | Dónde |
+|---|---|---|---|
+| Display | Review Condensed Bold / Poster Heavy | Barlow Condensed 600–800 | h1, h2, h3; portada en MAYÚSCULAS, interlineado 0.95 |
+| Texto | Messina Sans Book | Inter 400–600 | Interfaz y cuerpo |
+| Editorial | RT Rondelle | Libre Caslon Text | Citas (disponible como `font-editorial`) |
+
+- Las fuentes oficiales son comerciales: si llegan las licencias, se agregan como archivos locales y
+  las pilas de `globals.css` las toman primero.
+- Antetítulos y folios: MAYÚSCULAS con tracking 0.08em, 11–13 px.
+- Escala (px): 12 · 14 · 16 · 18 · 20 · 24 · 30 · 36 · 48 · 60. Cuerpo mínimo 16. Largo de línea máximo 70 caracteres.
+- Voz de marca en titulares: **«Lo bueno de [X] es que [Y].»** (portada del inicio).
 
 ## 5. Espacio, forma y profundidad
 
 - Base 4 px, grilla de 8. Padding de tarjeta 20 a 28 px.
-- Radios: 8 inputs y botones · 12 pasos y tarjetas · 16 bloques grandes · píldora en chips.
+- Radios: **esquinas rectas** (`radius-none`) en tarjetas y bloques; 2 px (`radius-sm`) en botones, inputs y chips. Círculos solo para el sello y los números de paso.
+- Filetes de periódico: bordes de 1 px en `line`; filete grueso de 3 px en `ink` para encabezar bloques.
 - **Bordes en lugar de sombras.** Sombra solo en popovers, menús y modales.
 - Contenedor máximo 1440 px (padding 16 · 24 · 40 px), para aprovechar pantallas anchas; el
   texto corrido sigue limitado a 70 caracteres. Catálogo: 1, 2 o 3 columnas según el ancho.
@@ -135,5 +131,7 @@ vista, texto `neutral-400`, rankings o puntos, confeti, modales para cosas que c
 
 ## Marca
 
-Nombre de la plataforma: **Academy LoBueno** (constante en `lib/marca.ts`). Logo: `public/LobuenoLogo.png`
-(gris oscuro sobre transparente; sobre la barra `neutral-950` se invierte a blanco). Componente `components/shell/marca.tsx`.
+Nombre de la plataforma: **Academy LoBueno** (constante en `lib/marca.ts`). Vectores oficiales del sistema
+de diseño en `public/marca/`: logotipo (`lobueno-logotipo.svg`, `-claro.svg` sobre `negro-neutro`) y sello
+(`lobueno-sello.svg`, `-claro.svg`). Componente `components/shell/marca.tsx`. Aire mínimo alrededor del
+logotipo: 64 px en piezas de marca; en la barra de la app se respeta el alto de 44 px.

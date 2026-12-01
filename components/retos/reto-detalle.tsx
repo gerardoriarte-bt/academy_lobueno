@@ -297,7 +297,7 @@ export function RetoDetalle({
           />
         </section>
         <EntregaPanel retoSlug={reto.slug} entrega={reto.entrega} vigente={entrega} siguiente={siguiente} />
-        <section aria-labelledby="ayuda-titulo" className="rounded-card bg-accent-50 p-5 text-neutral-900">
+        <section aria-labelledby="ayuda-titulo" className="rounded-card border-t-[3px] border-neutral-900 bg-neutral-100 p-5 text-neutral-900">
           <h2 id="ayuda-titulo" className="flex items-center gap-2 text-lg font-bold">
             <Icon as={LifeBuoy} />
             Ayuda

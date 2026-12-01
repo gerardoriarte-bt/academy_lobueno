@@ -7,29 +7,32 @@
 @theme {
   --color-*: initial;
 
-  --color-neutral-0: #ffffff;
-  --color-neutral-50: #fafafa;
-  --color-neutral-100: #f4f4f5;
-  --color-neutral-200: #e4e4e7;
-  --color-neutral-300: #d4d4d8;
-  --color-neutral-400: #a1a1aa; /* solo íconos decorativos y bordes, nunca texto */
-  --color-neutral-500: #71717a;
-  --color-neutral-600: #52525b;
-  --color-neutral-700: #3f3f46;
-  --color-neutral-900: #18181b;
-  --color-neutral-950: #09090b;
+  /* Sistema de diseño Lo Bueno (brandbook 11.06.24). Monocromo con un único acento rojo.
+     Los nombres neutral-* / accent-* se conservan para no tocar cada componente. */
+  --color-neutral-0: #f4f5f0; /* blanco-bright: papel de la marca (tarjetas, paneles) */
+  --color-neutral-50: #e9e8e6; /* surface-alt: fondo de la app, como las láminas del brandbook */
+  --color-neutral-100: #e9e8e6; /* chips de datos, hover, bloques secundarios (gris ~90 %) */
+  --color-neutral-200: #babebf; /* line · gris-northern-droplet: filetes y bordes */
+  --color-neutral-300: #babebf; /* bordes fuertes e inputs */
+  --color-neutral-400: #babebf; /* solo íconos decorativos, nunca texto */
+  --color-neutral-500: #60635a; /* gris-oliva: texto secundario (5.6:1 papel · 5.0:1 surface-alt) */
+  --color-neutral-600: #60635a; /* gris-oliva sobre chips */
+  --color-neutral-700: #3d3e3b; /* texto de cuerpo largo (derivado ink/oliva, 9.8:1) */
+  --color-neutral-900: #222223; /* ink · negro-neutro: texto principal y titulares (14.5:1) */
+  --color-neutral-950: #222223; /* negro-neutro: barra, bloques invertidos */
 
-  --color-accent-50: #fff7ed;
-  --color-accent-100: #ffedd5;
-  --color-accent-500: #f97316; /* solo relleno del botón primario */
-  --color-accent-600: #ea580c;
-  --color-accent-700: #c2410c;
-  --color-accent-800: #9a3412;
+  --color-accent-50: #fce9e5; /* tinte del rojo para callouts */
+  --color-accent-100: #f9d3cb;
+  --color-accent-500: #ef4323; /* rojo-lobueno: acento gráfico (filetes, progreso, sello); texto solo ≥24px */
+  --color-accent-600: #ef4323; /* foco y bordes de acento (3.5:1 sobre papel, válido para no-texto) */
+  --color-accent-700: #b8321a; /* rojo profundo: botón principal y texto en rojo (5.5:1 sobre papel) */
+  --color-accent-800: #9a2a15; /* hover del botón principal y texto rojo sobre tintes (6.6:1) */
 
-  --color-error: #b91c1c;
+  --color-error: #b8321a;
 
-  --font-display: var(--font-space-grotesk), system-ui, sans-serif;
-  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: "Review Condensed", var(--font-barlow-condensed), "Arial Narrow", sans-serif;
+  --font-sans: "Messina Sans", var(--font-inter), system-ui, sans-serif;
+  --font-editorial: "RT Rondelle", var(--font-libre-caslon), Georgia, serif;
 
   /* Escala §4: 12 14 16 18 20 24 30 36 48 */
   --text-xs: 0.75rem;
@@ -44,10 +47,11 @@
 
   /* Radios §5 */
   --radius-*: initial;
-  --radius-input: 8px;
-  --radius-card: 12px;
-  --radius-block: 16px;
-  --radius-pill: 9999px;
+  --radius-input: 2px; /* radius-sm: botones e inputs, apenas suavizados */
+  --radius-card: 0; /* radius-none: la marca es de esquinas rectas */
+  --radius-block: 0;
+  --radius-pill: 2px; /* chips y barras: rectos como el resto */
+  --radius-full: 9999px; /* solo círculos (sello, números de paso) */
 
   /* Sombras: solo popovers */
   --shadow-*: initial;
@@ -75,7 +79,8 @@ body {
   h2,
   h3 {
     font-family: var(--font-display);
-    line-height: 1.15;
+    font-weight: 700;
+    line-height: 1.05;
     color: var(--color-neutral-900);
   }
 }

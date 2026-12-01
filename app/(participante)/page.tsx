@@ -82,19 +82,28 @@ export default async function InicioPage() {
 
   return (
     <div className="space-y-14 sm:space-y-20">
-      {/* ── Portada: una sola acción principal (el botón naranja) ── */}
+      {/* ── Portada estilo póster Lo Bueno: una sola acción principal (el único rojo) ── */}
       <section
         aria-labelledby="inicio-titulo"
         className="overflow-hidden rounded-block bg-neutral-950 text-neutral-0"
       >
         <div className="grid gap-10 p-6 sm:p-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-14 lg:p-14">
           <div className="flex flex-col justify-center">
-            <p className="text-sm font-semibold uppercase tracking-wide text-neutral-300">Hola, {nombre}</p>
-            <h1 id="inicio-titulo" className="mt-3 font-display text-4xl font-bold leading-tight text-neutral-0 sm:text-5xl">
+            <div className="flex items-center gap-3 border-b border-neutral-500 pb-3">
+              {/* eslint-disable-next-line @next/next/no-img-element -- sello vectorial decorativo */}
+              <img src="/marca/lobueno-sello-claro.svg" alt="" aria-hidden="true" className="size-10" />
+              <p className="text-xs font-semibold uppercase tracking-[0.08em] text-neutral-300">
+                Academy LoBueno · Hola, {nombre}
+              </p>
+            </div>
+            <h1
+              id="inicio-titulo"
+              className="mt-6 font-display text-5xl font-extrabold uppercase leading-[0.95] text-neutral-0 sm:text-6xl"
+            >
               {troncoTerminado ? (
-                <>Ya tienes la base. Ahora elige hacia dónde crecer.</>
+                <>Lo bueno de tener la base es que ahora eliges hacia dónde crecer.</>
               ) : (
-                <>Aprende IA haciendo cosas que usas el lunes.</>
+                <>Lo bueno de la IA es que trabaja para ti.</>
               )}
             </h1>
             <p className="mt-4 max-w-[60ch] text-lg text-neutral-300">
@@ -198,7 +207,7 @@ export default async function InicioPage() {
                 <Icon as={p.icono} />
               </span>
               <div>
-                <h3 className="text-lg font-bold">
+                <h3 className="text-xl font-bold">
                   <span className="tabular text-neutral-500">{i + 1}. </span>
                   {p.titulo}
                 </h3>
@@ -360,7 +369,7 @@ function EtapaCamino({
         </span>
         <EstadoBadge estado={estado} acento={false} />
       </div>
-      <h3 className="text-lg font-bold">
+      <h3 className="text-xl font-bold">
         <span className="sr-only">Reto {numero}: </span>
         {reto.titulo}
       </h3>
