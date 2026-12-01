@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { EncuestaLayout } from "@/components/encuesta/encuesta-layout";
 import { ResultadoNivelacion } from "@/components/encuesta/resultado-nivelacion";
 import { Button } from "@/components/ui/button";
-import { MAX_TEXTO_P10, PREGUNTAS, type PreguntaNivelacion } from "@/lib/nivelacion/cuestionario";
+import { MAX_TEXTO, PREGUNTAS, type PreguntaNivelacion } from "@/lib/nivelacion/cuestionario";
 import { cn } from "@/lib/utils";
 
 type Valores = Record<string, string[]>;
@@ -28,7 +28,10 @@ export function NivelacionClient({ primerReto }: { primerReto: { slug: string; t
   const total = PREGUNTAS.length;
   const pregunta = PREGUNTAS[indice];
   const actual = valores[pregunta.id] ?? [];
-  const contestada = actual.length > 0 && actual.some((x) => x.trim() !== "");
+  const contestada =
+    pregunta.tipo === "grilla"
+      ? (pregunta.filas ?? []).every((f) => (valores[`${pregunta.id}:${f.id}`] ?? [])[0])
+      : actual.length > 0 && actual.some((x) => x.trim() !== "");
   const ultima = indice === total - 1;
 
   function moverFoco() {
@@ -41,10 +44,12 @@ export function NivelacionClient({ primerReto }: { primerReto: { slug: string; t
     setEnviando(true);
     setError(null);
     try {
-      const respuestas: Record<string, string | string[]> = {};
+      const respuestas: Record<string, string | string[] | Record<string, string>> = {};
       for (const p of PREGUNTAS) {
         const v = valores[p.id] ?? [];
-        if (p.tipo === "multiple") respuestas[p.id] = v;
+        if (p.tipo === "grilla") {
+          respuestas[p.id] = Object.fromEntries((p.filas ?? []).map((f) => [f.id, (valores[`${p.id}:${f.id}`] ?? [])[0] ?? ""]));
+        } else if (p.tipo === "multiple") respuestas[p.id] = v;
         else if (p.tipo === "texto") {
           if (v[0]?.trim()) respuestas[p.id] = v[0];
         } else respuestas[p.id] = v[0] ?? "";
@@ -92,7 +97,8 @@ export function NivelacionClient({ primerReto }: { primerReto: { slug: string; t
         key={pregunta.id}
         pregunta={pregunta}
         valor={actual}
-        onCambio={(v) => setValores((r) => ({ ...r, [pregunta.id]: v }))}
+        valores={valores}
+        onCambio={(v, clave = pregunta.id) => setValores((r) => ({ ...r, [clave]: v }))}
         refTitulo={foco}
       />
       {error && (
@@ -112,12 +118,14 @@ export function NivelacionClient({ primerReto }: { primerReto: { slug: string; t
 function Pregunta({
   pregunta,
   valor,
+  valores,
   onCambio,
   refTitulo,
 }: {
   pregunta: PreguntaNivelacion;
   valor: string[];
-  onCambio: (v: string[]) => void;
+  valores: Valores;
+  onCambio: (v: string[], clave?: string) => void;
   refTitulo: React.RefObject<HTMLHeadingElement | null>;
 }) {
   const textoId = `${pregunta.id}-texto`;
@@ -126,6 +134,49 @@ function Pregunta({
       {pregunta.texto}
     </h2>
   );
+
+  if (pregunta.tipo === "grilla") {
+    return (
+      <div>
+        {pregunta.nota && (
+          <p className="mb-4 rounded-input border border-neutral-300 bg-neutral-50 p-3 text-neutral-900">{pregunta.nota}</p>
+        )}
+        {encabezado}
+        <p className="mt-2 text-sm text-neutral-700">Elige una opción en cada herramienta.</p>
+        <div className="mt-4 space-y-4">
+          {pregunta.filas?.map((fila) => {
+            const elegida = (valores[`${pregunta.id}:${fila.id}`] ?? [])[0];
+            return (
+              <fieldset key={fila.id}>
+                <legend className="mb-1 font-semibold text-neutral-900">{fila.texto}</legend>
+                <div className="grid gap-2 sm:grid-cols-3">
+                  {pregunta.columnas?.map((col) => (
+                    <label
+                      key={col.id}
+                      className={cn(
+                        "flex min-h-12 cursor-pointer items-center gap-3 rounded-input border px-3 py-2 transition-colors duration-150 ease-out has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent-600",
+                        elegida === col.id ? "border-neutral-950 bg-neutral-100" : "border-neutral-300 bg-neutral-0 hover:bg-neutral-50",
+                      )}
+                    >
+                      <input
+                        type="radio"
+                        name={`${pregunta.id}-${fila.id}`}
+                        value={col.id}
+                        checked={elegida === col.id}
+                        onChange={() => onCambio([col.id], `${pregunta.id}:${fila.id}`)}
+                        className="size-5 accent-neutral-900"
+                      />
+                      <span>{col.texto}</span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
 
   if (pregunta.tipo === "texto") {
     return (
@@ -137,7 +188,7 @@ function Pregunta({
         <textarea
           id={textoId}
           rows={5}
-          maxLength={MAX_TEXTO_P10}
+          maxLength={MAX_TEXTO}
           value={valor[0] ?? ""}
           onChange={(e) => onCambio([e.target.value])}
           className="w-full rounded-input border border-neutral-300 bg-neutral-0 p-3 text-neutral-900"
@@ -147,17 +198,11 @@ function Pregunta({
   }
 
   const multiple = pregunta.tipo === "multiple";
-  const escala = pregunta.tipo === "escala";
   return (
     <fieldset>
       <legend className="w-full">{encabezado}</legend>
       {multiple && <p className="mt-2 text-sm text-neutral-700">Puedes marcar varias o ninguna.</p>}
-      {escala && pregunta.escala && (
-        <p className="mt-2 text-sm text-neutral-700">
-          Elige de 1 ({pregunta.escala.min.toLowerCase()}) a 5 ({pregunta.escala.max.toLowerCase()}).
-        </p>
-      )}
-      <div className={cn("mt-4 gap-2", escala ? "grid grid-cols-5" : "grid")}>
+      <div className="mt-4 grid gap-2">
         {pregunta.opciones?.map((op) => {
           const marcada = valor.includes(op.id);
           return (
@@ -165,7 +210,6 @@ function Pregunta({
               key={op.id}
               className={cn(
                 "flex min-h-12 cursor-pointer items-center gap-3 rounded-input border px-4 py-2 transition-colors duration-150 ease-out has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent-600",
-                escala && "justify-center",
                 marcada ? "border-neutral-950 bg-neutral-100" : "border-neutral-300 bg-neutral-0 hover:bg-neutral-50",
               )}
             >
@@ -178,19 +222,13 @@ function Pregunta({
                   if (multiple) onCambio(e.target.checked ? [...valor, op.id] : valor.filter((x) => x !== op.id));
                   else onCambio([op.id]);
                 }}
-                className={cn("size-5 accent-neutral-900", escala && "sr-only")}
+                className="size-5 accent-neutral-900"
               />
-              <span className={cn(escala && "font-semibold tabular")}>{op.texto}</span>
+              <span>{op.texto}</span>
             </label>
           );
         })}
       </div>
-      {escala && pregunta.escala && (
-        <div className="mt-2 flex justify-between text-sm text-neutral-700" aria-hidden="true">
-          <span>1 · {pregunta.escala.min}</span>
-          <span>5 · {pregunta.escala.max}</span>
-        </div>
-      )}
     </fieldset>
   );
 }

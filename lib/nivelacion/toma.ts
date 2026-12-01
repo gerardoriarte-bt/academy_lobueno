@@ -3,14 +3,14 @@ import { getDb, type Db } from "../../db/index.ts";
 import { nivelacionTomas } from "../../db/schema.ts";
 import { AREAS, type Area } from "../content/taxonomia.ts";
 import { registrarEvento } from "../events/index.ts";
-import { CUESTIONARIO_VERSION, type Respuestas } from "./cuestionario.ts";
+import { CUESTIONARIO_VERSION, type Respuestas, type ValorRespuesta } from "./cuestionario.ts";
 import { calcularNivel, SCORING_VERSION, type Nivel } from "./score.ts";
 
 export type Toma = {
   id: string;
   userId: string;
   toma: number;
-  respuestas: Record<string, string | string[]>;
+  respuestas: Record<string, ValorRespuesta>;
   cuestionarioVersion: string;
   scoringVersion: string;
   nivel: Nivel;
@@ -28,9 +28,9 @@ const aToma = (f: Fila): Toma => ({
   area: (AREAS as readonly string[]).includes(f.area ?? "") ? (f.area as Area) : null,
 });
 
-/** D8: P1 → área de la taxonomía; «Otra» no tiene rama (nulo). */
-export function areaDeP1(p1: string | undefined): Area | null {
-  return (AREAS as readonly string[]).includes(p1 ?? "") ? (p1 as Area) : null;
+/** D8: E1 → área de la taxonomía; «Otra» no tiene rama (nulo). */
+export function areaDeE1(e1: string | undefined): Area | null {
+  return (AREAS as readonly string[]).includes(e1 ?? "") ? (e1 as Area) : null;
 }
 
 /** La toma 1 de una persona (la línea base), o null si todavía no la ha hecho. */
@@ -52,7 +52,7 @@ export async function tieneToma1(userId: string, db: Db = getDb()): Promise<bool
 }
 
 /**
- * Área de la persona (D8, D12): sale de P1 de su toma MÁS RECIENTE. Nulo si no ha respondido o si
+ * Área de la persona (D8, D12): sale de E1 de su toma MÁS RECIENTE. Nulo si no ha respondido o si
  * eligió «Otra». Solo sirve para destacar rutas y ejemplos recomendados: no limita nada (D12).
  */
 export async function areaDe(userId: string, db: Db = getDb()): Promise<Area | null> {
@@ -62,7 +62,7 @@ export async function areaDe(userId: string, db: Db = getDb()): Promise<Area | n
     .where(eq(nivelacionTomas.userId, userId))
     .orderBy(desc(nivelacionTomas.toma))
     .limit(1);
-  return fila ? areaDeP1(fila.area ?? undefined) : null;
+  return fila ? areaDeE1(fila.area ?? undefined) : null;
 }
 
 export type ResultadoToma = { toma: Toma; creada: boolean };
@@ -88,13 +88,13 @@ export async function registrarToma1(
       .values({
         userId,
         toma: 1,
-        respuestas: respuestas as unknown as Record<string, string | string[]>,
+        respuestas: respuestas as unknown as Record<string, ValorRespuesta>,
         cuestionarioVersion: CUESTIONARIO_VERSION,
         scoringVersion: SCORING_VERSION,
         nivel,
         uso,
         criterio,
-        area: areaDeP1(respuestas.P1),
+        area: areaDeE1(respuestas.E1),
       })
       .onConflictDoNothing({ target: [nivelacionTomas.userId, nivelacionTomas.toma] })
       .returning();
@@ -107,7 +107,7 @@ export async function registrarToma1(
       {
         tipo: "nivelacion_completada",
         userId,
-        // No va el texto libre (P10) ni las respuestas: solo lo que pide docs/admin-metricas.md §4.
+        // No va el texto libre (E16) ni las respuestas: solo lo que pide docs/admin-metricas.md §4.
         props: { toma: 1, nivel, uso, criterio },
         idempotencyKey: `nivelacion_completada:${userId}:1`,
       },
