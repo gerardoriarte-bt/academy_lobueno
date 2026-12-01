@@ -8,7 +8,7 @@ import { GlosarioProvider } from "@/components/ui/glosario";
 import { RichText } from "@/components/ui/rich-text";
 import { CATEGORIA_LABEL, NIVEL_LABEL } from "@/lib/content/taxonomia";
 import type { Glosario, RetoMeta } from "@/lib/content/tipos";
-import { CONTACTO_GER } from "@/lib/contacto";
+import { NOMBRE_CONTACTO } from "@/lib/contacto";
 import { AvisoContext, enviarJson, type Aviso } from "./contexto-reto";
 import { EntregaPanel } from "./entrega-panel";
 import { PasoDesplegable } from "./paso-desplegable";
@@ -28,7 +28,10 @@ export function RetoDetalle({
   pasosHechosIniciales,
   entregaEnviada,
   siguiente,
+  correoContacto,
 }: {
+  /** Correo de contacto (lo lee el servidor de CONTACTO_ACCESO_EMAIL); null si no está configurado. */
+  correoContacto: string | null;
   reto: RetoMeta;
   entregaEnviada: boolean;
   /** Reto que se abre al entregar (N+1 publicado del mismo recorrido). */
@@ -171,6 +174,7 @@ export function RetoDetalle({
               <PasoDesplegable
                 key={paso.id}
                 retoSlug={reto.slug}
+                correoContacto={correoContacto}
                 paso={paso}
                 numero={i + 1}
                 total={total}
@@ -226,10 +230,15 @@ export function RetoDetalle({
             Ayuda
           </h2>
           <p className="mt-2">
-            Si algo no sale, abre «Me trabé» en el paso o escríbele a {CONTACTO_GER.nombre}:{" "}
-            <a href={`mailto:${CONTACTO_GER.correo}`} className="font-medium underline underline-offset-2">
-              {CONTACTO_GER.correo}
-            </a>
+            Si algo no sale, abre «Me trabé» en el paso o avísale a {NOMBRE_CONTACTO}
+            {correoContacto && (
+              <>
+                :{" "}
+                <a href={`mailto:${correoContacto}`} className="font-medium underline underline-offset-2">
+                  {correoContacto}
+                </a>
+              </>
+            )}
             .
           </p>
           <p className="mt-2 text-sm text-neutral-700">

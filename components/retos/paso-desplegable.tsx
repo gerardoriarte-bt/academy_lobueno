@@ -4,7 +4,7 @@ import { Check, ChevronDown, LifeBuoy } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
-import { CONTACTO_GER } from "@/lib/contacto";
+import { NOMBRE_CONTACTO } from "@/lib/contacto";
 import { MOTIVOS_ME_TRABE, MOTIVO_LABEL, MAX_TEXTO_ME_TRABE } from "@/lib/ayuda/motivos";
 import { cn } from "@/lib/utils";
 import { enviarJson } from "./contexto-reto";
@@ -15,6 +15,7 @@ import { enviarJson } from "./contexto-reto";
  */
 export function PasoDesplegable({
   retoSlug,
+  correoContacto,
   paso,
   numero,
   total,
@@ -26,6 +27,7 @@ export function PasoDesplegable({
   onDesmarcar,
 }: {
   retoSlug: string;
+  correoContacto: string | null;
   /** `contenido` es el MDX del paso ya renderizado en el servidor. */
   paso: { id: string; titulo: string; contenido: React.ReactNode };
   numero: number;
@@ -126,7 +128,7 @@ export function PasoDesplegable({
           >
             {avisado ? (
               <p role="status" className="font-semibold">
-                Listo. Le avisamos a {CONTACTO_GER.nombre} que te trabaste en este paso.
+                Listo. Le avisamos a {NOMBRE_CONTACTO} que te trabaste en este paso.
               </p>
             ) : (
               <form onSubmit={enviarMeTrabe} className="space-y-3">
@@ -162,7 +164,7 @@ export function PasoDesplegable({
                   />
                 </div>
                 <Button type="submit" variant="secondary" disabled={!motivo || enviando}>
-                  Avisarle a {CONTACTO_GER.nombre}
+                  Avisarle a {NOMBRE_CONTACTO}
                 </Button>
                 {errorAyuda && (
                   <p role="alert" className="text-sm font-medium text-error">
@@ -180,10 +182,15 @@ export function PasoDesplegable({
                 .
               </li>
               <li>
-                Si sigue igual, escríbele a {CONTACTO_GER.nombre} a{" "}
-                <a href={`mailto:${CONTACTO_GER.correo}`} className="font-medium underline underline-offset-2">
-                  {CONTACTO_GER.correo}
-                </a>{" "}
+                Si sigue igual, avísale a {NOMBRE_CONTACTO}
+                {correoContacto && (
+                  <>
+                    {" "}a{" "}
+                    <a href={`mailto:${correoContacto}`} className="font-medium underline underline-offset-2">
+                      {correoContacto}
+                    </a>
+                  </>
+                )}{" "}
                 y cuéntale en qué paso estás.
               </li>
             </ol>

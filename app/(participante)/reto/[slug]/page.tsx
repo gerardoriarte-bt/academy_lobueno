@@ -9,7 +9,7 @@ import { ErrorMessage } from "@/components/ui/error-message";
 import { getGlosario, getReto, getRetos } from "@/lib/content/retos";
 import { aMeta } from "@/lib/content/tipos";
 import { requireUsuario } from "@/lib/auth/dal";
-import { CONTACTO_GER } from "@/lib/contacto";
+import { NOMBRE_CONTACTO, correoContacto } from "@/lib/contacto";
 import { entregaVigente } from "@/lib/entregas";
 import { pasosHechos } from "@/lib/progress";
 import { puedeAbrir } from "@/lib/unlock";
@@ -30,6 +30,7 @@ export default async function RetoPage({ params }: PageProps<"/reto/[slug]">) {
   if (!completo) notFound();
 
   const usuario = await requireUsuario();
+  const correo = correoContacto();
   const retos = getRetos().map(aMeta);
   const reto = aMeta(completo);
   // I4: el gate se decide AQUÍ, en el servidor, con la base. El candado del catálogo solo lo refleja.
@@ -52,10 +53,15 @@ export default async function RetoPage({ params }: PageProps<"/reto/[slug]">) {
           queHacer="Sigue con el reto que tienes en curso. Cuando este se abra, lo verás en el catálogo."
           aQuien={
             <>
-              Si tienes dudas, escríbele a {CONTACTO_GER.nombre}:{" "}
-              <a href={`mailto:${CONTACTO_GER.correo}`} className="font-medium underline underline-offset-2">
-                {CONTACTO_GER.correo}
-              </a>
+              Si tienes dudas, avísale a {NOMBRE_CONTACTO}
+              {correo && (
+                <>
+                  :{" "}
+                  <a href={`mailto:${correo}`} className="font-medium underline underline-offset-2">
+                    {correo}
+                  </a>
+                </>
+              )}
               .
             </>
           }
@@ -81,10 +87,15 @@ export default async function RetoPage({ params }: PageProps<"/reto/[slug]">) {
           queHacer={`Termina el reto ${previo?.orden ?? reto.orden - 1} para abrirlo.`}
           aQuien={
             <>
-              Si crees que es un error, escríbele a {CONTACTO_GER.nombre}:{" "}
-              <a href={`mailto:${CONTACTO_GER.correo}`} className="font-medium underline underline-offset-2">
-                {CONTACTO_GER.correo}
-              </a>
+              Si crees que es un error, avísale a {NOMBRE_CONTACTO}
+              {correo && (
+                <>
+                  :{" "}
+                  <a href={`mailto:${correo}`} className="font-medium underline underline-offset-2">
+                    {correo}
+                  </a>
+                </>
+              )}
               .
             </>
           }
@@ -121,6 +132,7 @@ export default async function RetoPage({ params }: PageProps<"/reto/[slug]">) {
         siAlgoFalla={completo.siAlgoFallaFuente && <Mdx fuente={completo.siAlgoFallaFuente} />}
         paraIrMasAlla={completo.paraIrMasAllaFuente && <Mdx fuente={completo.paraIrMasAllaFuente} />}
         glosario={getGlosario()}
+        correoContacto={correo}
         pasosHechosIniciales={hechos}
         entregaEnviada={entrega !== null}
         siguiente={siguiente ? { slug: siguiente.slug, orden: siguiente.orden, titulo: siguiente.titulo } : null}

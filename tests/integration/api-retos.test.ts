@@ -68,6 +68,18 @@ describe("I4 · un reto bloqueado no se puede usar por API (403 real, desde el s
     });
   }
 
+  for (const [nombre, pedir] of casos) {
+    it(`${nombre}: el superadmin SIN desbloqueo manual también recibe 403 (D7: sin bypass)`, async () => {
+      const admin = await personaConSesion("ger@academia.test", "superadmin");
+      const r = await pedir(admin);
+      expect(r.status).toBe(403);
+      expect(await r.json()).toMatchObject({ motivo: "bloqueado" });
+      expect(await getDb().select().from(progresoPasos)).toHaveLength(0);
+      expect(await getDb().select().from(entregas)).toHaveLength(0);
+      expect(await getDb().select().from(meTrabe)).toHaveLength(0);
+    });
+  }
+
   it("un reto en borrador (Próximamente) también da 403; uno inexistente, 404", async () => {
     const p = await personaConSesion("ana@academia.test");
     const r = await marcar(p, R3, "cualquiera");
@@ -280,5 +292,23 @@ describe("I22 / I24 · la API de reto lee la sesión con la misma regla que el r
     // Y el mismo trozo sin las demás partes no es una sesión.
     const sola = await llamar("pasos", R1, { cookie: `next-auth.session-token.0=${partes[0]}`, pasoId: PASO_R1, cuerpo: { hecho: true, intento: uuid() } });
     expect(sola.status).toBe(401);
+  });
+});
+
+describe("contacto · el correo del 403 sale de CONTACTO_ACCESO_EMAIL", () => {
+  it("lo incluye cuando la variable existe y lo omite cuando falta", async () => {
+    const antes = process.env.CONTACTO_ACCESO_EMAIL;
+    try {
+      const p = await personaConSesion("ana@academia.test");
+      process.env.CONTACTO_ACCESO_EMAIL = "  contacto-prueba@academia.test ";
+      const con = (await (await marcar(p, R2, PASO_R2)).json()) as { contacto: string | null };
+      expect(con.contacto).toBe("contacto-prueba@academia.test");
+      delete process.env.CONTACTO_ACCESO_EMAIL;
+      const sin = (await (await marcar(p, R2, PASO_R2)).json()) as { contacto: string | null };
+      expect(sin.contacto).toBeNull();
+    } finally {
+      if (antes === undefined) delete process.env.CONTACTO_ACCESO_EMAIL;
+      else process.env.CONTACTO_ACCESO_EMAIL = antes;
+    }
   });
 });

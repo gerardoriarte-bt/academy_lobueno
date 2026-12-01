@@ -1,4 +1,4 @@
-import { CONTACTO_GER } from "../contacto.ts";
+import { correoContacto } from "../contacto.ts";
 import { retosDelCatalogo, puedeAbrir } from "../unlock/index.ts";
 import { cookiesDesdeHeader, tokenDeSesionActiva, usuarioDesdeToken, type UsuarioSesion } from "../auth/sesion.ts";
 import type { RetoMeta } from "../content/tipos.ts";
@@ -36,7 +36,7 @@ export async function exigirRetoAbierto(
             ? "Este reto todavía no está listo."
             : `Este reto todavía está bloqueado. Termina el reto ${previo?.orden ?? acceso.reto.orden - 1} para abrirlo.`,
         motivo: acceso.motivo,
-        contacto: CONTACTO_GER.correo,
+        contacto: correoContacto(),
       },
       403,
     );

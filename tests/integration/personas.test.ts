@@ -195,4 +195,32 @@ describe("I4 · la PÁGINA del reto niega el contenido a quien no lo tiene desbl
     expect(bloqueado).not.toContain(R2.pasos[0].titulo);
     expect(await html("automatiza-un-mail")).toContain("Este reto todavía no está listo");
   });
+
+  it("un SUPERADMIN sin desbloqueo manual también ve «Este reto todavía está bloqueado» en el reto 2 (D7)", async () => {
+    const admin = await personaConSesion("ger@academia.test", "superadmin");
+    estado.token = admin.token;
+    cookiesActuales.cookies = { "next-auth.session-token": admin.token };
+    const bloqueado = await html(R2.slug);
+    expect(bloqueado).toContain("Este reto todavía está bloqueado");
+    expect(bloqueado).not.toContain("Marcar como hecho");
+    expect(bloqueado).not.toContain(R2.pasos[0].titulo);
+  });
+
+  it("el correo de contacto de la página sale de CONTACTO_ACCESO_EMAIL; sin la variable no se escribe ningún correo", async () => {
+    const antes = process.env.CONTACTO_ACCESO_EMAIL;
+    try {
+      const ana = await personaConSesion("ana@academia.test");
+      estado.token = ana.token;
+      cookiesActuales.cookies = { "next-auth.session-token": ana.token };
+      process.env.CONTACTO_ACCESO_EMAIL = "contacto-prueba@academia.test";
+      expect(await html(R2.slug)).toContain("mailto:contacto-prueba@academia.test");
+      delete process.env.CONTACTO_ACCESO_EMAIL;
+      const sin = await html(R2.slug);
+      expect(sin).not.toContain("mailto:");
+      expect(sin).toContain("avísale a Ger");
+    } finally {
+      if (antes === undefined) delete process.env.CONTACTO_ACCESO_EMAIL;
+      else process.env.CONTACTO_ACCESO_EMAIL = antes;
+    }
+  });
 });
