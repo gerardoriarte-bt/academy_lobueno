@@ -16,8 +16,10 @@ actualizado: 2026-12-01
 - **Migraciones:** 0005 = trigger S5, 0006 = S2b (renumerada al integrar).
 
 ## Decisión pendiente
-1. **S5b · Evaluación inicial** (entrega g): 17 preguntas E1–E17, puntaje nuevo, perfiles y reporte de
-   empresa agregado por área (≥ 3 personas). Reemplaza el cuestionario v1 (nadie respondió aún).
+1. **S5b · Evaluación inicial** (entrega g): **construido, falta checker**. Cuestionario v2 (E1–E17), puntaje v2,
+   perfiles, indicadores y reporte en `/admin/evaluacion` (umbral de 3 personas con supresión complementaria).
+   Sin migración. Pendiente del dueño: confirmar que la regla «cuenta personal + E10 ≤ 1» gana también sobre
+   «Avanzado»; medir el tiempo con 3 a 5 personas (si pasa de 7 min, sacar E5); tomas 2 y 3 y Δ agregado (TODO).
 2. Del dueño: revisar borradores de Claude (tronco 02/03, glosario, plantilla) y marcar `verificado`.
 3. Deploy en AWS (D16): confirmar servicios y quién administra la cuenta.
 4. Deudas: catálogo del superadmin muestra «Bloqueado» aunque D7 le abre todo; atajos sin UI;
