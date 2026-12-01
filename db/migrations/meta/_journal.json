@@ -36,6 +36,13 @@
       "when": 1796145146693,
       "tag": "0004_s5_nivelacion",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796152683168,
+      "tag": "0005_s5_trigger_cascada_real",
+      "breakpoints": true
     }
   ]
 }
