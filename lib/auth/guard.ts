@@ -1,4 +1,4 @@
-import { tokenDesdeCookieHeader, usuarioDesdeToken, type UsuarioSesion } from "./sesion.ts";
+import { cookiesDesdeHeader, tokenDeSesionActiva, usuarioDesdeToken, type UsuarioSesion } from "./sesion.ts";
 
 export type DecisionAcceso =
   | { tipo: "ok"; usuario: UsuarioSesion }
@@ -15,7 +15,7 @@ export async function evaluarAccesoAdmin(token: string | null | undefined): Prom
 
 /** Para route handlers: devuelve el usuario o la `Response` de rechazo (401 / 403). */
 export async function exigirSuperadminEnApi(request: Request): Promise<UsuarioSesion | Response> {
-  const decision = await evaluarAccesoAdmin(tokenDesdeCookieHeader(request.headers.get("cookie")));
+  const decision = await evaluarAccesoAdmin(await tokenDeSesionActiva(cookiesDesdeHeader(request.headers.get("cookie"))));
   if (decision.tipo === "sin_sesion") {
     return Response.json({ error: "Necesitas iniciar sesión." }, { status: 401 });
   }

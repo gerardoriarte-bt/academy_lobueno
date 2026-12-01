@@ -295,6 +295,29 @@ describe("I1 · flujo OAuth completo contra el handler real (proveedor simulado,
       });
     });
 
+    /** Parte el token en 3 trozos y los devuelve en desorden (`.2`, `.0`, `.1`), como los puede mandar un navegador. */
+    const troceado = (t: string, nombre = "next-auth.session-token") => {
+      expect(t.length).toBeGreaterThanOrEqual(36);
+      return { [`${nombre}.2`]: t.slice(24), [`${nombre}.0`]: t.slice(0, 12), [`${nombre}.1`]: t.slice(12, 24) };
+    };
+
+    it("camino (b) · la sesión de Ger troceada en VARIOS `.N` desordenados (`.2`, `.0`, `.1`), dev y producción", async () => {
+      const t = await gerConSesion();
+      const d1 = await flujoConCookies(troceado(t), BEA);
+      await afirmarSinEnlace(d1);
+      expect(d1).toContain("SesionAbierta");
+      await limpiarBase();
+      await enProduccionConfig(async () => {
+        await crearEntrada("ger@example.com", "superadmin");
+        await crearEntrada("bea@example.com");
+        await flujoConCookies({}, { sub: "cuenta-A", email: "ger@example.com", email_verified: true, name: "Ger" });
+        const tp = jar.cookies["__Secure-next-auth.session-token"];
+        const d2 = await flujoConCookies(troceado(tp, "__Secure-next-auth.session-token"), BEA);
+        await afirmarSinEnlace(d2);
+        expect(d2).toContain("SesionAbierta");
+      });
+    });
+
     it("estructural SOLA · con el chequeo del callback apagado, el enlace igual falla (unique + linkAccount)", async () => {
       sobrescribir = { callbacks: { ...authOptions.callbacks, signIn: async () => true } };
       try {
@@ -338,6 +361,7 @@ describe("I1 · flujo OAuth completo contra el handler real (proveedor simulado,
           { "__Secure-next-auth.session-token": "basura", "next-auth.session-token": t },
           { "next-auth.session-token.0": t },
           { "next-auth.session-token": t },
+          troceado(t),
         ]) {
           const destino = await flujoConCookies(cookies, BEA);
           await afirmarSinEnlace(destino);
@@ -387,6 +411,25 @@ describe("I1 · flujo OAuth completo contra el handler real (proveedor simulado,
         expect(await contar(accounts)).toBe(0);
         await adapter.linkAccount!(cuenta(r.userId, "cuenta-A", " GER@example.com "));
         expect(await contar(accounts)).toBe(1);
+      });
+
+      it("linkAccount EN PARALELO para el mismo usuario y proveedor: exactamente 1 resuelve, el resto se rechaza y queda 1 sola fila", async () => {
+        await crearEntrada("ger@example.com", "superadmin");
+        const r = await iniciarSesionDePrueba({ email: "ger@example.com" });
+        if (!r.ok) throw new Error("login de prueba falló");
+        const adapter = authOptions.adapter!;
+        // Varias rondas y varios enlaces por ronda: la carrera real entre el SELECT de "ya tiene
+        // cuenta" y el INSERT solo la frena el unique (user_id, provider), y un `onConflictDoNothing`
+        // sin target se tragaría ese error devolviendo OK sin guardar nada.
+        for (let ronda = 0; ronda < 15; ronda++) {
+          await getDb().delete(accounts);
+          const resultados = await Promise.allSettled(
+            Array.from({ length: 6 }, (_, i) => adapter.linkAccount!(cuenta(r.userId, `cuenta-${ronda}-${i}`))),
+          );
+          expect(resultados.filter((x) => x.status === "fulfilled"), `ronda ${ronda}`).toHaveLength(1);
+          expect(resultados.filter((x) => x.status === "rejected"), `ronda ${ronda}`).toHaveLength(5);
+          expect(await contar(accounts), `ronda ${ronda}`).toBe(1);
+        }
       });
 
       it("un usuario que ya tiene una cuenta de ese proveedor no puede enlazar otra (aunque no haya id_token)", async () => {

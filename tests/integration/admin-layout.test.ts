@@ -8,6 +8,7 @@ const estado = vi.hoisted(() => ({ token: null as string | null }));
 vi.mock("next/headers", () => ({
   cookies: async () => ({
     get: (n: string) => (n === "next-auth.session-token" && estado.token ? { name: n, value: estado.token } : undefined),
+    getAll: () => (estado.token ? [{ name: "next-auth.session-token", value: estado.token }] : []),
   }),
 }));
 
