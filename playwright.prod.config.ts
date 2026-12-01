@@ -31,6 +31,12 @@ export default defineConfig({
       AUTH_GOOGLE_ID: "id-falso-solo-e2e",
       AUTH_GOOGLE_SECRET: "secreto-falso-solo-e2e",
       SUPERADMIN_EMAIL: "ger-e2e@academia.test",
+      S3_ENDPOINT: "http://127.0.0.1:54341",
+      S3_ACCESS_KEY: "academia",
+      S3_SECRET_KEY: "academia_local_minio",
+      S3_REGION: "us-east-1",
+      S3_BUCKET: process.env.E2E_S3_BUCKET ?? "academia-e2e",
+      S3_FORCE_PATH_STYLE: "1",
     },
   },
 });

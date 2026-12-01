@@ -10,7 +10,7 @@ import { CATEGORIA_LABEL, NIVEL_LABEL } from "@/lib/content/taxonomia";
 import type { Glosario, RetoMeta } from "@/lib/content/tipos";
 import { NOMBRE_CONTACTO } from "@/lib/contacto";
 import { AvisoContext, enviarJson, type Aviso } from "./contexto-reto";
-import { EntregaPanel } from "./entrega-panel";
+import { EntregaPanel, type EntregaDelReto } from "./entrega-panel";
 import { PasoDesplegable } from "./paso-desplegable";
 import { RecursoApoyo } from "./recurso-apoyo";
 import { SiAlgoFalla } from "./si-algo-falla";
@@ -26,14 +26,15 @@ export function RetoDetalle({
   paraIrMasAlla,
   glosario,
   pasosHechosIniciales,
-  entregaEnviada,
+  entrega,
   siguiente,
   correoContacto,
 }: {
   /** Correo de contacto (lo lee el servidor de CONTACTO_ACCESO_EMAIL); null si no está configurado. */
   correoContacto: string | null;
   reto: RetoMeta;
-  entregaEnviada: boolean;
+  /** Su entrega más reciente de este reto (estado y comentario de Ger), o null. */
+  entrega: EntregaDelReto | null;
   /** Reto que se abre al entregar (N+1 publicado del mismo recorrido). */
   siguiente: { slug: string; orden: number; titulo: string } | null;
   /** Contenido MDX de cada paso, renderizado en el servidor (mismo orden que `reto.pasos`). */
@@ -223,7 +224,7 @@ export function RetoDetalle({
             nombre={`Avance de «${reto.titulo}»`}
           />
         </section>
-        <EntregaPanel retoSlug={reto.slug} entrega={reto.entrega} yaEnviada={entregaEnviada} siguiente={siguiente} />
+        <EntregaPanel retoSlug={reto.slug} entrega={reto.entrega} vigente={entrega} siguiente={siguiente} />
         <section aria-labelledby="ayuda-titulo" className="rounded-card bg-accent-50 p-5 text-neutral-900">
           <h2 id="ayuda-titulo" className="flex items-center gap-2 text-lg font-bold">
             <Icon as={LifeBuoy} />

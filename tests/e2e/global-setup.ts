@@ -1,6 +1,7 @@
 import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import postgres from "postgres";
+import { asegurarBucket } from "../../lib/storage/index.ts";
 
 export const SUPERADMIN = "ger-e2e@academia.test";
 export const PARTICIPANTE = "participante-e2e@academia.test";
@@ -17,4 +18,14 @@ export default async function globalSetup() {
   } finally {
     await sql.end();
   }
+  // El bucket de capturas del e2e (mismos valores que `playwright.config.ts`). Idempotente.
+  await asegurarBucket({
+    endpoint: "http://127.0.0.1:54341",
+    endpointPublico: "http://127.0.0.1:54341",
+    region: "us-east-1",
+    accessKey: "academia",
+    secretKey: "academia_local_minio",
+    bucket: process.env.E2E_S3_BUCKET ?? "academia-e2e",
+    pathStyle: true,
+  });
 }

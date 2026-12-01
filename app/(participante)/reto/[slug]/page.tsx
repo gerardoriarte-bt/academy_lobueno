@@ -111,7 +111,7 @@ export default async function RetoPage({ params }: PageProps<"/reto/[slug]">) {
     );
   }
 
-  const [hechos, entrega] = await Promise.all([
+  const [hechos, vigente] = await Promise.all([
     pasosHechos(usuario.id, reto),
     entregaVigente(usuario.id, reto.slug),
   ]);
@@ -134,7 +134,15 @@ export default async function RetoPage({ params }: PageProps<"/reto/[slug]">) {
         glosario={getGlosario()}
         correoContacto={correo}
         pasosHechosIniciales={hechos}
-        entregaEnviada={entrega !== null}
+        entrega={
+          vigente && {
+            id: vigente.id,
+            tipo: vigente.tipo,
+            estado: vigente.estado,
+            contenido: vigente.contenido,
+            comentario: vigente.comentario,
+          }
+        }
         siguiente={siguiente ? { slug: siguiente.slug, orden: siguiente.orden, titulo: siguiente.titulo } : null}
       />
     </div>

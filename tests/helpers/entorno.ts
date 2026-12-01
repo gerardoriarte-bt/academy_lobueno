@@ -2,6 +2,14 @@
 process.env.DATABASE_URL =
   process.env.TEST_DATABASE_URL ?? "postgres://academia:academia_local@localhost:54340/academia_test";
 process.env.AUTH_TEST_PROVIDER = "1";
+// MinIO local (docker compose). Bucket propio de los tests; `TEST_S3_BUCKET` permite aislar una corrida.
+process.env.S3_ENDPOINT = process.env.TEST_S3_ENDPOINT ?? "http://127.0.0.1:54341";
+process.env.S3_ACCESS_KEY = "academia";
+process.env.S3_SECRET_KEY = "academia_local_minio";
+process.env.S3_REGION = "us-east-1";
+process.env.S3_BUCKET = process.env.TEST_S3_BUCKET ?? "academia-test";
+process.env.S3_FORCE_PATH_STYLE = "1";
+delete process.env.S3_PUBLIC_ENDPOINT;
 (process.env as Record<string, string>).NODE_ENV = "test";
 process.env.AUTH_SECRET = "secreto-solo-para-tests-no-es-real";
 process.env.NEXTAUTH_URL = "http://localhost:3100";
