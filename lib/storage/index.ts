@@ -6,7 +6,6 @@ import {
   PutObjectCommand,
   S3Client,
 } from "@aws-sdk/client-s3";
-import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 /**
  * Almacenamiento S3-compatible (Amazon S3 en producción, MinIO en local) para las capturas de las entregas (D4, I19).
@@ -124,6 +123,9 @@ export async function borrarObjeto(clave: string): Promise<void> {
 /** URL firmada de lectura. El que llama ya comprobó que la persona puede ver ESTE objeto. */
 export async function urlFirmada(clave: string, vidaSeg: number = VIDA_URL_FIRMADA_SEG): Promise<string> {
   const c = configStorage();
+  // Import diferido: `scripts/storage-init.ts` (demo mínima) carga este módulo en la imagen, donde el
+  // presigner no está como paquete suelto; solo la app lo necesita, y la app lo trae empaquetado.
+  const { getSignedUrl } = await import("@aws-sdk/s3-request-presigner");
   return getSignedUrl(cliente(c.endpointPublico, c), new GetObjectCommand({ Bucket: c.bucket, Key: clave }), {
     expiresIn: vidaSeg,
   });

@@ -1,0 +1,160 @@
+# Academy LoBueno · demo mínima (una EC2). Este es el compose que corre en la instancia: la plantilla
+# academia-minimo.yaml lo escribe tal cual en /opt/academia/compose.yaml (verificar-sync.sh comprueba
+# que sean idénticos). Variables: las lee de /opt/academia/.env (lo escribe el arranque desde Secrets Manager).
+#
+# Red interna de compose: Postgres y MinIO NO publican puertos. Lo único que escucha en el host es el
+# proxy (puerto 80), y solo atiende lo que trae el header secreto que agrega CloudFront.
+name: academia
+
+services:
+  # Proxy liviano (Caddy 2.11, imagen fijada por digest). Rechaza con 403 todo lo que no traiga el header
+  # secreto de CloudFront. Las URLs firmadas de las capturas (/academia-capturas/...) van a MinIO;
+  # el resto, a la app. No lleva TLS: CloudFront habla HTTP con el origen y el SG solo acepta a CloudFront.
+  proxy:
+    image: caddy@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    restart: unless-stopped
+    ports:
+      - "${PUERTO_HTTP:-80}:80"
+    environment:
+      ORIGEN_SECRETO: ${ORIGEN_SECRETO:?falta ORIGEN_SECRETO}
+    configs:
+      - source: caddyfile
+        target: /etc/caddy/Caddyfile
+    depends_on:
+      app:
+        condition: service_healthy
+    mem_limit: 64m
+
+  app:
+    image: ${IMAGEN_APP:?falta IMAGEN_APP}
+    restart: unless-stopped
+    environment:
+      # Imagen demo: login de pruebas + toda la plataforma detrás de la contraseña (Basic).
+      MODO_DEMO: "1"
+      AUTH_TEST_PROVIDER: "1"
+      CONTENIDO_PENDIENTE_ABIERTO: "1"
+      DEMO_PASSWORD: ${DEMO_PASSWORD:?falta DEMO_PASSWORD}
+      NEXTAUTH_URL: ${URL_PUBLICA:?falta URL_PUBLICA}
+      NEXTAUTH_SECRET: ${NEXTAUTH_SECRET:?falta NEXTAUTH_SECRET}
+      AUTH_TRUST_HOST: "true"
+      SUPERADMIN_EMAIL: ${SUPERADMIN_EMAIL:?falta SUPERADMIN_EMAIL}
+      # Esta pantalla la ven los stakeholders: no lleva el correo real, sino uno ficticio.
+      CONTACTO_ACCESO_EMAIL: contacto-demo@academia.test
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_NAME: academia
+      DB_USER: academia
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?falta POSTGRES_PASSWORD}
+      S3_BUCKET: academia-capturas
+      S3_ENDPOINT: http://minio:9000
+      # El navegador llega a MinIO por el mismo dominio de CloudFront (el proxy enruta el bucket).
+      S3_PUBLIC_ENDPOINT: ${URL_PUBLICA}
+      S3_REGION: us-east-1
+      S3_ACCESS_KEY: academia
+      S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD:?falta MINIO_ROOT_PASSWORD}
+      S3_FORCE_PATH_STYLE: "1"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      storage-init:
+        condition: service_completed_successfully
+    mem_limit: 768m
+
+  postgres:
+    image: postgres@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73 # postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: academia
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?falta POSTGRES_PASSWORD}
+      POSTGRES_DB: academia
+    # La app en producción exige conexión cifrada: SSL con un certificado autofirmado (red interna).
+    command:
+      - postgres
+      - -c
+      - ssl=on
+      - -c
+      - ssl_cert_file=/ssl/server.crt
+      - -c
+      - ssl_key_file=/ssl/server.key
+      - -c
+      - shared_buffers=128MB
+      - -c
+      - max_connections=40
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - pgssl:/ssl:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U academia -d academia"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    depends_on:
+      pg-cert:
+        condition: service_completed_successfully
+    mem_limit: 320m
+
+  # Una sola vez: genera el certificado autofirmado de Postgres en su volumen (10 años).
+  pg-cert:
+    image: postgres@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
+    restart: "no"
+    user: root
+    entrypoint: ["sh", "-c"]
+    command:
+      - '[ -f /ssl/server.key ] || { apk add --no-cache openssl >/dev/null && openssl req -x509 -nodes -newkey rsa:2048 -days 3650 -subj /CN=postgres -keyout /ssl/server.key -out /ssl/server.crt 2>/dev/null && chown 70:70 /ssl/server.key /ssl/server.crt && chmod 600 /ssl/server.key; }'
+    volumes:
+      - pgssl:/ssl
+
+  # Capturas de las entregas (S3-compatible). Misma imagen (por digest) que el docker-compose.yml local.
+  minio:
+    image: cgr.dev/chainguard/minio@sha256:fdbc0d5b977a24ad86a8525f49c6bec64fe869742f92b9009957e67f80729ae4
+    restart: unless-stopped
+    command: ["server", "/data", "--address", ":9000", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: academia
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?falta MINIO_ROOT_PASSWORD}
+    volumes:
+      - miniodata:/data
+    mem_limit: 256m
+
+  # Una sola vez por arranque: crea el bucket privado (idempotente; reintenta mientras MinIO arranca).
+  storage-init:
+    image: ${IMAGEN_APP}
+    restart: "no"
+    command: ["node", "--disable-warning=ExperimentalWarning", "--disable-warning=MODULE_TYPELESS_PACKAGE_JSON", "scripts/storage-init.ts"]
+    environment:
+      S3_BUCKET: academia-capturas
+      S3_ENDPOINT: http://minio:9000
+      S3_REGION: us-east-1
+      S3_ACCESS_KEY: academia
+      S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD}
+      S3_FORCE_PATH_STYLE: "1"
+    depends_on:
+      - minio
+
+configs:
+  caddyfile:
+    content: |
+      {
+        auto_https off
+        admin off
+      }
+      :80 {
+        @sin_origen not header X-Origen-Verificado {env.ORIGEN_SECRETO}
+        # `handle` se evalúa antes que `respond`: el rechazo también va en un `handle`, primero.
+        handle @sin_origen {
+          respond "Acceso directo no permitido." 403
+        }
+        handle /academia-capturas/* {
+          reverse_proxy minio:9000
+        }
+        handle {
+          reverse_proxy app:3000 {
+            header_up X-Forwarded-Proto https
+          }
+        }
+      }
+
+volumes:
+  pgdata:
+  pgssl:
+  miniodata:

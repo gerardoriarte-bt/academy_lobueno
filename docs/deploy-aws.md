@@ -184,6 +184,110 @@ Después despliega staging y prod normalmente (sin login de pruebas: sus imágen
 pasan a staging ni a prod. Si quieres rehacer la demo sin borrar el stack: `seed-demo` es idempotente (correrlo dos veces
 deja lo mismo).
 
+## Demo mínima (una EC2)
+
+Alternativa **barata** a la demo de arriba, hecha solo para que los stakeholders **revisen** la plataforma. Es un stack aparte
+(`academia-minimo`) que **no toca** el despliegue completo: vive en `infra/aws/minimo/` y usa la misma imagen demo
+(`demo-<sha>`, con login de pruebas, contraseña y datos ficticios). **Nada crea recursos hasta que corras `desplegar.sh` y
+confirmes.**
+
+**Qué crea**
+
+- **Una sola EC2 `t4g.small`** (ARM, 2 GB, Amazon Linux 2023) con **EBS gp3 de 20 GB cifrado** y **Elastic IP**.
+- En esa máquina, **docker compose** (`infra/aws/minimo/compose.yaml`): la app (imagen demo desde ECR), **Postgres 17** y
+  **MinIO** (misma imagen, fijada por digest, que el `docker-compose.yml` local) con volúmenes en el EBS, y un proxy
+  **Caddy** (imagen fijada por digest). Postgres y MinIO viven solo en la red interna de compose: **no publican puertos**.
+- **HTTPS sin dominio:** CloudFront con su dominio `*.cloudfront.net` delante de la EC2. El grupo de seguridad acepta el
+  **puerto 80 solo desde la prefix list de CloudFront** y, además, **Caddy devuelve 403 a todo lo que no traiga el header
+  secreto** `X-Origen-Verificado` que CloudFront agrega (el secreto lo genera el stack).
+- **Sin SSH:** no hay puerto 22 ni llave. Se entra por **SSM Session Manager**. El rol de la instancia solo tiene SSM, lectura
+  del repo de ECR y de sus 4 secretos.
+- **4 secretos** generados en Secrets Manager: contraseña de la demo, `NEXTAUTH_SECRET`, secreto del header de origen y
+  contraseña de Postgres. (La clave interna de MinIO se genera en la instancia y no sale de ahí.)
+- **Respaldo:** snapshot diario del EBS con Data Lifecycle Manager, retención 7. Son datos ficticios, pero existe.
+- **Capturas** en MinIO dentro de la instancia (no hace falta S3). El navegador las lee por URL firmada de 60 s a través del
+  mismo dominio de CloudFront (Caddy enruta `/academia-capturas/*` a MinIO); el bucket sigue privado.
+
+**Por qué es más barata:** una máquina en lugar de Fargate + ALB (el ALB solo cuesta ~18 USD) + RDS + 3 IPv4 públicas, y se puede
+**apagar entre revisiones** pagando solo disco e IP.
+
+**Cómo desplegar** (hace falta un perfil de AWS CLI y Docker, igual que el despliegue completo; el correo es **tuyo y no se
+guarda en el repo**: pásalo siempre con `--superadmin`)
+
+```bash
+infra/aws/minimo/desplegar.sh --superadmin tu-correo@ejemplo.com --plan   # opcional: change set temporal, se borra al final
+infra/aws/minimo/desplegar.sh --superadmin tu-correo@ejemplo.com          # pide confirmación; --si la omite
+```
+
+Crea el repo de ECR si falta, construye y sube la imagen demo (`linux/arm64`), crea el stack (10 a 15 minutos: CloudFront y el
+arranque de la instancia; si el arranque falla, el stack hace rollback) y **muestra la contraseña una sola vez**. Para verla
+después, el stack da el comando (`ComandoClave` en las salidas de CloudFormation):
+`aws secretsmanager get-secret-value --secret-id <SecretoDemoArn> --query SecretString --output text`.
+Opciones: `--tipo t4g.small|t4g.medium|t4g.large`, `--region` (por defecto `us-east-2`), `--vpc` y `--subred`.
+
+**Qué se ve y cómo se entra:** igual que la demo completa (diálogo del navegador pidiendo la contraseña, usuario cualquiera; banda
+«Demo · los datos son ficticios…»; botones para entrar como **Superadmin (demo)** o como cada persona ficticia). Tu correo real
+queda en la **allowlist como superadmin** (`SUPERADMIN_EMAIL` + el seed normal, además de `ger-demo@academia.test`), pero la
+pantalla de ingreso **no lo muestra** (solo lista las personas de la demo), y la pantalla «Pide acceso» lleva un contacto
+ficticio. Mientras no haya Google OAuth, para entrar se usa «Superadmin (demo)».
+
+**Apagar y encender** (la Elastic IP no cambia, así que la URL de CloudFront sigue igual; los contenedores arrancan solos)
+
+```bash
+infra/aws/minimo/apagar.sh      # stop de la instancia: dejas de pagar la EC2
+infra/aws/minimo/encender.sh    # start y espera a que /api/salud responda (1 a 3 minutos)
+```
+
+**Actualizar** (nuevo commit): vuelve a correr `desplegar.sh --superadmin …`. En una actualización construye la imagen nueva
+(`demo-<sha>`), cambia el parámetro de SSM con el tag y manda por `aws ssm send-command` a la instancia
+`/opt/academia/actualizar.sh`: baja la imagen, **migra**, corre el seed demo y el seed normal, y reinicia. La instancia debe
+estar encendida. Los valores que reemplazarían la máquina (VPC, subred, AMI) se **conservan** del stack. Cambiar el correo del
+superadmin en una actualización **no** se aplica a la máquina existente (solo vale al crear): para cambiarlo, destruye y crea, o
+edita `/opt/academia/.env` por Session Manager y corre `/opt/academia/actualizar.sh`.
+
+**Entrar a la máquina** (sin SSH): `aws ssm start-session --target <InstanciaId>` (hace falta el plugin de Session Manager).
+Log del arranque: `/var/log/academia-arranque.log`; contenedores: `cd /opt/academia && sudo docker compose ps`.
+
+**Destruir**
+
+```bash
+infra/aws/minimo/destruir.sh    # pide escribir el nombre del stack; antes toma un snapshot final del disco y lo conserva
+```
+
+Se borran la instancia, la Elastic IP, CloudFront y los secretos. **Se conservan** el snapshot final, los snapshots diarios que ya
+hubiera y el repo de ECR (cuestan centavos hasta que los borres; el script imprime los comandos).
+
+**Costo aproximado por mes** (us-east-2, precios públicos de lista, 730 h/mes; confírmalos con la calculadora de AWS)
+
+| Recurso | Encendida | Apagada |
+|---|---|---|
+| EC2 `t4g.small` (0,0168 USD/h) | ~12,3 | 0 |
+| EBS gp3 20 GB (0,08 USD/GB-mes) | ~1,6 | ~1,6 |
+| IPv4 pública (la Elastic IP, 0,005 USD/h; se cobra también apagada) | ~3,7 | ~3,7 |
+| CloudFront (nivel gratuito permanente: 1 TB y 10 M de solicitudes) | 0 | 0 |
+| Snapshots diarios (incrementales, 0,05 USD/GB-mes; ~6 a 10 GB reales) | ~0,5 | ~0,3 |
+| Secrets Manager (4 secretos × 0,40 USD) | ~1,6 | ~1,6 |
+| ECR (imagen demo ~110 MB comprimida, se conservan las últimas 10) | ~0,2 | ~0,2 |
+| SSM Session Manager, parámetro SSM estándar, Data Lifecycle Manager | 0 | 0 |
+| **Total** | **~20** | **~7,5** |
+
+(Si la instancia pasa a `t4g.medium`, suma ~12 USD/mes encendida.) Para llegar a ~5 apagada hay que **destruir** y volver a crear
+cuando haga falta (queda solo el snapshot final y el repo de ECR).
+
+**Límites (a propósito)**
+
+- **Una sola máquina, sin alta disponibilidad:** si se cae o se reinicia, la demo queda caída unos minutos; un fallo del disco o
+  de la zona se arregla restaurando el último snapshot (pérdida de hasta 24 h de datos ficticios).
+- Postgres, MinIO y la app comparten 2 GB de RAM y un disco: está dimensionado para **unas pocas personas revisando**, no
+  para uso real ni para medir carga.
+- **Solo para revisión:** datos ficticios, login de pruebas y contraseña única. **No** es staging ni producción, y sus datos no
+  pasan a ellos.
+- Sin dominio propio ni Google OAuth (la URL es `*.cloudfront.net`). El certificado de Postgres es autofirmado (red interna).
+- Los secretos que la app necesita quedan en `/opt/academia/.env` de la máquina (solo root) y la clave de MinIO nace ahí.
+- El AMI se fija al crear; para otro AMI hay que destruir y crear (cambiarlo reemplazaría la instancia).
+- `compose.yaml` es la fuente: el que corre en la instancia va **incrustado** en `academia-minimo.yaml`. Si lo editas, corre
+  `infra/aws/minimo/sincronizar-compose.sh` (y `--verificar` lo comprueba; `desplegar.sh` lo corre antes de tocar nada).
+
 ## Apagar un entorno
 
 `infra/aws/destruir.sh --entorno staging|prod|demo` pide escribir el nombre del stack. **Conserva el bucket de capturas**

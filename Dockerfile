@@ -54,6 +54,14 @@ COPY --from=build --chown=nextjs:nodejs /app/content ./content
 COPY --from=build --chown=nextjs:nodejs /app/db/migrations ./db/migrations
 COPY --from=build --chown=nextjs:nodejs /app/db/conexion.ts /app/db/demo-datos.ts ./db/
 COPY --from=build --chown=nextjs:nodejs /app/scripts/migrar.ts /app/scripts/seed-demo.ts ./scripts/
+# Demo mínima (infra/aws/minimo): el seed normal del superadmin real (`node scripts/seed.ts`, con
+# SUPERADMIN_EMAIL) y la creación del bucket de MinIO (`node scripts/storage-init.ts`). Solo archivos
+# que ya existen; el seed y el almacenamiento usan los mismos módulos que la app.
+COPY --from=build --chown=nextjs:nodejs /app/db/index.ts /app/db/schema.ts ./db/
+COPY --from=build --chown=nextjs:nodejs /app/lib/ayuda/motivos.ts ./lib/ayuda/
+COPY --from=build --chown=nextjs:nodejs /app/lib/auth/seed.ts /app/lib/auth/email.ts ./lib/auth/
+COPY --from=build --chown=nextjs:nodejs /app/lib/storage/index.ts ./lib/storage/
+COPY --from=build --chown=nextjs:nodejs /app/scripts/seed.ts /app/scripts/storage-init.ts ./scripts/
 # El trazado deja drizzle-orm incompleto (sin el migrador) y sin enlace de primer nivel: los scripts de
 # operación lo necesitan entero. Se copia el paquete real (no el symlink de pnpm).
 COPY --from=deps --chown=nextjs:nodejs /app/node_modules/drizzle-orm/ ./node_modules/drizzle-orm/
