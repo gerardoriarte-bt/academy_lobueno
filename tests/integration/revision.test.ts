@@ -195,6 +195,18 @@ describe("I5 · enviar es idempotente también con la entrega ya revisada", () =
     expect(await eventosDe("entrega_enviada")).toHaveLength(1);
   });
 
+  it("un reintento TARDÍO del mismo intento tras un ajuste no crea otra entrega", async () => {
+    const ana = await personaConSesion("ana@academia.test");
+    const ger = await personaConSesion("ger@academia.test", "superadmin");
+    const intento = uuid();
+    expect(await entregarR1(ana, "versión 1", intento)).toEqual({ ok: true, creada: true });
+    const [e] = await filasDe(ana);
+    await revisarEntrega({ adminId: ger.userId, entregaId: e.id, resultado: "ajuste_pedido", comentario: "Falta el formato" });
+    expect(await entregarR1(ana, "versión 1", intento)).toEqual({ ok: true, creada: false });
+    expect(await filasDe(ana)).toHaveLength(1);
+    expect(await eventosDe("entrega_enviada")).toHaveLength(1);
+  });
+
   it("entrega ENVIADA (sin revisar) + envío de otra pestaña: 0 filas nuevas", async () => {
     const { ana } = await escenario();
     expect(await entregarR1(ana, "otra pestaña")).toEqual({ ok: true, creada: false });

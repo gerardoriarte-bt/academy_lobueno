@@ -3,7 +3,6 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { getDb } from "../../db/index.ts";
 import { entregas, events } from "../../db/schema.ts";
 import { enviarEntrega } from "../../lib/entregas/index.ts";
-import { MAX_BYTES_IMAGEN } from "../../lib/entregas/imagen.ts";
 import { urlFirmada, VIDA_URL_FIRMADA_SEG } from "../../lib/storage/index.ts";
 import { cerrarDb, limpiarBase, personaConSesion, retoDePrueba, uuid } from "../helpers/db.ts";
 import { aBlob, contiene, jpegConExif, MARCA, pngConMetadatos, webpConExif } from "../helpers/imagenes.ts";
@@ -12,6 +11,9 @@ import { claves, objetoExiste, vaciarBucket } from "../helpers/storage.ts";
 // Contenido REAL: reto 1 (texto) y reto 2 (imagen, se abre al entregar el 1).
 const R1 = "prompts-que-sirven";
 const R2 = "tu-primer-bot";
+
+// Literal a propósito: si alguien cambia la constante de la app, este test lo nota.
+const MAX_BYTES_IMAGEN = 5 * 1024 * 1024;
 
 beforeEach(async () => {
   await limpiarBase();

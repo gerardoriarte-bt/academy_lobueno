@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { detectarFormato, MAX_BYTES_IMAGEN, validarYLimpiarImagen } from "../../lib/entregas/imagen.ts";
+import { detectarFormato, validarYLimpiarImagen } from "../../lib/entregas/imagen.ts";
 import {
   contiene,
   FIRMA_PNG,
@@ -55,6 +55,9 @@ describe("I19 · el formato se decide por el CONTENIDO, no por la extensión ni 
     expect(validarYLimpiarImagen(jpegSinFin)).toEqual({ ok: false, motivo: "archivo_danado" });
   });
 });
+
+// Literal a propósito: si alguien cambia la constante de la app, este test lo nota.
+const MAX_BYTES_IMAGEN = 5 * 1024 * 1024;
 
 describe("I19 · tamaño máximo 5 MB, sobre los bytes reales", () => {
   it("5 MB justos pasan; un byte más no", () => {
