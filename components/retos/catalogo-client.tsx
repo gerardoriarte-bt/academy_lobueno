@@ -67,12 +67,15 @@ export function CatalogoClient({
   items,
   rutas,
   areaPersona,
+  esSuperadmin = false,
 }: {
   items: ItemCatalogo[];
   /** Rutas de content/rutas.yml con sus conteos reales (D12). */
   rutas: RutaConConteo[];
   /** Área de la persona (nivelación): solo destaca rutas recomendadas, no filtra (D12). */
   areaPersona: Area | null;
+  /** D7: el superadmin puede revisar cualquier reto aunque para un participante esté cerrado. */
+  esSuperadmin?: boolean;
 }) {
   const [texto, setTexto] = useState("");
   const [categoria, setCategoria] = useState<Categoria | "">("");
@@ -270,7 +273,7 @@ export function CatalogoClient({
               <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {g.items.map(({ reto, estado, retoPrevio }) => (
                   <li key={reto.id}>
-                    <RetoCard reto={reto} estado={estado} retoPrevio={retoPrevio} />
+                    <RetoCard reto={reto} estado={estado} retoPrevio={retoPrevio} vistaPrevia={esSuperadmin} />
                   </li>
                 ))}
               </ul>

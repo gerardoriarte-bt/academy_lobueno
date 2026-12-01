@@ -30,7 +30,7 @@ export default async function CatalogoPage() {
           qué falta para abrirlos.
         </p>
       </header>
-      <CatalogoClient items={items} rutas={rutasConConteo(getRutas(), retos)} areaPersona={area} />
+      <CatalogoClient items={items} rutas={rutasConConteo(getRutas(), retos)} areaPersona={area} esSuperadmin={usuario.rol === "superadmin"} />
     </div>
   );
 }
