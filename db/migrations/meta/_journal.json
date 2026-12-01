@@ -38,9 +38,16 @@
       "breakpoints": true
     },
     {
+      "idx": 5,
+      "version": "7",
+      "when": 1796152683168,
+      "tag": "0005_s5_trigger_cascada_real",
+      "breakpoints": true
+    },
+    {
       "idx": 6,
       "version": "7",
-      "when": 1796147489868,
+      "when": 1796152684168,
       "tag": "0006_s2b_caminos_aperturas_impacto",
       "breakpoints": true
     }

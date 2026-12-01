@@ -392,6 +392,109 @@ describe("I3 · nadie ve las respuestas de otra persona salvo el superadmin", ()
   });
 });
 
+describe("I3 · /nivelacion muestra SOLO la toma de quien la pide", () => {
+  it("Ana SIN toma y Beto CON toma: la pantalla de Ana es la encuesta, no «Nivel …»", async () => {
+    const ana = await personaConSesion("ana@academia.test", "participante", { nivelar: false });
+    const beto = await personaConSesion("beto@academia.test", "participante", { nivelar: false });
+    await enviar(beto.cookie, { respuestas: RESPUESTAS }); // Beto: nivel avanzado
+    expect(await tieneToma1(ana.userId)).toBe(false);
+    const { default: Pagina } = await import("../../app/(participante)/nivelacion/page.tsx");
+    comoPersona(ana);
+    const htmlAna = renderToStaticMarkup(await Pagina());
+    expect(htmlAna).toContain("¿En qué área trabajas?");
+    expect(htmlAna).not.toMatch(/Nivel (inicial|intermedio|avanzado)/);
+    expect(htmlAna).not.toContain("Ya completaste tu nivelación");
+    comoPersona(beto);
+    expect(renderToStaticMarkup(await Pagina())).toContain("Nivel avanzado");
+  });
+});
+
+describe("D7 + I22 · un superadmin degradado pierde el bypass en la siguiente request", () => {
+  const R2 = "tu-primer-bot";
+  const PASO_R2 = "duplicar-plantilla";
+  const llamar = async (cookie: string, ruta: "pasos" | "entrega" | "me-trabe" | "eventos") => {
+    const h = { "content-type": "application/json", cookie };
+    const ctx = { params: Promise.resolve({ slug: R2 }) } as never;
+    const url = `http://localhost/api/retos/${R2}/${ruta}`;
+    if (ruta === "pasos") {
+      const m = await import("../../app/api/retos/[slug]/pasos/[pasoId]/route.ts");
+      return m.PUT(new Request(`${url}/${PASO_R2}`, { method: "PUT", headers: h, body: JSON.stringify({ hecho: true, intento: uuid() }) }), {
+        params: Promise.resolve({ slug: R2, pasoId: PASO_R2 }),
+      } as never);
+    }
+    const body = {
+      entrega: { contenido: "x", intento: uuid() },
+      "me-trabe": { pasoId: PASO_R2, motivo: "otro", intento: uuid() },
+      eventos: { tipo: "reto_abierto", intento: uuid() },
+    }[ruta];
+    const m = {
+      entrega: () => import("../../app/api/retos/[slug]/entrega/route.ts"),
+      "me-trabe": () => import("../../app/api/retos/[slug]/me-trabe/route.ts"),
+      eventos: () => import("../../app/api/retos/[slug]/eventos/route.ts"),
+    }[ruta];
+    return (await m()).POST(new Request(url, { method: "POST", headers: h, body: JSON.stringify(body) }), ctx);
+  };
+
+  for (const ruta of ["pasos", "entrega", "me-trabe", "eventos"] as const) {
+    it(`API ${ruta}: con rol superadmin pasa; degradado en la allowlist, la MISMA sesión recibe 403 «bloqueado»`, async () => {
+      const ger = await personaConSesion("ger@academia.test", "superadmin");
+      expect([401, 403, 404]).not.toContain((await llamar(ger.cookie, ruta)).status);
+      await getDb().execute(sql`update allowlist set rol = 'participante' where email = 'ger@academia.test'`);
+      const r = await llamar(ger.cookie, ruta);
+      expect(r.status).toBe(403);
+      expect(await r.json()).toMatchObject({ motivo: "bloqueado" });
+    });
+  }
+
+  it("la página del reto bloqueado y /admin también cambian en la siguiente request", async () => {
+    const ger = await personaConSesion("ger@academia.test", "superadmin");
+    comoPersona(ger);
+    const { default: Pagina } = await import("../../app/(participante)/reto/[slug]/page.tsx");
+    await getDb().execute(sql`update allowlist set rol = 'participante' where email = 'ger@academia.test'`);
+    const html = renderToStaticMarkup(await Pagina({ params: Promise.resolve({ slug: R2 }) } as never));
+    expect(html).toContain("Este reto todavía está bloqueado");
+    const { default: Personas } = await import("../../app/admin/personas/page.tsx");
+    const error = await Personas().then(() => null, (e) => e);
+    expect(esRedireccion(error)).toBe(true);
+    expect(destino(error)).toContain("/sin-permiso");
+  });
+});
+
+describe("I11 · el trigger solo deja borrar la toma si la persona YA no existe (cascada real)", () => {
+  it("un DELETE disparado desde OTRO trigger, con la persona viva, se rechaza y la toma 1 sigue ahí", async () => {
+    const p = await personaConSesion("ana@academia.test", "participante", { nivelar: false });
+    await registrarToma1(p.userId, RESPUESTAS);
+    const db = getDb();
+    await db.execute(sql`create table if not exists s5_disparador (id int)`);
+    await db.execute(sql`
+      create or replace function s5_borra_toma() returns trigger language plpgsql as $$
+      begin delete from nivelacion_tomas where user_id = (select id from users limit 1); return new; end $$`);
+    await db.execute(sql`drop trigger if exists s5_t on s5_disparador`);
+    await db.execute(sql`create trigger s5_t after insert on s5_disparador for each row execute function s5_borra_toma()`);
+    try {
+      await expect(db.execute(sql`insert into s5_disparador values (1)`)).rejects.toThrow();
+      expect(await filas()).toHaveLength(1);
+      // y por lo tanto NO se puede insertar una «toma 1 nueva» después
+      await expect(
+        db.insert(nivelacionTomas).values({ userId: p.userId, toma: 1, respuestas: ALTAS, cuestionarioVersion: "1", scoringVersion: "1", nivel: 1, uso: 0, criterio: 0 }),
+      ).rejects.toThrow();
+      expect((await obtenerToma1(p.userId))!.nivel).toBe(NIVEL_RESPUESTAS);
+    } finally {
+      await db.execute(sql`drop table if exists s5_disparador`);
+      await db.execute(sql`drop function if exists s5_borra_toma()`);
+    }
+  });
+
+  it("borrar a la persona sí se lleva la toma (cascada real); el DELETE directo y el UPDATE siguen rechazados", async () => {
+    const p = await personaConSesion("ana@academia.test", "participante", { nivelar: false });
+    await registrarToma1(p.userId, RESPUESTAS);
+    await expect(getDb().delete(nivelacionTomas)).rejects.toThrow();
+    await expect(getDb().update(nivelacionTomas).set({ uso: 1 })).rejects.toThrow();
+    await getDb().delete(users).where(eq(users.id, p.userId));
+    expect(await filas()).toHaveLength(0);
+  });
+});
+
 describe("D8 · el área sale de P1 de la toma más reciente; D12: «Otra» no destaca ninguna ruta", () => {
   it("areaDe lee la toma más reciente; «Otra» → null", async () => {
     const p = await personaConSesion("ana@academia.test", "participante", { nivelar: false });
