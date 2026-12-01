@@ -32,8 +32,8 @@ pendiente antes de abrir código**.
 - **next-auth v4** (`4.24.15`, sesiones en base de datos, adapter propio sobre Drizzle en `lib/auth/adapter.ts`) con Google OAuth (Google Workspace) + allowlist **por email** en la base. La allowlist
   y los roles no dependen del proveedor: más adelante se suma email y contraseña sin rehacer nada (D2).
 - **Contenido de retos en MDX** dentro del repo (`content/retos/`), validado con **Zod** en build
-- **Archivos de entregas** en almacenamiento S3-compatible (MinIO en Coolify) detrás de `lib/storage`
-- **Deploy**: Docker en Coolify, en el VPS de Ger (Postgres y n8n ya corren ahí)
+- **Archivos de entregas** en almacenamiento S3 detrás de `lib/storage`: **Amazon S3** en producción, MinIO en local
+- **Deploy**: **AWS** (dueño, 2026-12-01; servicios exactos en D16 del spec). n8n sigue en el VPS de Ger
 - **Tests**: Vitest (unidad + integración contra Postgres real en Docker), Playwright (e2e),
   axe-core (accesibilidad), lychee (links)
 
