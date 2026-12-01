@@ -4,7 +4,7 @@ import { allowlist, events, meTrabe, nivelacionTomas, users } from "../../db/sch
 import { MOTIVO_LABEL, type MotivoMeTrabe } from "../ayuda/motivos.ts";
 import type { RetoMeta } from "../content/tipos.ts";
 import { AREA_LABEL } from "../content/taxonomia.ts";
-import { FRASE_NIVEL, areaDeP1 } from "../nivelacion/toma.ts";
+import { FRASE_NIVEL, areaDeE1 } from "../nivelacion/toma.ts";
 import { pasosEfectivos } from "../progress/caminos.ts";
 import { calcularEstados, cargarDatos, ordenCatalogo, retosDelCatalogo } from "../unlock/index.ts";
 
@@ -26,11 +26,11 @@ export type FilaPersona = {
   /** Nulo si todavía no ha ingresado nunca. */
   userId: string | null;
   nombre: string;
-  /** Área de P1 de la toma 1 (texto legible); «Otra» si eligió Otra; nulo si aún no hace la nivelación. */
+  /** Área de E1 de la toma 1 (texto legible); «Otra» si eligió Otra; nulo si aún no hace la nivelación. */
   area: string | null;
   /** Nivel de la toma 1 en lenguaje humano; nulo si aún no la hace. */
   nivel: string | null;
-  /** P10: la tarea que la persona quiere que la IA haga por ella. Solo la ve el superadmin (I3). */
+  /** E16: la tarea que la persona quiere que la IA haga por ella. Solo la ve el superadmin (I3). */
   tarea: string | null;
   situacion: "sin_ingreso" | "en_camino" | "termino_lo_disponible" | "sin_empezar";
   retoActual: { orden: number; titulo: string } | null;
@@ -122,7 +122,7 @@ export async function listarPersonas(
   const ids = base.map((b) => b.userId).filter((id): id is string => !!id);
   const datos = await cargarDatos(ids, db);
 
-  // Nivelación (toma 1): nivel, área y P10. Solo el superadmin llega aquí (I2, I3).
+  // Nivelación (toma 1): nivel, área y E16. Solo el superadmin llega aquí (I2, I3).
   const tomas = ids.length
     ? await db
         .select()
@@ -183,8 +183,8 @@ export async function listarPersonas(
     }
     const d = datos.get(b.userId)!;
     const toma = tomaPorUsuario.get(b.userId);
-    const areaToma = toma ? areaDeP1(toma.area ?? undefined) : null;
-    const p10 = toma?.respuestas.P10;
+    const areaToma = toma ? areaDeE1(toma.area ?? undefined) : null;
+    const e16 = toma?.respuestas.E16;
     const estados = calcularEstados(retos, d);
     const actual =
       ordenados.find((r) => estados.get(r.id)?.estado === "en-curso") ??
@@ -200,7 +200,7 @@ export async function listarPersonas(
       nombre,
       area: toma ? (areaToma ? AREA_LABEL[areaToma] : "Otra") : null,
       nivel: toma ? FRASE_NIVEL[toma.nivel as 1 | 2 | 3].titulo : null,
-      tarea: typeof p10 === "string" && p10.trim() ? p10 : null,
+      tarea: typeof e16 === "string" && e16.trim() ? e16 : null,
       situacion: !actual ? (algunoCompletado ? ("termino_lo_disponible" as const) : ("sin_empezar" as const)) : ("en_camino" as const),
       retoActual: actual ? { orden: actual.orden, titulo: actual.titulo } : null,
       pasoActual:

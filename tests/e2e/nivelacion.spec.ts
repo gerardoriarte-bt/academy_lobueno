@@ -27,7 +27,7 @@ test("I18 · sin la toma 1 no se ve el inicio, el catálogo ni los retos (por UR
   for (const ruta of ["/", "/catalogo", "/reto/prompts-que-sirven", "/reto/tu-primer-bot"]) {
     await page.goto(ruta);
     await page.waitForURL("**/nivelacion");
-    await expect(page.getByText("Pregunta 1 de 10")).toBeVisible();
+    await expect(page.getByText("Pregunta 1 de 17")).toBeVisible();
   }
   // y el servidor responde con un redirect REAL (307), no solo el cliente
   for (const ruta of ["/", "/catalogo", "/reto/tu-primer-bot"]) {
@@ -58,22 +58,29 @@ test("D7 · el superadmin entra directo al inicio, al catálogo, a los retos y a
 test("la encuesta: una pregunta por pantalla, «Atrás», sin puntaje y se guarda una sola toma", async ({ context, page }) => {
   const email = await personaSinNivelar(context);
   await page.goto("/nivelacion");
-  await expect(page.getByText("Pregunta 1 de 10")).toBeVisible();
+  await expect(page.getByText("Pregunta 1 de 17")).toBeVisible();
   await expect(page.getByRole("button", { name: "Siguiente" })).toBeDisabled();
-  for (let i = 1; i <= 10; i++) {
-    await expect(page.getByText(`Pregunta ${i} de 10`)).toBeVisible();
+  for (let i = 1; i <= 17; i++) {
+    await expect(page.getByText(`Pregunta ${i} de 17`)).toBeVisible();
     const radio = page.getByRole("radio").first();
     const caja = page.getByRole("checkbox").first();
-    if (await radio.count()) await radio.check({ force: true });
+    if (i === 4) {
+      // E4: una grilla herramienta × cuenta; el texto de privacidad va antes de la pregunta
+      await expect(page.getByText("Tus respuestas sobre herramientas y cuentas solo se ven agrupadas por área.")).toBeVisible();
+      const noUse = page.getByRole("radio", { name: "No la usé" });
+      await expect(noUse).toHaveCount(5);
+      await expect(page.getByRole("button", { name: "Siguiente" })).toBeDisabled();
+      for (let k = 0; k < 5; k++) await noUse.nth(k).check({ force: true });
+    } else if (await radio.count()) await radio.check({ force: true });
     else if (await caja.count()) await caja.check({ force: true });
     else await page.getByLabel(/Tu respuesta/).fill("Responder correos");
     if (i === 2) {
       await page.getByRole("button", { name: "Atrás" }).click();
-      await expect(page.getByText("Pregunta 1 de 10")).toBeVisible();
+      await expect(page.getByText("Pregunta 1 de 17")).toBeVisible();
       await expect(page.getByRole("radio").first()).toBeChecked(); // la respuesta se conserva
       await page.getByRole("button", { name: "Siguiente" }).click();
     }
-    const ultima = i === 10;
+    const ultima = i === 17;
     const boton = page.getByRole("button", { name: ultima ? "Terminar" : "Siguiente" });
     if (ultima) {
       // doble clic: una sola toma
@@ -85,16 +92,16 @@ test("la encuesta: una pregunta por pantalla, «Atrás», sin puntaje y se guard
   await expect(page.getByText(/puntaje|\d+ puntos/i)).toHaveCount(0);
   await expect.poll(async () => (await tomasDe(email)).length).toBe(1);
   const [toma] = await tomasDe(email);
-  expect(toma.respuestas).toMatchObject({ P1: "marketing", P10: "Responder correos" });
-  expect(toma.cuestionario_version).toBe("1");
-  expect(toma.scoring_version).toBe("1");
+  expect(toma.respuestas).toMatchObject({ E1: "marketing", E16: "Responder correos", E4: { gemini: "no", otra: "no" } });
+  expect(toma.cuestionario_version).toBe("2");
+  expect(toma.scoring_version).toBe("2");
 
   // ya con la toma 1: se ven inicio y catálogo, y /nivelacion muestra SU resultado sin repetir la encuesta
   await page.goto("/catalogo");
   expect(new URL(page.url()).pathname).toBe("/catalogo");
   await page.goto("/nivelacion");
-  await expect(page.getByText("Ya completaste tu nivelación")).toBeVisible();
-  await expect(page.getByText("Pregunta 1 de 10")).toHaveCount(0);
+  await expect(page.getByText("Ya completaste tu evaluación inicial")).toBeVisible();
+  await expect(page.getByText("Pregunta 1 de 17")).toHaveCount(0);
 });
 
 test("I16 · la encuesta se completa SOLO con teclado, a 375 px, y pasa axe en cada tipo de pregunta", async ({ context, page }) => {
@@ -103,11 +110,11 @@ test("I16 · la encuesta se completa SOLO con teclado, a 375 px, y pasa axe en c
   await page.goto("/nivelacion");
   const siguiente = page.getByRole("button", { name: /^(Siguiente|Omitir|Terminar)$/ });
 
-  for (let i = 1; i <= 10; i++) {
-    await expect(page.getByText(`Pregunta ${i} de 10`)).toBeVisible();
+  for (let i = 1; i <= 17; i++) {
+    await expect(page.getByText(`Pregunta ${i} de 17`)).toBeVisible();
     // El foco llega al título de la pregunta (anuncio a lector de pantalla)
     if (i > 1) await expect(page.getByRole("heading", { level: 2 })).toBeFocused();
-    if (i === 1 || i === 3 || i === 8 || i === 10) await sinViolaciones(page);
+    if (i === 1 || i === 4 || i === 6 || i === 16) await sinViolaciones(page);
     const desborda = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
     expect(desborda, `pregunta ${i}`).toBe(false);
 
@@ -115,8 +122,14 @@ test("I16 · la encuesta se completa SOLO con teclado, a 375 px, y pasa axe en c
     for (let k = 0; k < 20 && !(await page.evaluate(() => ["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName ?? ""))); k++) {
       await page.keyboard.press("Tab");
     }
-    if (i === 10) await page.keyboard.type("Resumir actas");
-    else if (i !== 3) await page.keyboard.press("Space"); // elige la opción (radio / escala). P3 se omite.
+    if (i === 5 || i === 16) await page.keyboard.type("Resumir actas");
+    else if (i === 4) {
+      // grilla: Espacio elige «No la usé» en la fila y Tab pasa a la siguiente herramienta
+      for (let k = 0; k < 5; k++) {
+        await page.keyboard.press("Space");
+        await page.keyboard.press("Tab");
+      }
+    } else if (i !== 6) await page.keyboard.press("Space"); // elige la opción. E6 (opcional) se omite.
     for (let k = 0; k < 12 && !(await siguiente.evaluate((b) => b === document.activeElement)); k++) {
       await page.keyboard.press("Tab");
     }
@@ -133,7 +146,8 @@ test("I11 · dos pestañas con la misma persona terminan con UNA toma", async ({
   const a = await context.newPage();
   const b = await context.newPage();
   const respuestas = {
-    P1: "legal", P2: "diario", P3: ["redactar"], P4: "verifico", P5: "seguido", P6: "tutorial", P7: "reviso-puntos", P8: "4", P9: "nada",
+    E1: "legal", E2: "no", E3: "dias-5", E4: { gemini: "empresa", chatgpt: "no", claude: "no", copilot: "no", otra: "no" }, E6: ["redactar"],
+    E7: "contexto-ejemplos", E8: "verifico", E9: "reviso-puntos", E10: "quito-datos", E11: "si", E12: "1-3h", E13: "fomenta", E14: "nada", E15: "1h", E17: "no",
   };
   const [ra, rb] = await Promise.all(
     [a, b].map((p) => p.request.post("/api/nivelacion", { data: { respuestas } })),

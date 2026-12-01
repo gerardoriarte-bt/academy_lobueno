@@ -18,34 +18,40 @@ export async function crearEntrada(email: string, rol: Rol = "participante", act
 
 /** Respuestas fijas de una persona de prueba (nivel 1, área Marketing). Cero datos personales. */
 export const RESPUESTAS_BASE = {
-  P1: "marketing",
-  P2: "nunca",
-  P3: [] as string[],
-  P4: "tal-cual",
-  P5: "no",
-  P6: "no-se-que-es",
-  P7: "envio",
-  P8: "3",
-  P9: "no-se-empezar",
+  E1: "marketing",
+  E2: "no",
+  E3: "dias-0",
+  E4: { gemini: "no", chatgpt: "no", claude: "no", copilot: "no", otra: "no" } as Record<string, string>,
+  E6: [] as string[],
+  E7: "no-uso",
+  E8: "tal-cual",
+  E9: "envio",
+  E10: "pego-empresa",
+  E11: "no",
+  E12: "nada",
+  E13: "no-se-habla",
+  E14: "no-se-empezar",
+  E15: "30min",
+  E17: "no",
 };
 
 /**
  * Siembra la toma 1 DIRECTO en la base (sin pasar por el código de S5 ni emitir eventos), para que
  * los tests de S1–S4 pasen el gate de la nivelación sin debilitarlo (I18).
  */
-export async function sembrarToma1(userId: string, respuestas: Record<string, string | string[]> = RESPUESTAS_BASE) {
+export async function sembrarToma1(userId: string, respuestas: Record<string, string | string[] | Record<string, string>> = RESPUESTAS_BASE) {
   await getDb()
     .insert(nivelacionTomas)
     .values({
       userId,
       toma: 1,
       respuestas,
-      cuestionarioVersion: "1",
-      scoringVersion: "1",
+      cuestionarioVersion: "2",
+      scoringVersion: "2",
       nivel: 1,
       uso: 0,
       criterio: 0,
-      area: typeof respuestas.P1 === "string" && respuestas.P1 !== "otra" ? respuestas.P1 : null,
+      area: typeof respuestas.E1 === "string" && respuestas.E1 !== "otra" ? respuestas.E1 : null,
     })
     .onConflictDoNothing();
 }
@@ -57,7 +63,7 @@ export async function sembrarToma1(userId: string, respuestas: Record<string, st
 export async function personaConSesion(
   email: string,
   rol: Rol = "participante",
-  opciones: { nivelar?: boolean; respuestas?: Record<string, string | string[]> } = {},
+  opciones: { nivelar?: boolean; respuestas?: Record<string, string | string[] | Record<string, string>> } = {},
 ) {
   await crearEntrada(email, rol);
   const r = await iniciarSesionDePrueba({ email });

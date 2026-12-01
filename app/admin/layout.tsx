@@ -6,6 +6,7 @@ import { SoloSuperadmin } from "@/components/admin/solo-superadmin";
 const ITEMS = [
   { href: "/admin/personas", etiqueta: "Personas" },
   { href: "/admin/entregas", etiqueta: "Entregas" },
+  { href: "/admin/evaluacion", etiqueta: "Evaluación" },
   { href: "/admin/acceso", etiqueta: "Acceso" },
   { href: "/", etiqueta: "Ir a la academia" },
 ];

@@ -1,56 +1,78 @@
 import { describe, expect, it } from "vitest";
-import { MAX_TEXTO_P10, validarRespuestas } from "../../lib/nivelacion/cuestionario.ts";
+import { MAX_TEXTO, validarRespuestas } from "../../lib/nivelacion/cuestionario.ts";
 
 const ok = {
-  P1: "marketing",
-  P2: "diario",
-  P3: ["redactar", "resumir"],
-  P4: "verifico",
-  P5: "seguido",
-  P6: "tutorial",
-  P7: "reviso-puntos",
-  P8: "4",
-  P9: "nada",
+  E1: "marketing",
+  E2: "no",
+  E3: "dias-3-4",
+  E4: { gemini: "empresa", chatgpt: "personal", claude: "no", copilot: "no", otra: "no" },
+  E6: ["redactar", "resumir"],
+  E7: "contexto-ejemplos",
+  E8: "verifico",
+  E9: "reviso-puntos",
+  E10: "quito-datos",
+  E11: "si",
+  E12: "1-3h",
+  E13: "fomenta",
+  E14: "nada",
+  E15: "1h",
+  E17: "tal-vez",
 };
 
 describe("validarRespuestas", () => {
-  it("acepta una encuesta completa; P3 y P10 pueden faltar", () => {
+  it("acepta una evaluación completa; E5, E6 y E16 pueden faltar", () => {
     expect(validarRespuestas(ok)).toEqual({ ok: true, respuestas: ok });
-    const sinP3 = { ...ok } as Record<string, unknown>;
-    delete sinP3.P3;
-    expect(validarRespuestas(sinP3)).toEqual({ ok: true, respuestas: { ...ok, P3: [] } });
+    const sinE6 = { ...ok } as Record<string, unknown>;
+    delete sinE6.E6;
+    expect(validarRespuestas(sinE6)).toEqual({ ok: true, respuestas: { ...ok, E6: [] } });
   });
 
   it("falta una pregunta obligatoria → error, para cada una de las obligatorias", () => {
-    for (const id of ["P1", "P2", "P4", "P5", "P6", "P7", "P8", "P9"]) {
+    for (const id of ["E1", "E2", "E3", "E4", "E7", "E8", "E9", "E10", "E11", "E12", "E13", "E14", "E15", "E17"]) {
       const r = { ...ok } as Record<string, unknown>;
       delete r[id];
       expect(validarRespuestas(r).ok, id).toBe(false);
     }
   });
 
+  it("E4: faltan filas, sobran herramientas o la cuenta no existe → error", () => {
+    const sinFila = { ...ok.E4 } as Record<string, string>;
+    delete sinFila.copilot;
+    expect(validarRespuestas({ ...ok, E4: sinFila }).ok).toBe(false);
+    expect(validarRespuestas({ ...ok, E4: { ...ok.E4, perplexity: "empresa" } }).ok).toBe(false);
+    expect(validarRespuestas({ ...ok, E4: { ...ok.E4, gemini: "mia" } }).ok).toBe(false);
+    expect(validarRespuestas({ ...ok, E4: { ...ok.E4, gemini: ["empresa"] } }).ok).toBe(false);
+    expect(validarRespuestas({ ...ok, E4: "empresa" }).ok).toBe(false);
+    expect(validarRespuestas({ ...ok, E4: [] }).ok).toBe(false);
+    expect(validarRespuestas({ ...ok, E4: JSON.parse('{"__proto__":"x"}') }).ok).toBe(false);
+  });
+
   it("rechaza ids que no son opciones, claves desconocidas y tipos raros", () => {
-    expect(validarRespuestas({ ...ok, P2: "mil-veces" }).ok).toBe(false);
-    expect(validarRespuestas({ ...ok, P8: "6" }).ok).toBe(false);
-    expect(validarRespuestas({ ...ok, P3: ["redactar", "inventada"] }).ok).toBe(false);
-    expect(validarRespuestas({ ...ok, P3: "redactar" }).ok).toBe(false);
-    expect(validarRespuestas({ ...ok, P2: ["diario"] }).ok).toBe(false);
-    expect(validarRespuestas({ ...ok, P11: "x" }).ok).toBe(false);
+    expect(validarRespuestas({ ...ok, E3: "mil-veces" }).ok).toBe(false);
+    expect(validarRespuestas({ ...ok, E10: "pego-tal-cual-ya" }).ok).toBe(false);
+    // una opción válida de OTRA pregunta no vale
+    expect(validarRespuestas({ ...ok, E3: "no-uso" }).ok).toBe(false);
+    expect(validarRespuestas({ ...ok, E6: ["redactar", "inventada"] }).ok).toBe(false);
+    expect(validarRespuestas({ ...ok, E6: "redactar" }).ok).toBe(false);
+    expect(validarRespuestas({ ...ok, E3: ["dias-1"] }).ok).toBe(false);
+    expect(validarRespuestas({ ...ok, E18: "x" }).ok).toBe(false);
+    expect(validarRespuestas({ ...ok, P1: "marketing" }).ok).toBe(false);
     expect(validarRespuestas({ ...ok, nivel: 3 }).ok).toBe(false);
-    expect(validarRespuestas({ ...ok, P10: 5 }).ok).toBe(false);
+    expect(validarRespuestas({ ...ok, E16: 5 }).ok).toBe(false);
     for (const raro of [null, undefined, "x", 3, []]) expect(validarRespuestas(raro).ok).toBe(false);
   });
 
-  it("P10: se recorta, se omite si queda vacía y tiene tope", () => {
-    expect(validarRespuestas({ ...ok, P10: "  Resumir actas  " })).toMatchObject({ ok: true, respuestas: { P10: "Resumir actas" } });
-    const vacia = validarRespuestas({ ...ok, P10: "   " });
-    expect(vacia.ok && "P10" in vacia.respuestas).toBe(false);
-    expect(validarRespuestas({ ...ok, P10: "a".repeat(MAX_TEXTO_P10) }).ok).toBe(true);
-    expect(validarRespuestas({ ...ok, P10: "a".repeat(MAX_TEXTO_P10 + 1) }).ok).toBe(false);
+  it("E5 y E16: se recortan, se omiten si quedan vacías y tienen tope", () => {
+    expect(validarRespuestas({ ...ok, E16: "  Resumir actas  " })).toMatchObject({ ok: true, respuestas: { E16: "Resumir actas" } });
+    const vacia = validarRespuestas({ ...ok, E5: "   " });
+    expect(vacia.ok && "E5" in vacia.respuestas).toBe(false);
+    expect(validarRespuestas({ ...ok, E5: "a".repeat(MAX_TEXTO) }).ok).toBe(true);
+    expect(validarRespuestas({ ...ok, E5: "a".repeat(MAX_TEXTO + 1) }).ok).toBe(false);
+    expect(validarRespuestas({ ...ok, E16: "a".repeat(MAX_TEXTO + 1) }).ok).toBe(false);
   });
 
-  it("P3 sin repetidos", () => {
-    const r = validarRespuestas({ ...ok, P3: ["redactar", "redactar", "resumir"] });
-    expect(r.ok && r.respuestas.P3).toEqual(["redactar", "resumir"]);
+  it("E6 sin repetidos", () => {
+    const r = validarRespuestas({ ...ok, E6: ["redactar", "redactar", "resumir"] });
+    expect(r.ok && r.respuestas.E6).toEqual(["redactar", "resumir"]);
   });
 });

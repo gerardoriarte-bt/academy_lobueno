@@ -328,7 +328,7 @@ describe("D12 · el área recomienda, no limita", () => {
   };
 
   it("quien respondió «Otra» ve el mismo catálogo (tronco y rutas) y ninguna ruta destacada", async () => {
-    const otra = await personaConSesion("otra@academia.test", "participante", { respuestas: { ...RESPUESTAS_BASE, P1: "otra" } });
+    const otra = await personaConSesion("otra@academia.test", "participante", { respuestas: { ...RESPUESTAS_BASE, E1: "otra" } });
     como(otra);
     const pagina = await html("");
     expect(pagina).toContain("Tronco común");
@@ -338,7 +338,7 @@ describe("D12 · el área recomienda, no limita", () => {
   });
 
   it("quien es del área recomendada ve la ruta destacada, y el resto del catálogo igual", async () => {
-    const legal = await personaConSesion("legal@academia.test", "participante", { respuestas: { ...RESPUESTAS_BASE, P1: "legal" } });
+    const legal = await personaConSesion("legal@academia.test", "participante", { respuestas: { ...RESPUESTAS_BASE, E1: "legal" } });
     como(legal);
     const pagina = await html("");
     expect(pagina).toContain("Recomendada para tu área");
@@ -358,7 +358,7 @@ describe("D12 · el área recomienda, no limita", () => {
 
   it("un participante «Otra» puede abrir (por la API) un reto de una ruta cuando lo tiene desbloqueado", async () => {
     const ger = await personaConSesion("ger@academia.test", "superadmin");
-    const otra = await personaConSesion("otra@academia.test", "participante", { respuestas: { ...RESPUESTAS_BASE, P1: "otra" } });
+    const otra = await personaConSesion("otra@academia.test", "participante", { respuestas: { ...RESPUESTAS_BASE, E1: "otra" } });
     const RETOS = getRetos().map(aMeta);
     await desbloquearManualmente({ adminId: ger.userId, userId: otra.userId, retoSlug: "reto-con-caminos" }, RETOS);
     const m = await import("../../app/api/retos/[slug]/camino/route.ts");

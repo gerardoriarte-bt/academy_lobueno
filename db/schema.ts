@@ -257,13 +257,13 @@ export const nivelacionTomas = pgTable(
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
     toma: integer("toma").notNull(),
-    respuestas: jsonb("respuestas").$type<Record<string, string | string[]>>().notNull(),
+    respuestas: jsonb("respuestas").$type<Record<string, string | string[] | Record<string, string>>>().notNull(),
     cuestionarioVersion: text("cuestionario_version").notNull(),
     scoringVersion: text("scoring_version").notNull(),
     nivel: integer("nivel").notNull(),
     uso: integer("uso").notNull(),
     criterio: integer("criterio").notNull(),
-    /** Área de P1 (clave de `lib/content/taxonomia.ts`); nulo si respondió «Otra» (D8). */
+    /** Área de E1 (clave de `lib/content/taxonomia.ts`); nulo si respondió «Otra» (D8). */
     area: text("area"),
     creadaEn: timestamp("creada_en", { mode: "date", withTimezone: true }).notNull().defaultNow(),
   },

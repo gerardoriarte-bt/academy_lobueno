@@ -9,7 +9,7 @@ import { listarPersonas } from "../../lib/admin/personas.ts";
 import { esRecomendada, ordenarAplicaciones } from "../../lib/content/rutas.ts";
 import { areaDe, nivelRecalculado, obtenerToma1, registrarToma1, tieneToma1, tomasDe } from "../../lib/nivelacion/toma.ts";
 import { CUESTIONARIO_VERSION, type Respuestas } from "../../lib/nivelacion/cuestionario.ts";
-import { calcularNivel, SCORING_VERSION, UMBRALES_V1 } from "../../lib/nivelacion/score.ts";
+import { calcularNivel, SCORING_VERSION, UMBRALES_V2 } from "../../lib/nivelacion/score.ts";
 import { cookiesActuales } from "../helpers/next-headers.ts";
 import { cerrarDb, crearEntrada, limpiarBase, personaConSesion, uuid } from "../helpers/db.ts";
 
@@ -34,22 +34,40 @@ beforeEach(async () => {
 });
 afterAll(cerrarDb);
 
+const HERR_NINGUNA = { gemini: "no", chatgpt: "no", claude: "no", copilot: "no", otra: "no" };
 const RESPUESTAS: Respuestas = {
-  P1: "marketing",
-  P2: "semanal",
-  P3: ["redactar", "resumir", "ideas"],
-  P4: "verifico",
-  P5: "seguido",
-  P6: "tutorial",
-  P7: "reviso-puntos",
-  P8: "4",
-  P9: "no-confio",
-  P10: "Resumir las actas de las reuniones",
+  E1: "marketing",
+  E2: "no",
+  E3: "dias-5",
+  E4: { ...HERR_NINGUNA, gemini: "empresa" },
+  E5: "Redactar un correo a un cliente",
+  E6: ["redactar", "resumir", "ideas"],
+  E7: "asistentes-plantillas",
+  E8: "verifico",
+  E9: "reviso-puntos",
+  E10: "quito-datos",
+  E11: "si",
+  E12: "1-3h",
+  E13: "fomenta",
+  E14: "no-confio",
+  E15: "1h",
+  E16: "Resumir las actas de las reuniones",
+  E17: "si",
 };
-// semanal3 + 3 opciones→2 + seguido2 + tutorial2 = 9; criterio 2 + 2 = 4 → nivel 3
+// dias-5 4 + 3 opciones→2 + asistentes 3 = 9; criterio 2 + 2 = 4 → nivel 3
 const NIVEL_RESPUESTAS = 3;
 
-const ALTAS: Respuestas = { ...RESPUESTAS, P1: "legal", P2: "nunca", P3: [], P5: "no", P6: "no-se-que-es", P4: "tal-cual", P7: "envio", P10: "Otra cosa" };
+const ALTAS: Respuestas = {
+  ...RESPUESTAS,
+  E1: "legal",
+  E3: "dias-0",
+  E4: HERR_NINGUNA,
+  E6: [],
+  E7: "no-uso",
+  E8: "tal-cual",
+  E9: "envio",
+  E16: "Otra cosa",
+};
 
 type Persona = Awaited<ReturnType<typeof personaConSesion>>;
 
@@ -100,7 +118,7 @@ describe("I18 · el gate de la toma 1 vive en el servidor", () => {
   it("el borrador a medias NO es una toma: respuestas incompletas → 400, 0 filas, el gate sigue cerrado", async () => {
     const p = await personaConSesion("ana@academia.test", "participante", { nivelar: false });
     const incompleta: Record<string, unknown> = { ...RESPUESTAS };
-    delete incompleta.P9;
+    delete incompleta.E14;
     const r = await enviar(p.cookie, { respuestas: incompleta });
     expect(r.status).toBe(400);
     expect(await filas()).toHaveLength(0);
@@ -209,7 +227,7 @@ describe("I11 · la toma 1 es inmutable", () => {
     expect(await segunda.json()).toMatchObject({ creada: false, titulo: "Avanzado" });
     const todas = await filas();
     expect(todas).toHaveLength(1);
-    expect(todas[0].respuestas).toMatchObject({ P2: "semanal", P10: "Resumir las actas de las reuniones" });
+    expect(todas[0].respuestas).toMatchObject({ E3: "dias-5", E16: "Resumir las actas de las reuniones" });
     expect(todas[0].nivel).toBe(NIVEL_RESPUESTAS);
     expect(todas[0].area).toBe("marketing");
   });
@@ -242,18 +260,18 @@ describe("I11 · la toma 1 es inmutable", () => {
     await registrarToma1(p.userId, RESPUESTAS);
     const db = getDb();
     await expect(db.update(nivelacionTomas).set({ nivel: 1 })).rejects.toThrow();
-    await expect(db.update(nivelacionTomas).set({ respuestas: { P1: "legal" } }).where(eq(nivelacionTomas.userId, p.userId))).rejects.toThrow();
+    await expect(db.update(nivelacionTomas).set({ respuestas: { E1: "legal" } }).where(eq(nivelacionTomas.userId, p.userId))).rejects.toThrow();
     await expect(db.execute(sql`update nivelacion_tomas set uso = 0`)).rejects.toThrow();
     await expect(db.delete(nivelacionTomas).where(eq(nivelacionTomas.userId, p.userId))).rejects.toThrow();
     const [t] = await filas();
     expect(t.nivel).toBe(NIVEL_RESPUESTAS);
-    expect(t.respuestas).toMatchObject({ P2: "semanal" });
+    expect(t.respuestas).toMatchObject({ E3: "dias-5" });
   });
 
   it("la base rechaza una 2.ª fila con la misma (persona, toma) y valores fuera de rango", async () => {
     const p = await personaConSesion("ana@academia.test", "participante", { nivelar: false });
     await registrarToma1(p.userId, RESPUESTAS);
-    const base = { userId: p.userId, respuestas: {}, cuestionarioVersion: "1", scoringVersion: "1", nivel: 1, uso: 0, criterio: 0 };
+    const base = { userId: p.userId, respuestas: {}, cuestionarioVersion: "2", scoringVersion: "2", nivel: 1, uso: 0, criterio: 0 };
     await expect(getDb().insert(nivelacionTomas).values({ ...base, toma: 1 })).rejects.toThrow();
     await expect(getDb().insert(nivelacionTomas).values({ ...base, toma: 4 })).rejects.toThrow();
     await expect(getDb().insert(nivelacionTomas).values({ ...base, toma: 2, nivel: 7 })).rejects.toThrow();
@@ -270,7 +288,7 @@ describe("I11 · la toma 1 es inmutable", () => {
     const p = await personaConSesion("ana@academia.test", "participante", { nivelar: false });
     await registrarToma1(p.userId, RESPUESTAS);
     await getDb().insert(nivelacionTomas).values({
-      userId: p.userId, toma: 2, respuestas: { ...ALTAS }, cuestionarioVersion: "1", scoringVersion: "1", nivel: 1, uso: 0, criterio: 0, area: "legal",
+      userId: p.userId, toma: 2, respuestas: { ...ALTAS }, cuestionarioVersion: "2", scoringVersion: "2", nivel: 1, uso: 0, criterio: 0, area: "legal",
     });
     expect((await tomasDe(p.userId)).map((t) => t.toma)).toEqual([1, 2]);
     expect((await obtenerToma1(p.userId))!.nivel).toBe(NIVEL_RESPUESTAS);
@@ -298,11 +316,11 @@ describe("I18 · respuestas crudas y versiones; el nivel se recalcula", () => {
     await registrarToma1(p.userId, RESPUESTAS);
     // «segunda toma» con exactamente las mismas respuestas (fila nueva)
     await getDb().insert(nivelacionTomas).values({
-      userId: p.userId, toma: 2, respuestas: RESPUESTAS as never, cuestionarioVersion: "1", scoringVersion: "1",
+      userId: p.userId, toma: 2, respuestas: RESPUESTAS as never, cuestionarioVersion: "2", scoringVersion: "2",
       ...calcularNivel(RESPUESTAS), area: "marketing",
     });
     const [t1, t2] = await tomasDe(p.userId);
-    const umbralesNuevos = { ...UMBRALES_V1, avanzadoMinUso: 10 }; // cambia el nivel que saldría hoy
+    const umbralesNuevos = { ...UMBRALES_V2, avanzadoMinUso: 10 }; // cambia el nivel que saldría hoy
     expect(nivelRecalculado(t1, umbralesNuevos).nivel - nivelRecalculado(t2, umbralesNuevos).nivel).toBe(0);
     // y el `nivel` guardado de una fila vieja NO sirve para comparar con una nueva calculada con otros umbrales:
     expect(nivelRecalculado(t1, umbralesNuevos).nivel).not.toBe(t1.nivel);
@@ -323,7 +341,7 @@ describe("I18 · respuestas crudas y versiones; el nivel se recalcula", () => {
   it("rechaza lo que no es JSON y las opciones inventadas, sin guardar nada", async () => {
     const p = await personaConSesion("ana@academia.test", "participante", { nivelar: false });
     expect((await enviar(p.cookie, { respuestas: RESPUESTAS }, "text/plain")).status).toBe(400);
-    expect((await enviar(p.cookie, { respuestas: { ...RESPUESTAS, P2: "mil" } })).status).toBe(400);
+    expect((await enviar(p.cookie, { respuestas: { ...RESPUESTAS, E3: "mil" } })).status).toBe(400);
     expect((await enviar(p.cookie, {})).status).toBe(400);
     expect(await filas()).toHaveLength(0);
   });
@@ -354,7 +372,7 @@ describe("I3 · nadie ve las respuestas de otra persona salvo el superadmin", ()
     expect(cuerpo).not.toMatch(/"(uso|criterio|respuestas|P\d+)"|actas/);
   });
 
-  it("la pantalla de la persona no muestra puntajes ni P10 de nadie", async () => {
+  it("la pantalla de la persona no muestra puntajes ni E16 de nadie", async () => {
     const ana = await personaConSesion("ana@academia.test", "participante", { nivelar: false });
     await enviar(ana.cookie, { respuestas: RESPUESTAS });
     comoPersona(ana);
@@ -364,7 +382,7 @@ describe("I3 · nadie ve las respuestas de otra persona salvo el superadmin", ()
     expect(html).not.toMatch(/puntaje|puntos|\d+ de \d+/i);
   });
 
-  it("Admin · Personas: el superadmin ve nivel, área y P10 de cada persona; el superadmin no aparece (D7)", async () => {
+  it("Admin · Personas: el superadmin ve nivel, área y E16 de cada persona; el superadmin no aparece (D7)", async () => {
     const ana = await personaConSesion("ana@academia.test", "participante", { nivelar: false });
     await personaConSesion("ger@academia.test", "superadmin", { nivelar: false });
     await crearEntrada("zoe@academia.test");
@@ -382,7 +400,7 @@ describe("I3 · nadie ve las respuestas de otra persona salvo el superadmin", ()
     expect(html).toContain("Avanzado · Marketing");
   });
 
-  it("un participante NO llega al panel que muestra P10 (I2: redirige a /sin-permiso)", async () => {
+  it("un participante NO llega al panel que muestra E16 (I2: redirige a /sin-permiso)", async () => {
     const ana = await personaConSesion("ana@academia.test");
     comoPersona(ana);
     const { default: Personas } = await import("../../app/admin/personas/page.tsx");
@@ -403,7 +421,7 @@ describe("I3 · /nivelacion muestra SOLO la toma de quien la pide", () => {
     const htmlAna = renderToStaticMarkup(await Pagina());
     expect(htmlAna).toContain("¿En qué área trabajas?");
     expect(htmlAna).not.toMatch(/Nivel (inicial|intermedio|avanzado)/);
-    expect(htmlAna).not.toContain("Ya completaste tu nivelación");
+    expect(htmlAna).not.toContain("Ya completaste tu evaluación inicial");
     comoPersona(beto);
     expect(renderToStaticMarkup(await Pagina())).toContain("Nivel avanzado");
   });
@@ -476,7 +494,7 @@ describe("I11 · el trigger solo deja borrar la toma si la persona YA no existe 
       expect(await filas()).toHaveLength(1);
       // y por lo tanto NO se puede insertar una «toma 1 nueva» después
       await expect(
-        db.insert(nivelacionTomas).values({ userId: p.userId, toma: 1, respuestas: ALTAS, cuestionarioVersion: "1", scoringVersion: "1", nivel: 1, uso: 0, criterio: 0 }),
+        db.insert(nivelacionTomas).values({ userId: p.userId, toma: 1, respuestas: ALTAS, cuestionarioVersion: "2", scoringVersion: "2", nivel: 1, uso: 0, criterio: 0 }),
       ).rejects.toThrow();
       expect((await obtenerToma1(p.userId))!.nivel).toBe(NIVEL_RESPUESTAS);
     } finally {
@@ -495,17 +513,17 @@ describe("I11 · el trigger solo deja borrar la toma si la persona YA no existe 
   });
 });
 
-describe("D8 · el área sale de P1 de la toma más reciente; D12: «Otra» no destaca ninguna ruta", () => {
+describe("D8 · el área sale de E1 de la toma más reciente; D12: «Otra» no destaca ninguna ruta", () => {
   it("areaDe lee la toma más reciente; «Otra» → null", async () => {
     const p = await personaConSesion("ana@academia.test", "participante", { nivelar: false });
-    await registrarToma1(p.userId, { ...RESPUESTAS, P1: "pm" });
+    await registrarToma1(p.userId, { ...RESPUESTAS, E1: "pm" });
     expect(await areaDe(p.userId)).toBe("pm");
     await getDb().insert(nivelacionTomas).values({
-      userId: p.userId, toma: 2, respuestas: {}, cuestionarioVersion: "1", scoringVersion: "1", nivel: 1, uso: 0, criterio: 0, area: "legal",
+      userId: p.userId, toma: 2, respuestas: {}, cuestionarioVersion: "2", scoringVersion: "2", nivel: 1, uso: 0, criterio: 0, area: "legal",
     });
     expect(await areaDe(p.userId)).toBe("legal");
     const q = await personaConSesion("beto@academia.test", "participante", { nivelar: false });
-    await registrarToma1(q.userId, { ...RESPUESTAS, P1: "otra" });
+    await registrarToma1(q.userId, { ...RESPUESTAS, E1: "otra" });
     expect(await areaDe(q.userId)).toBeNull();
     expect((await obtenerToma1(q.userId))!.area).toBeNull();
     expect((await obtenerToma1(p.userId))!.area).toBe("pm");
