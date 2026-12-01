@@ -1,0 +1,22 @@
+# Nada de secretos, dependencias ni artefactos de otras máquinas entra al contexto del build.
+.git
+.claude
+node_modules
+.next
+out
+coverage
+playwright-report
+test-results
+.env
+.env.*
+!.env.example
+*.pem
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+_entregas
+infra
+Dockerfile
+.dockerignore
+docker
+docker-compose.yml

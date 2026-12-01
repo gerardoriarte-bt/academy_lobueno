@@ -4,7 +4,12 @@ import { Suspense } from "react";
 import { PantallaSimple } from "@/components/shell/pantalla-simple";
 import { Button } from "@/components/ui/button";
 import { BotonGoogle } from "@/components/acceso/boton-google";
-import { proveedorDePruebaActivo } from "@/lib/auth/entorno";
+import { and, eq, inArray } from "drizzle-orm";
+import { getDb } from "@/db";
+import { allowlist } from "@/db/schema";
+import { DEMO_EMAILS, DEMO_PARTICIPANTES, DEMO_SUPERADMIN } from "@/db/demo-datos";
+import { modoDemoActivo, proveedorDePruebaActivo } from "@/lib/auth/entorno";
+import { AREA_LABEL, type Area } from "@/lib/content/taxonomia";
 
 export const metadata: Metadata = { title: "Ingresar" };
 
@@ -17,7 +22,9 @@ export default function IngresarPage({ searchParams }: { searchParams: Promise<{
       <Suspense fallback={null}>
         <AvisoDeError searchParams={searchParams} />
       </Suspense>
-      <BotonGoogle />
+      <Suspense fallback={null}>
+        <GoogleSiHay />
+      </Suspense>
       <Suspense fallback={null}>
         <FormularioDePrueba />
       </Suspense>
@@ -61,9 +68,17 @@ async function AvisoDeError({ searchParams }: { searchParams: Promise<{ error?: 
   );
 }
 
+/** En la demo todavía no existe el cliente de Google: sin credenciales no se ofrece el botón. */
+async function GoogleSiHay() {
+  await connection();
+  if (modoDemoActivo() && !process.env.AUTH_GOOGLE_ID?.trim()) return null;
+  return <BotonGoogle />;
+}
+
 async function FormularioDePrueba() {
   await connection();
   if (!proveedorDePruebaActivo()) return null;
+  if (modoDemoActivo()) return <BotonesDeDemo />;
   return (
     <form
       method="post"
@@ -87,6 +102,37 @@ async function FormularioDePrueba() {
       <Button type="submit" variant="secondary">
         Ingresar como prueba
       </Button>
+    </form>
+  );
+}
+
+/** Demo: entrar con un clic como el superadmin o como una persona ficticia (solo emails de la allowlist). */
+async function BotonesDeDemo() {
+  const filas = await getDb()
+    .select({ email: allowlist.email })
+    .from(allowlist)
+    .where(and(inArray(allowlist.email, DEMO_EMAILS), eq(allowlist.activo, true)));
+  const enLista = new Set(filas.map((f) => f.email));
+  const personas = [
+    { email: DEMO_SUPERADMIN.email, texto: "Superadmin (demo)" },
+    ...DEMO_PARTICIPANTES.map((p) => ({ email: p.email, texto: `${p.nombre} · ${AREA_LABEL[p.area as Area]}` })),
+  ].filter((p) => enLista.has(p.email));
+  if (personas.length === 0) {
+    return <p className="text-neutral-700">La demo todavía no tiene personas cargadas. Corre el seed de la demo.</p>;
+  }
+  return (
+    <form method="post" action="/api/test-login" className="space-y-3 rounded-card border border-dashed border-neutral-300 bg-neutral-0 p-4">
+      <h2 className="text-lg font-bold">Entra a la demo como…</h2>
+      <p className="text-neutral-700">Son personas ficticias. El superadmin ve el panel de Ger; los demás hacen retos.</p>
+      <ul className="space-y-2">
+        {personas.map((p) => (
+          <li key={p.email}>
+            <Button type="submit" name="email" value={p.email} variant="secondary" className="w-full justify-start">
+              {p.texto}
+            </Button>
+          </li>
+        ))}
+      </ul>
     </form>
   );
 }

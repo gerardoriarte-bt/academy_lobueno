@@ -8,7 +8,7 @@ function s3() {
     endpoint: c.endpoint,
     region: c.region,
     forcePathStyle: true,
-    credentials: { accessKeyId: c.accessKey, secretAccessKey: c.secretKey },
+    credentials: { accessKeyId: c.accessKey!, secretAccessKey: c.secretKey! },
   });
 }
 

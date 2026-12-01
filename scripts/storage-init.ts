@@ -12,7 +12,7 @@ let ultimoError: unknown;
 for (let intento = 1; intento <= 30; intento++) {
   try {
     await asegurarBucket(config);
-    console.log(`Bucket listo: ${config.bucket} (${config.endpoint})`);
+    console.log(`Bucket listo: ${config.bucket} (${config.endpoint ?? "S3"})`);
     process.exit(0);
   } catch (e) {
     ultimoError = e;

@@ -9,7 +9,7 @@ import {
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 /**
- * Almacenamiento S3-compatible (MinIO en Coolify) para las capturas de las entregas (D4, I19).
+ * Almacenamiento S3-compatible (Amazon S3 en producción, MinIO en local) para las capturas de las entregas (D4, I19).
  * El bucket es PRIVADO: no se publica ninguna política. Todo acceso de lectura pasa por una URL
  * firmada de vida corta que emite el servidor SOLO después de comprobar dueño o superadmin
  * (`lib/entregas/acceso.ts`). Nada más en la app habla con el bucket.
@@ -19,12 +19,14 @@ import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 export const VIDA_URL_FIRMADA_SEG = 60;
 
 export type ConfigStorage = {
-  endpoint: string;
+  /** Solo MinIO local. En AWS va vacío: el SDK usa el endpoint de S3 de la región. */
+  endpoint?: string;
   /** Endpoint con el que el NAVEGADOR llega al bucket, si difiere del interno. */
-  endpointPublico: string;
+  endpointPublico?: string;
   region: string;
-  accessKey: string;
-  secretKey: string;
+  /** Opcionales: sin ellas el SDK usa la cadena por defecto (en ECS, el rol de la tarea). */
+  accessKey?: string;
+  secretKey?: string;
   bucket: string;
   pathStyle: boolean;
 };
@@ -38,27 +40,32 @@ export class StorageNoConfigurado extends Error {
 
 /** Lee la configuración del entorno en el momento de usarla (nunca en el import). */
 export function configStorage(env: Record<string, string | undefined> = process.env): ConfigStorage {
-  const pedidas = ["S3_ENDPOINT", "S3_ACCESS_KEY", "S3_SECRET_KEY", "S3_BUCKET"] as const;
-  const faltan = pedidas.filter((k) => !env[k]?.trim());
-  if (faltan.length) throw new StorageNoConfigurado([...faltan]);
-  const endpoint = env.S3_ENDPOINT!.trim();
+  const faltan = ["S3_BUCKET"].filter((k) => !env[k]?.trim());
+  const accessKey = env.S3_ACCESS_KEY?.trim() || undefined;
+  const secretKey = env.S3_SECRET_KEY?.trim() || undefined;
+  // Las claves van las dos o ninguna: media pareja es un error de configuración, no un rol de IAM.
+  if (Boolean(accessKey) !== Boolean(secretKey)) faltan.push(accessKey ? "S3_SECRET_KEY" : "S3_ACCESS_KEY");
+  if (faltan.length) throw new StorageNoConfigurado(faltan);
+  const endpoint = env.S3_ENDPOINT?.trim() || undefined;
+  const forzar = env.S3_FORCE_PATH_STYLE?.trim();
   return {
     endpoint,
     endpointPublico: env.S3_PUBLIC_ENDPOINT?.trim() || endpoint,
     region: env.S3_REGION?.trim() || "us-east-1",
-    accessKey: env.S3_ACCESS_KEY!.trim(),
-    secretKey: env.S3_SECRET_KEY!.trim(),
+    accessKey,
+    secretKey,
     bucket: env.S3_BUCKET!.trim(),
-    pathStyle: env.S3_FORCE_PATH_STYLE?.trim() !== "0",
+    // Con endpoint propio (MinIO) se usa path-style salvo que se pida lo contrario; en AWS, virtual-hosted.
+    pathStyle: forzar ? forzar !== "0" : Boolean(endpoint),
   };
 }
 
-function cliente(endpoint: string, c: ConfigStorage) {
+function cliente(endpoint: string | undefined, c: ConfigStorage) {
   return new S3Client({
-    endpoint,
+    ...(endpoint ? { endpoint } : {}),
     region: c.region,
     forcePathStyle: c.pathStyle,
-    credentials: { accessKeyId: c.accessKey, secretAccessKey: c.secretKey },
+    ...(c.accessKey && c.secretKey ? { credentials: { accessKeyId: c.accessKey, secretAccessKey: c.secretKey } } : {}),
   });
 }
 
@@ -66,7 +73,7 @@ const g = globalThis as unknown as { __academiaBucketsListos?: Set<string> };
 
 /**
  * Crea el bucket si no existe (idempotente). Se llama desde `pnpm storage:init` y, FUERA de
- * producción, antes del primer uso. En producción el bucket lo crea quien administra MinIO.
+ * producción, antes del primer uso. En producción el bucket lo crea la infraestructura (CloudFormation).
  */
 export async function asegurarBucket(c: ConfigStorage = configStorage()): Promise<void> {
   const s3 = cliente(c.endpoint, c);

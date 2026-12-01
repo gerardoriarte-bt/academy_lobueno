@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { parse as parseYaml } from "yaml";
+import { modoDemoActivo } from "../auth/entorno.ts";
 import { glosarioSchema, rutasSchema } from "./esquema.ts";
 import { RECORRIDOS } from "./taxonomia.ts";
 import type { Atajo, AvisoContenido, ErrorContenido, Glosario, Reto, Ruta } from "./tipos.ts";
@@ -36,7 +37,10 @@ export function dirPublic(): string {
  * sin probar en la cuenta real nunca se publica.
  */
 export function pendientesAbiertos(): boolean {
-  return process.env.CONTENIDO_PENDIENTE_ABIERTO === "1" && process.env.NODE_ENV !== "production";
+  // Excepción: la imagen de demo (MODO_DEMO=1, leído en runtime) muestra los retos pendientes.
+  return (
+    process.env.CONTENIDO_PENDIENTE_ABIERTO === "1" && (process.env.NODE_ENV !== "production" || modoDemoActivo())
+  );
 }
 
 function leerYaml<T>(

@@ -60,6 +60,12 @@ pnpm lint && pnpm typecheck   # typecheck = next typegen + tsc --noEmit
 pnpm db:generate    # genera una migración desde db/schema.ts
 pnpm db:migrate     # aplica migraciones
 pnpm db:seed        # deja a SUPERADMIN_EMAIL como superadmin en la allowlist (idempotente)
+pnpm db:seed:demo   # datos FICTICIOS de la demo (solo con MODO_DEMO=1; idempotente)
+pnpm db:migrate:prod  # migraciones sin drizzle-kit (el mismo scripts/migrar.ts que corre en la imagen)
+docker build -t academia:prod .                                   # imagen de producción (sin login de pruebas)
+docker build --build-arg AUTH_TEST_PROVIDER=1 -t academia:demo .  # imagen DEMO (solo para mostrar la plataforma)
+infra/aws/desplegar.sh --entorno staging|prod|demo [--plan] [--si] # despliegue en AWS (--plan = solo mostrar; ver docs/deploy-aws.md)
+infra/aws/destruir.sh --entorno staging|prod|demo                  # apaga el entorno (conserva bucket y snapshot de RDS)
 pnpm content:check  # valida retos (I8), links internos (I9) y externos con lychee; CONTENT_CHECK_EXTERNAL=0 salta los externos
 ```
 

@@ -1,0 +1,524 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  Academy LoBueno (D16): ECS Fargate detras de un ALB, RDS PostgreSQL cifrado, bucket S3 privado,
+  secretos en Secrets Manager y logs en CloudWatch. Un mismo template para staging, prod y demo.
+  Sin dominio propio (demo) pone CloudFront delante del ALB para tener HTTPS gratis.
+
+# Decision de red (la mas simple y barata): VPC por defecto y sus subredes, SIN NAT (ahorra ~32 USD/mes).
+# Las tareas Fargate llevan IP publica solo para alcanzar ECR, S3 y Secrets Manager; su grupo de
+# seguridad acepta UNICAMENTE al ALB. RDS va en las mismas subredes pero PubliclyAccessible=false y su
+# grupo de seguridad acepta UNICAMENTE a la tarea: no se llega desde internet.
+
+Parameters:
+  Entorno:
+    Type: String
+    AllowedValues: [staging, prod, demo]
+    Description: staging, prod o demo (la demo usa la imagen demo-<sha> y los datos ficticios).
+  VpcId:
+    Type: AWS::EC2::VPC::Id
+    Description: VPC por defecto de la cuenta y la region.
+  SubnetIds:
+    Type: List<AWS::EC2::Subnet::Id>
+    Description: Al menos dos subredes (de zonas distintas) de esa VPC.
+  RepositorioEcr:
+    Type: String
+    Default: academia-lobueno
+    Description: Repositorio de ECR (lo crea desplegar.sh antes del stack).
+  ImagenTag:
+    Type: String
+    Description: Tag de la imagen (SHA corto de git; demo-<sha> en la demo).
+  Arquitectura:
+    Type: String
+    Default: ARM64
+    AllowedValues: [ARM64, X86_64]
+    Description: La imagen se construye para esta arquitectura (ARM64 en Fargate es ~20 % mas barato).
+  Dominio:
+    Type: String
+    Default: ""
+    Description: >-
+      Dominio propio (app.ejemplo.com). Vacio = sin dominio: CloudFront con su dominio *.cloudfront.net
+      (pensado para la demo).
+  CertificadoAcmArn:
+    Type: String
+    Default: ""
+    Description: >-
+      ARN del certificado de ACM de ESTA region (obligatorio si hay Dominio; no se usa sin dominio).
+  PrefijoCloudFrontId:
+    Type: String
+    Default: ""
+    Description: >-
+      Id de la prefix list administrada com.amazonaws.global.cloudfront.origin-facing de esta region
+      (la resuelve desplegar.sh). Obligatorio si no hay Dominio.
+  SuperadminEmail:
+    Type: String
+    Description: Correo del superadmin (queda en la allowlist con el seed).
+  ContactoAccesoEmail:
+    Type: String
+    Description: Correo de contacto que ve quien no esta en la allowlist.
+  CantidadTareas:
+    Type: Number
+    Default: 1
+    MinValue: 1
+    MaxValue: 4
+  CpuTarea:
+    Type: String
+    Default: "512"
+    AllowedValues: ["256", "512", "1024", "2048"]
+  MemoriaTarea:
+    Type: String
+    Default: "1024"
+    AllowedValues: ["512", "1024", "2048", "4096"]
+  ClaseDb:
+    Type: String
+    Default: db.t4g.micro
+  AlmacenamientoDbGb:
+    Type: Number
+    Default: 20
+    MinValue: 20
+  VersionPostgres:
+    Type: String
+    Default: "17"
+    Description: Version mayor de PostgreSQL de RDS.
+
+Conditions:
+  TieneDominio: !Not [!Equals [!Ref Dominio, ""]]
+  SinDominio: !Equals [!Ref Dominio, ""]
+  EsDemo: !Equals [!Ref Entorno, demo]
+  EsProd: !Equals [!Ref Entorno, prod]
+  EsArm: !Equals [!Ref Arquitectura, ARM64]
+
+Resources:
+  # ---------------------------------------------------------------- Secretos
+  SecretoNextAuth:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Description: !Sub "NEXTAUTH_SECRET de Academy LoBueno (${Entorno})"
+      GenerateSecretString:
+        PasswordLength: 48
+        ExcludePunctuation: true
+
+  SecretoGoogle:
+    Type: AWS::SecretsManager::Secret
+    # Lo completa el dueno a mano (client_id y client_secret del cliente OAuth de Google Workspace).
+    # Un cambio posterior del template NO pisa lo que el dueno guardo.
+    Properties:
+      Description: !Sub "Cliente OAuth de Google (${Entorno}): completar client_id y client_secret a mano"
+      SecretString: '{"client_id":"","client_secret":""}'
+
+  SecretoDemo:
+    Type: AWS::SecretsManager::Secret
+    Condition: EsDemo
+    Properties:
+      Description: !Sub "DEMO_PASSWORD: contrasena de toda la demo (${Entorno})"
+      GenerateSecretString:
+        PasswordLength: 24
+        ExcludePunctuation: true
+
+  SecretoOrigen:
+    Type: AWS::SecretsManager::Secret
+    Condition: SinDominio
+    Properties:
+      Description: !Sub "Header secreto CloudFront -> ALB (${Entorno})"
+      GenerateSecretString:
+        PasswordLength: 40
+        ExcludePunctuation: true
+
+  # ---------------------------------------------------------------- Red: grupos de seguridad
+  SgAlb:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Balanceador de Academy LoBueno
+      VpcId: !Ref VpcId
+      SecurityGroupIngress:
+        # Con dominio: 443 y 80 (redirige) abiertos. Sin dominio: SOLO CloudFront (prefix list) por el 80.
+        - !If
+          - TieneDominio
+          - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 0.0.0.0/0, Description: HTTPS }
+          - { IpProtocol: tcp, FromPort: 80, ToPort: 80, SourcePrefixListId: !Ref PrefijoCloudFrontId, Description: Solo CloudFront }
+        - !If
+          - TieneDominio
+          - { IpProtocol: tcp, FromPort: 80, ToPort: 80, CidrIp: 0.0.0.0/0, Description: HTTP (redirige a HTTPS) }
+          - !Ref AWS::NoValue
+      Tags: [{ Key: Name, Value: !Sub "academia-${Entorno}-alb" }]
+
+  SgTarea:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Tareas Fargate (solo desde el ALB)
+      VpcId: !Ref VpcId
+      SecurityGroupIngress:
+        - { IpProtocol: tcp, FromPort: 3000, ToPort: 3000, SourceSecurityGroupId: !Ref SgAlb, Description: Desde el ALB }
+      Tags: [{ Key: Name, Value: !Sub "academia-${Entorno}-tarea" }]
+
+  SgDb:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: RDS (solo desde la tarea)
+      VpcId: !Ref VpcId
+      SecurityGroupIngress:
+        - { IpProtocol: tcp, FromPort: 5432, ToPort: 5432, SourceSecurityGroupId: !Ref SgTarea, Description: Desde la tarea }
+      Tags: [{ Key: Name, Value: !Sub "academia-${Entorno}-db" }]
+
+  # ---------------------------------------------------------------- Base de datos
+  GrupoSubredesDb:
+    Type: AWS::RDS::DBSubnetGroup
+    Properties:
+      DBSubnetGroupDescription: !Sub "Academy LoBueno ${Entorno}"
+      SubnetIds: !Ref SubnetIds
+
+  Db:
+    Type: AWS::RDS::DBInstance
+    DeletionPolicy: Snapshot
+    UpdateReplacePolicy: Snapshot
+    Properties:
+      Engine: postgres
+      EngineVersion: !Ref VersionPostgres
+      DBInstanceClass: !Ref ClaseDb
+      AllocatedStorage: !Ref AlmacenamientoDbGb
+      StorageType: gp3
+      StorageEncrypted: true
+      DBName: academia
+      MasterUsername: academia
+      ManageMasterUserPassword: true # Secrets Manager gestiona (y rota) la contrasena
+      DBSubnetGroupName: !Ref GrupoSubredesDb
+      VPCSecurityGroups: [!Ref SgDb]
+      PubliclyAccessible: false
+      MultiAZ: false
+      BackupRetentionPeriod: 7 # snapshots automaticos de 7 dias
+      CopyTagsToSnapshot: true
+      DeletionProtection: !If [EsProd, true, false]
+      AutoMinorVersionUpgrade: true
+      EnablePerformanceInsights: false
+
+  # ---------------------------------------------------------------- Bucket de capturas
+  Bucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: { SSEAlgorithm: AES256 }
+      VersioningConfiguration: { Status: Enabled }
+      OwnershipControls:
+        Rules: [{ ObjectOwnership: BucketOwnerEnforced }]
+      LifecycleConfiguration:
+        Rules:
+          - Id: versiones-viejas
+            Status: Enabled
+            NoncurrentVersionExpiration: { NoncurrentDays: 90 }
+            AbortIncompleteMultipartUpload: { DaysAfterInitiation: 7 }
+
+  PoliticaBucket:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref Bucket
+      PolicyDocument:
+        Statement:
+          - Sid: SoloTls
+            Effect: Deny
+            Principal: "*"
+            Action: "s3:*"
+            Resource: [!GetAtt Bucket.Arn, !Sub "${Bucket.Arn}/*"]
+            Condition: { Bool: { "aws:SecureTransport": "false" } }
+
+  # ---------------------------------------------------------------- Roles
+  RolEjecucion:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Statement:
+          - Effect: Allow
+            Principal: { Service: ecs-tasks.amazonaws.com }
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy
+      Policies:
+        - PolicyName: leer-secretos
+          PolicyDocument:
+            Statement:
+              - Effect: Allow
+                Action: secretsmanager:GetSecretValue
+                Resource:
+                  - !Ref SecretoNextAuth
+                  - !Ref SecretoGoogle
+                  - !GetAtt Db.MasterUserSecret.SecretArn
+                  - !If [EsDemo, !Ref SecretoDemo, !Ref "AWS::NoValue"]
+
+  RolTarea:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Statement:
+          - Effect: Allow
+            Principal: { Service: ecs-tasks.amazonaws.com }
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: capturas
+          PolicyDocument:
+            Statement:
+              # Solo Get/Put/Delete de objetos de ESTE bucket (sin List, sin otros recursos).
+              - Effect: Allow
+                Action: [s3:GetObject, s3:PutObject, s3:DeleteObject]
+                Resource: !Sub "${Bucket.Arn}/*"
+
+  # ---------------------------------------------------------------- Logs y cluster
+  Logs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/academia/${Entorno}"
+      RetentionInDays: !If [EsProd, 90, 30]
+
+  Cluster:
+    Type: AWS::ECS::Cluster
+    Properties:
+      ClusterName: !Sub "academia-${Entorno}"
+
+  # ---------------------------------------------------------------- Balanceador
+  Alb:
+    Type: AWS::ElasticLoadBalancingV2::LoadBalancer
+    Properties:
+      Type: application
+      Scheme: internet-facing
+      Subnets: !Ref SubnetIds
+      SecurityGroups: [!Ref SgAlb]
+      LoadBalancerAttributes:
+        - { Key: idle_timeout.timeout_seconds, Value: "60" }
+        - { Key: routing.http.drop_invalid_header_fields.enabled, Value: "true" }
+
+  GrupoDestino:
+    Type: AWS::ElasticLoadBalancingV2::TargetGroup
+    Properties:
+      VpcId: !Ref VpcId
+      Protocol: HTTP
+      Port: 3000
+      TargetType: ip
+      HealthCheckPath: /api/salud
+      HealthCheckIntervalSeconds: 30
+      HealthyThresholdCount: 2
+      UnhealthyThresholdCount: 3
+      Matcher: { HttpCode: "200" }
+      TargetGroupAttributes:
+        - { Key: deregistration_delay.timeout_seconds, Value: "30" }
+
+  # Listener principal. Con dominio: 443 con ACM (y el 80 redirige a HTTPS). Sin dominio: 80 solo para
+  # CloudFront: SG por prefix list + header secreto; lo demas recibe 403.
+  ListenerPrincipal:
+    Type: AWS::ElasticLoadBalancingV2::Listener
+    Properties:
+      LoadBalancerArn: !Ref Alb
+      Port: !If [TieneDominio, 443, 80]
+      Protocol: !If [TieneDominio, HTTPS, HTTP]
+      SslPolicy: !If [TieneDominio, ELBSecurityPolicy-TLS13-1-2-2021-06, !Ref "AWS::NoValue"]
+      Certificates: !If [TieneDominio, [{ CertificateArn: !Ref CertificadoAcmArn }], !Ref "AWS::NoValue"]
+      DefaultActions:
+        - !If
+          - TieneDominio
+          - { Type: forward, TargetGroupArn: !Ref GrupoDestino }
+          - Type: fixed-response
+            FixedResponseConfig: { StatusCode: "403", ContentType: text/plain, MessageBody: Acceso denegado }
+
+  ListenerRedirect:
+    Type: AWS::ElasticLoadBalancingV2::Listener
+    Condition: TieneDominio
+    Properties:
+      LoadBalancerArn: !Ref Alb
+      Port: 80
+      Protocol: HTTP
+      DefaultActions:
+        - Type: redirect
+          RedirectConfig: { Protocol: HTTPS, Port: "443", StatusCode: HTTP_301 }
+
+  ReglaOrigen:
+    Type: AWS::ElasticLoadBalancingV2::ListenerRule
+    Properties:
+      ListenerArn: !Ref ListenerPrincipal
+      Priority: 1
+      Conditions: !If
+        - TieneDominio
+        - [{ Field: path-pattern, PathPatternConfig: { Values: ["/*"] } }]
+        - - Field: http-header
+            HttpHeaderConfig:
+              HttpHeaderName: X-Origen-Verificado
+              Values: [!Sub "{{resolve:secretsmanager:${SecretoOrigen}:SecretString}}"]
+      Actions: [{ Type: forward, TargetGroupArn: !Ref GrupoDestino }]
+
+  # HTTPS sin dominio propio: dominio *.cloudfront.net (certificado de CloudFront incluido).
+  Distribucion:
+    Type: AWS::CloudFront::Distribution
+    Condition: SinDominio
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        Comment: !Sub "Academy LoBueno ${Entorno}"
+        HttpVersion: http2and3
+        PriceClass: PriceClass_100
+        Origins:
+          - Id: alb
+            DomainName: !GetAtt Alb.DNSName
+            CustomOriginConfig:
+              OriginProtocolPolicy: http-only
+              HTTPPort: 80
+              OriginReadTimeout: 60
+            OriginCustomHeaders:
+              - HeaderName: X-Origen-Verificado
+                HeaderValue: !Sub "{{resolve:secretsmanager:${SecretoOrigen}:SecretString}}"
+        DefaultCacheBehavior:
+          TargetOriginId: alb
+          ViewerProtocolPolicy: redirect-to-https
+          AllowedMethods: [GET, HEAD, OPTIONS, PUT, POST, PATCH, DELETE]
+          Compress: true
+          CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad # CachingDisabled (la app es privada)
+          OriginRequestPolicyId: 216adef6-5c7f-47e6-b8e1-82c5dc2a2e0b # AllViewer (Host, cookies, Authorization)
+
+  # ---------------------------------------------------------------- Tareas y servicio
+  DefTarea:
+    Type: AWS::ECS::TaskDefinition
+    Properties:
+      Family: !Sub "academia-${Entorno}"
+      RequiresCompatibilities: [FARGATE]
+      NetworkMode: awsvpc
+      Cpu: !Ref CpuTarea
+      Memory: !Ref MemoriaTarea
+      ExecutionRoleArn: !GetAtt RolEjecucion.Arn
+      TaskRoleArn: !GetAtt RolTarea.Arn
+      RuntimePlatform:
+        OperatingSystemFamily: LINUX
+        CpuArchitecture: !If [EsArm, ARM64, X86_64]
+      ContainerDefinitions:
+        - Name: app
+          Image: !Sub "${AWS::AccountId}.dkr.ecr.${AWS::Region}.amazonaws.com/${RepositorioEcr}:${ImagenTag}"
+          Essential: true
+          PortMappings: [{ ContainerPort: 3000, Protocol: tcp }]
+          HealthCheck:
+            Command: [CMD-SHELL, "wget -q -O /dev/null http://127.0.0.1:3000/api/salud || exit 1"]
+            Interval: 30
+            Timeout: 5
+            Retries: 3
+            StartPeriod: 40
+          Environment:
+            - { Name: NEXTAUTH_URL, Value: !If [TieneDominio, !Sub "https://${Dominio}", !Sub "https://${Distribucion.DomainName}"] }
+            - { Name: AUTH_TRUST_HOST, Value: "true" }
+            - { Name: SUPERADMIN_EMAIL, Value: !Ref SuperadminEmail }
+            - { Name: CONTACTO_ACCESO_EMAIL, Value: !Ref ContactoAccesoEmail }
+            - { Name: S3_BUCKET, Value: !Ref Bucket }
+            - { Name: S3_REGION, Value: !Ref "AWS::Region" }
+            - { Name: DB_HOST, Value: !GetAtt Db.Endpoint.Address }
+            - { Name: DB_PORT, Value: !GetAtt Db.Endpoint.Port }
+            - { Name: DB_NAME, Value: academia }
+            - !If [EsDemo, { Name: MODO_DEMO, Value: "1" }, !Ref "AWS::NoValue"]
+            - !If [EsDemo, { Name: AUTH_TEST_PROVIDER, Value: "1" }, !Ref "AWS::NoValue"]
+            - !If [EsDemo, { Name: CONTENIDO_PENDIENTE_ABIERTO, Value: "1" }, !Ref "AWS::NoValue"]
+          Secrets:
+            - { Name: DB_USER, ValueFrom: !Sub "${Db.MasterUserSecret.SecretArn}:username::" }
+            - { Name: DB_PASSWORD, ValueFrom: !Sub "${Db.MasterUserSecret.SecretArn}:password::" }
+            - { Name: NEXTAUTH_SECRET, ValueFrom: !Ref SecretoNextAuth }
+            - { Name: AUTH_GOOGLE_ID, ValueFrom: !Sub "${SecretoGoogle}:client_id::" }
+            - { Name: AUTH_GOOGLE_SECRET, ValueFrom: !Sub "${SecretoGoogle}:client_secret::" }
+            - !If [EsDemo, { Name: DEMO_PASSWORD, ValueFrom: !Ref SecretoDemo }, !Ref "AWS::NoValue"]
+          LogConfiguration:
+            LogDriver: awslogs
+            Options:
+              awslogs-group: !Ref Logs
+              awslogs-region: !Ref "AWS::Region"
+              awslogs-stream-prefix: app
+
+  # Tarea unica: migraciones (y, en la demo, el seed ficticio por override del comando).
+  DefMigracion:
+    Type: AWS::ECS::TaskDefinition
+    Properties:
+      Family: !Sub "academia-${Entorno}-migracion"
+      RequiresCompatibilities: [FARGATE]
+      NetworkMode: awsvpc
+      Cpu: "256"
+      Memory: "512"
+      ExecutionRoleArn: !GetAtt RolEjecucion.Arn
+      TaskRoleArn: !GetAtt RolTarea.Arn
+      RuntimePlatform:
+        OperatingSystemFamily: LINUX
+        CpuArchitecture: !If [EsArm, ARM64, X86_64]
+      ContainerDefinitions:
+        - Name: migracion
+          Image: !Sub "${AWS::AccountId}.dkr.ecr.${AWS::Region}.amazonaws.com/${RepositorioEcr}:${ImagenTag}"
+          Essential: true
+          Command: [node, --disable-warning=ExperimentalWarning, --disable-warning=MODULE_TYPELESS_PACKAGE_JSON, scripts/migrar.ts]
+          Environment:
+            - { Name: DB_HOST, Value: !GetAtt Db.Endpoint.Address }
+            - { Name: DB_PORT, Value: !GetAtt Db.Endpoint.Port }
+            - { Name: DB_NAME, Value: academia }
+            - !If [EsDemo, { Name: MODO_DEMO, Value: "1" }, !Ref "AWS::NoValue"]
+          Secrets:
+            - { Name: DB_USER, ValueFrom: !Sub "${Db.MasterUserSecret.SecretArn}:username::" }
+            - { Name: DB_PASSWORD, ValueFrom: !Sub "${Db.MasterUserSecret.SecretArn}:password::" }
+          LogConfiguration:
+            LogDriver: awslogs
+            Options:
+              awslogs-group: !Ref Logs
+              awslogs-region: !Ref "AWS::Region"
+              awslogs-stream-prefix: migracion
+
+  Servicio:
+    Type: AWS::ECS::Service
+    # El grupo de destino tiene que estar ya asociado al listener (por la regla) antes de crear el servicio.
+    DependsOn: [ReglaOrigen]
+    Properties:
+      ServiceName: app
+      Cluster: !Ref Cluster
+      TaskDefinition: !Ref DefTarea
+      DesiredCount: !Ref CantidadTareas
+      LaunchType: FARGATE
+      HealthCheckGracePeriodSeconds: 90
+      DeploymentConfiguration:
+        MinimumHealthyPercent: 100
+        MaximumPercent: 200
+        DeploymentCircuitBreaker: { Enable: true, Rollback: true }
+      NetworkConfiguration:
+        AwsvpcConfiguration:
+          AssignPublicIp: ENABLED # sin NAT: necesario para ECR/S3/Secrets; el SG solo deja entrar al ALB
+          Subnets: !Ref SubnetIds
+          SecurityGroups: [!Ref SgTarea]
+      LoadBalancers:
+        - { ContainerName: app, ContainerPort: 3000, TargetGroupArn: !Ref GrupoDestino }
+
+Outputs:
+  UrlApp:
+    Description: URL de la aplicacion
+    Value: !If [TieneDominio, !Sub "https://${Dominio}", !Sub "https://${Distribucion.DomainName}"]
+  DominioCloudFront:
+    Condition: SinDominio
+    Value: !GetAtt Distribucion.DomainName
+  AlbDns:
+    Description: Con dominio propio, crea un CNAME de tu dominio hacia este nombre
+    Value: !GetAtt Alb.DNSName
+  Cluster:
+    Value: !Ref Cluster
+  Servicio:
+    Value: app
+  Bucket:
+    Value: !Ref Bucket
+  DefMigracion:
+    Value: !Ref DefMigracion
+  SubredesTarea:
+    Value: !Join [",", !Ref SubnetIds]
+  GrupoSeguridadTarea:
+    Value: !Ref SgTarea
+  SecretoGoogleArn:
+    Description: Completar client_id y client_secret a mano
+    Value: !Ref SecretoGoogle
+  SecretoDemoArn:
+    Condition: EsDemo
+    Value: !Ref SecretoDemo
+  ComandoMigracion:
+    Description: Corre las migraciones como tarea unica (desplegar.sh lo hace solo)
+    Value: !Join
+      - " "
+      - - !Sub "aws ecs run-task --region ${AWS::Region} --cluster ${Cluster} --launch-type FARGATE"
+        - !Sub "--task-definition ${DefMigracion}"
+        - !Sub
+          - '--network-configuration "awsvpcConfiguration={subnets=[${Primera}],securityGroups=[${SgTarea}],assignPublicIp=ENABLED}"'
+          - Primera: !Select [0, !Ref SubnetIds]

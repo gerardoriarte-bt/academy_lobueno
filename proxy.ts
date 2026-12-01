@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { evaluarAccesoAdmin } from "@/lib/auth/guard";
 import { respuestaSinPermiso } from "@/lib/auth/pagina-403";
 import { tieneToma1 } from "@/lib/nivelacion/toma";
+import { decidirPuertaDemo } from "@/lib/demo/puerta";
 import { cookiesDesdeHeader, tokenDeSesionActiva, usuarioDesdeToken } from "@/lib/auth/sesion";
 
 /**
@@ -11,6 +12,15 @@ import { cookiesDesdeHeader, tokenDeSesionActiva, usuarioDesdeToken } from "@/li
  */
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  // MODO DEMO: todo el sitio (también /ingresar y las rutas que el matcher dejaba afuera) queda
+  // detrás de la contraseña. Sin MODO_DEMO=1 esto no hace nada.
+  if (decidirPuertaDemo(request.headers.get("authorization")) === "pedir_clave") {
+    return new Response("Demo protegida: se necesita la contraseña.", {
+      status: 401,
+      headers: { "WWW-Authenticate": 'Basic realm="Demo Academy LoBueno", charset="UTF-8"', "Cache-Control": "no-store" },
+    });
+  }
+  if (EXCLUIDAS_SIN_SESION.test(pathname.slice(1))) return NextResponse.next();
   const token = await tokenDeSesionActiva(cookiesDesdeHeader(request.headers.get("cookie")));
   const esApi = pathname.startsWith("/api/");
 
@@ -41,8 +51,13 @@ export async function proxy(request: NextRequest) {
   return NextResponse.next();
 }
 
+/**
+ * Rutas que NO piden sesión (antes las dejaba afuera el matcher). El matcher ahora cubre todo menos
+ * `/api/salud`, para que la puerta de la demo también proteja estas; la regla de sesión es la misma.
+ */
+const EXCLUIDAS_SIN_SESION =
+  /^(_next\/static|_next\/image|favicon\.ico|ingresar|pide-acceso|sin-permiso|api\/auth|api\/test-login)|\.(png|svg|ico|webp|jpg)$/;
+
 export const config = {
-  matcher: [
-    "/((?!_next/static|_next/image|favicon\\.ico|.*\\.png$|.*\\.svg$|.*\\.ico$|.*\\.webp$|.*\\.jpg$|ingresar|pide-acceso|sin-permiso|api/auth|api/test-login).*)",
-  ],
+  matcher: ["/((?!api/salud).*)"],
 };

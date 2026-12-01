@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { BandaDemo } from "@/components/demo/banda-demo";
 import type { Metadata } from "next";
 import { Barlow_Condensed, Inter, Libre_Caslon_Text } from "next/font/google";
 import "./globals.css";
@@ -35,7 +37,12 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="es" className={`${barlowCondensed.variable} ${libreCaslon.variable} ${inter.variable}`}>
-      <body>{children}</body>
+      <body>
+        <Suspense fallback={null}>
+          <BandaDemo />
+        </Suspense>
+        {children}
+      </body>
     </html>
   );
 }
