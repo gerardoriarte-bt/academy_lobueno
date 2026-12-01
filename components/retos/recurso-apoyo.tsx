@@ -1,3 +1,5 @@
+"use client";
+
 import {
   BookOpen,
   ExternalLink,
@@ -9,6 +11,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { Icon } from "@/components/ui/icon";
+import { useAviso } from "./contexto-reto";
 import { IDIOMA_LABEL, TIPO_RECURSO_LABEL, type TipoRecurso } from "@/lib/content/taxonomia";
 import type { Recurso } from "@/lib/content/tipos";
 
@@ -24,9 +27,11 @@ const ICONO: Record<TipoRecurso, LucideIcon> = {
 /** Ícono por tipo, título, duración e idioma si no es español. Abre en pestaña nueva. */
 export function RecursoApoyo({ recurso }: { recurso: Recurso }) {
   const { tipo, titulo, url, idioma, duracionMin } = recurso;
+  const avisar = useAviso();
   return (
     <a
       href={url}
+      onClick={() => avisar("recurso_abierto", { recursoUrl: url, recursoTipo: tipo })}
       target="_blank"
       rel="noopener noreferrer"
       className="flex min-h-11 items-center gap-3 rounded-input border border-neutral-200 bg-neutral-0 px-3 py-2 text-neutral-900 hover:bg-neutral-100"

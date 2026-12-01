@@ -1,4 +1,5 @@
 import {
+  type AnyPgColumn,
   boolean,
   check,
   index,
@@ -10,9 +11,11 @@ import {
   text,
   timestamp,
   unique,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
+import { MOTIVOS_ME_TRABE } from "../lib/ayuda/motivos.ts";
 
 export const rolEnum = pgEnum("rol", ["participante", "superadmin"]);
 
@@ -118,5 +121,103 @@ export const events = pgTable(
   (t) => [
     index("events_user_created_idx").on(t.userId, t.createdAt),
     index("events_tipo_created_idx").on(t.tipo, t.createdAt),
+  ],
+);
+
+/**
+ * Progreso por paso (S3). Anclado al id ESTABLE del paso, nunca a su posición (I6). El unique
+ * `(user, reto, paso)` es lo que hace idempotente marcar (I5): dos requests dejan una fila.
+ */
+export const progresoPasos = pgTable(
+  "progreso_pasos",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    retoSlug: text("reto_slug").notNull(),
+    pasoId: text("paso_id").notNull(),
+    completadoEn: timestamp("completado_en", { mode: "date", withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [unique("progreso_pasos_user_reto_paso_unique").on(t.userId, t.retoSlug, t.pasoId)],
+);
+
+export const tipoEntregaEnum = pgEnum("tipo_entrega", ["imagen", "link", "texto"]);
+export const estadoEntregaEnum = pgEnum("estado_entrega", ["enviada", "aprobada", "ajuste_pedido"]);
+
+/**
+ * Entregas. S3 crea la tabla mínima que `lib/unlock` consulta (I7) y acepta texto y link.
+ * TODO(S4): archivos `imagen` en MinIO, revisión (aprobar / pedir ajuste), reenvío (I19, I20).
+ * Un reenvío es una fila NUEVA con `entrega_anterior_id`; la original no se toca (I20).
+ */
+export const entregas = pgTable(
+  "entregas",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    retoSlug: text("reto_slug").notNull(),
+    retoVersion: integer("reto_version"),
+    tipo: tipoEntregaEnum("tipo").notNull(),
+    /** texto o link; para `imagen` (S4) irá la clave del objeto en el bucket. */
+    contenido: text("contenido").notNull(),
+    estado: estadoEntregaEnum("estado").notNull().default("enviada"),
+    entregaAnteriorId: uuid("entrega_anterior_id").references((): AnyPgColumn => entregas.id, {
+      onDelete: "set null",
+    }),
+    /** UUID del intento del cliente: un reintento del mismo intento no crea otra fila (I5). */
+    intento: uuid("intento").notNull().unique(),
+    creadaEn: timestamp("creada_en", { mode: "date", withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("entregas_user_reto_idx").on(t.userId, t.retoSlug),
+    // Una sola entrega pendiente por persona y reto: dos pestañas no duplican (I5).
+    // No es un unique (user, reto): tras un ajuste se puede reenviar (I20).
+    uniqueIndex("entregas_una_enviada_por_reto").on(t.userId, t.retoSlug).where(sql`${t.estado} = 'enviada'`),
+  ],
+);
+
+/** Desbloqueo manual del superadmin (I7). Siempre acompañado del evento `desbloqueo_manual`. */
+export const desbloqueosManuales = pgTable(
+  "desbloqueos_manuales",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    retoSlug: text("reto_slug").notNull(),
+    adminId: text("admin_id").references(() => users.id, { onDelete: "set null" }),
+    creadoEn: timestamp("creado_en", { mode: "date", withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [unique("desbloqueos_user_reto_unique").on(t.userId, t.retoSlug)],
+);
+
+/**
+ * "Me trabé" (I21). Nunca anónimo: persona, reto y paso son NOT NULL en la base. Ger lo ve en
+ * Admin · Personas.
+ */
+export const meTrabe = pgTable(
+  "me_trabe",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    retoSlug: text("reto_slug").notNull(),
+    pasoId: text("paso_id").notNull(),
+    motivo: text("motivo").notNull(),
+    texto: text("texto"),
+    intento: uuid("intento").notNull().unique(),
+    creadoEn: timestamp("creado_en", { mode: "date", withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    check(
+      "me_trabe_motivo_valido",
+      sql`${t.motivo} in (${sql.join(MOTIVOS_ME_TRABE.map((m) => sql`${m}`), sql`, `)})`,
+    ),
+    index("me_trabe_creado_idx").on(t.creadoEn),
   ],
 );

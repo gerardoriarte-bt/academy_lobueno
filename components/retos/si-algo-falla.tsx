@@ -3,6 +3,7 @@
 import { ChevronDown, LifeBuoy } from "lucide-react";
 import { useState } from "react";
 import { Icon } from "@/components/ui/icon";
+import { useAviso } from "./contexto-reto";
 import { cn } from "@/lib/utils";
 
 /** Desplegable al final del reto, fondo accent-50, los 3 errores más comunes. */
@@ -15,6 +16,7 @@ export function SiAlgoFalla({
   abierto?: boolean;
 }) {
   const [abierto, setAbierto] = useState(abiertoInicial);
+  const avisar = useAviso();
   return (
     <section id="si-algo-falla" className="rounded-card bg-accent-50 text-neutral-900">
       <h2>
@@ -22,7 +24,10 @@ export function SiAlgoFalla({
           type="button"
           aria-expanded={abierto}
           aria-controls="si-algo-falla-panel"
-          onClick={() => setAbierto((v) => !v)}
+          onClick={() => {
+            if (!abierto) avisar("ayuda_abierta");
+            setAbierto((v) => !v);
+          }}
           className="flex min-h-11 w-full items-center gap-3 rounded-card px-5 py-4 text-left font-display text-lg font-bold"
         >
           <Icon as={LifeBuoy} />

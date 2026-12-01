@@ -8,12 +8,11 @@ import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { ErrorMessage } from "@/components/ui/error-message";
 import { getGlosario, getReto, getRetos } from "@/lib/content/retos";
 import { aMeta } from "@/lib/content/tipos";
-import {
-  CONTACTO_GER,
-  PARTICIPANTE_EJEMPLO,
-  estadoDeReto,
-  retoQueFalta,
-} from "@/lib/fixtures/participante";
+import { requireUsuario } from "@/lib/auth/dal";
+import { CONTACTO_GER } from "@/lib/contacto";
+import { entregaVigente } from "@/lib/entregas";
+import { pasosHechos } from "@/lib/progress";
+import { puedeAbrir } from "@/lib/unlock";
 import { cn } from "@/lib/utils";
 
 export function generateStaticParams() {
@@ -30,9 +29,11 @@ export default async function RetoPage({ params }: PageProps<"/reto/[slug]">) {
   const completo = getReto(slug);
   if (!completo) notFound();
 
+  const usuario = await requireUsuario();
   const retos = getRetos().map(aMeta);
   const reto = aMeta(completo);
-  const estado = estadoDeReto(reto, retos);
+  // I4: el gate se decide AQUÍ, en el servidor, con la base. El candado del catálogo solo lo refleja.
+  const acceso = await puedeAbrir(usuario.id, slug, retos);
 
   const migas = [
     { etiqueta: "Inicio", href: "/" },
@@ -40,9 +41,7 @@ export default async function RetoPage({ params }: PageProps<"/reto/[slug]">) {
     { etiqueta: reto.titulo },
   ];
 
-  // TODO(S3): gate server-side (I4). Hoy el estado sale de datos de ejemplo y solo
-  // refleja el bloqueo; el servidor tiene que negar el acceso, no la interfaz.
-  if (estado === "proximamente") {
+  if (!acceso.ok && acceso.motivo === "proximamente") {
     return (
       <div>
         <Breadcrumbs migas={migas} />
@@ -70,8 +69,8 @@ export default async function RetoPage({ params }: PageProps<"/reto/[slug]">) {
     );
   }
 
-  if (estado === "bloqueado") {
-    const previo = retoQueFalta(reto, retos);
+  if (!acceso.ok) {
+    const previo = acceso.motivo === "bloqueado" ? acceso.previo : undefined;
     return (
       <div>
         <Breadcrumbs migas={migas} />
@@ -101,6 +100,14 @@ export default async function RetoPage({ params }: PageProps<"/reto/[slug]">) {
     );
   }
 
+  const [hechos, entrega] = await Promise.all([
+    pasosHechos(usuario.id, reto),
+    entregaVigente(usuario.id, reto.slug),
+  ]);
+  const siguiente = retos.find(
+    (r) => r.recorrido === reto.recorrido && r.orden === reto.orden + 1 && r.estado === "publicado",
+  );
+
   return (
     <div>
       <Breadcrumbs migas={migas} />
@@ -114,7 +121,9 @@ export default async function RetoPage({ params }: PageProps<"/reto/[slug]">) {
         siAlgoFalla={completo.siAlgoFallaFuente && <Mdx fuente={completo.siAlgoFallaFuente} />}
         paraIrMasAlla={completo.paraIrMasAllaFuente && <Mdx fuente={completo.paraIrMasAllaFuente} />}
         glosario={getGlosario()}
-        pasosHechosIniciales={PARTICIPANTE_EJEMPLO.pasosHechos[reto.id] ?? []}
+        pasosHechosIniciales={hechos}
+        entregaEnviada={entrega !== null}
+        siguiente={siguiente ? { slug: siguiente.slug, orden: siguiente.orden, titulo: siguiente.titulo } : null}
       />
     </div>
   );

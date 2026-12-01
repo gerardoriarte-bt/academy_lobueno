@@ -6,27 +6,30 @@ import { RetoCard } from "@/components/retos/reto-card";
 import { buttonVariants } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { ProgressBar } from "@/components/ui/progress-bar";
-import {
-  PARTICIPANTE_EJEMPLO as yo,
-  estadoDeReto,
-  proximoReto,
-  retoQueFalta,
-} from "@/lib/fixtures/participante";
+import { requireUsuario } from "@/lib/auth/dal";
+import { estadosDe } from "@/lib/unlock";
 import { cn } from "@/lib/utils";
 
-export default function InicioPage() {
+export default async function InicioPage() {
+  const usuario = await requireUsuario();
   const retos = getRetos().map(aMeta);
+  const { estados, datos } = await estadosDe(usuario.id, retos);
+  const estadoDe = (id: string) => estados.get(id)!.estado;
+  const retosOrdenados = [...retos].sort((a, b) => a.orden - b.orden);
   const troncoComun = retos.filter((r) => r.recorrido === "tronco-comun");
-  const proximo = proximoReto(retos);
-  const hechos = proximo ? (yo.pasosHechos[proximo.id] ?? []) : [];
-  const siguientePaso = proximo?.pasos.find((p) => !hechos.includes(p.id));
-  const completados = yo.retosCompletados.length;
-  const recientes = retos.filter((r) => ["completado", "en-curso"].includes(estadoDeReto(r, retos)));
+  const proximo =
+    retosOrdenados.find((r) => estadoDe(r.id) === "en-curso") ??
+    retosOrdenados.find((r) => estadoDe(r.id) === "disponible");
+  const hechos = proximo ? (datos.pasosHechos.get(proximo.id) ?? new Set<string>()) : new Set<string>();
+  const siguientePaso = proximo?.pasos.find((p) => !hechos.has(p.id));
+  const completados = troncoComun.filter((r) => estadoDe(r.id) === "completado").length;
+  const recientes = retos.filter((r) => ["completado", "en-curso"].includes(estadoDe(r.id)));
+  const nombre = usuario.nombre?.trim().split(/\s+/)[0] || usuario.email.split("@")[0];
 
   return (
     <div className="space-y-10">
       <header>
-        <h1 className="text-3xl font-bold sm:text-4xl">Hola, {yo.nombre}</h1>
+        <h1 className="text-3xl font-bold sm:text-4xl">Hola, {nombre}</h1>
         <p className="mt-2 text-lg text-neutral-700">Esto es lo que sigue en tu camino.</p>
       </header>
 
@@ -40,11 +43,11 @@ export default function InicioPage() {
           </p>
           <p className="mt-2 max-w-[70ch] text-neutral-700">
             {siguientePaso
-              ? `Vas en el paso ${hechos.length + 1} de ${proximo.pasos.length}: ${siguientePaso.titulo}.`
+              ? `Vas en el paso ${proximo.pasos.indexOf(siguientePaso) + 1} de ${proximo.pasos.length}: ${siguientePaso.titulo}.`
               : proximo.resumen}
           </p>
           <Link href={`/reto/${proximo.slug}`} className={cn(buttonVariants({ variant: "primary" }), "mt-5")}>
-            Continuar reto
+            {estadoDe(proximo.id) === "en-curso" ? "Continuar reto" : "Empezar reto"}
             <Icon as={ArrowRight} />
           </Link>
         </section>
@@ -75,7 +78,7 @@ export default function InicioPage() {
         <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {recientes.map((r) => (
             <li key={r.id}>
-              <RetoCard reto={r} estado={estadoDeReto(r, retos)} retoPrevio={retoQueFalta(r, retos)} acento={false} />
+              <RetoCard reto={r} estado={estadoDe(r.id)} acento={false} />
             </li>
           ))}
         </ul>

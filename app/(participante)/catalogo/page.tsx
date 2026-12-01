@@ -1,18 +1,21 @@
 import type { Metadata } from "next";
 import { CatalogoClient } from "@/components/retos/catalogo-client";
+import { requireUsuario } from "@/lib/auth/dal";
 import { getRetos } from "@/lib/content/retos";
 import { aMeta } from "@/lib/content/tipos";
-import { estadoDeReto, retoQueFalta } from "@/lib/fixtures/participante";
+import { estadosDe } from "@/lib/unlock";
 
 export const metadata: Metadata = { title: "Catálogo" };
 
-export default function CatalogoPage() {
+export default async function CatalogoPage() {
+  const usuario = await requireUsuario();
   const retos = getRetos().map(aMeta);
-  const items = retos.map((reto) => ({
-    reto,
-    estado: estadoDeReto(reto, retos),
-    retoPrevio: retoQueFalta(reto, retos),
-  }));
+  // El estado de cada tarjeta sale de lib/unlock (servidor + base): aquí solo se refleja (I4).
+  const { estados } = await estadosDe(usuario.id, retos);
+  const items = retos.map((reto) => {
+    const info = estados.get(reto.id)!;
+    return { reto, estado: info.estado, retoPrevio: retos.find((r) => r.id === info.previo?.id) };
+  });
   return (
     <div className="space-y-6">
       <header>

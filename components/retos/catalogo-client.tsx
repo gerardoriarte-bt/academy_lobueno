@@ -18,7 +18,7 @@ import {
   type Nivel,
 } from "@/lib/content/taxonomia";
 import type { RetoMeta } from "@/lib/content/tipos";
-import type { EstadoReto } from "@/lib/fixtures/tipos";
+import type { EstadoReto } from "@/lib/unlock/tipos";
 import { RetoCard } from "./reto-card";
 
 function Grupo<T extends string | number>({

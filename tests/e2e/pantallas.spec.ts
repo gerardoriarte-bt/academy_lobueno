@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { entrarComo, PARTICIPANTE, SUPERADMIN } from "./helpers";
+import { entrarComo, nuevoParticipante, pasosDe, sembrarAvance, SUPERADMIN } from "./helpers";
 
 type Quien = "participante" | "admin" | null;
 const PANTALLAS: { nombre: string; ruta: string; quien: Quien }[] = [
@@ -18,9 +18,17 @@ const PANTALLAS: { nombre: string; ruta: string; quien: Quien }[] = [
   { nombre: "Sin permiso", ruta: "/sin-permiso", quien: null },
 ];
 
-// Las pantallas del participante exigen sesión (S1): todo el archivo entra como participante.
+// Las pantallas del participante exigen sesión (S1) y el avance es real (S3): cada test entra como
+// una persona NUEVA que ya entregó el reto 1 (14 pasos) y lleva 2 pasos del reto 2.
 test.beforeEach(async ({ context }) => {
-  await entrarComo(context, PARTICIPANTE);
+  const email = await nuevoParticipante(context);
+  await sembrarAvance(email, {
+    entregas: ["prompts-que-sirven"],
+    pasos: {
+      "prompts-que-sirven": pasosDe("prompts-que-sirven"),
+      "tu-primer-bot": pasosDe("tu-primer-bot").slice(0, 2),
+    },
+  });
 });
 const ANCHOS = [375, 1280];
 

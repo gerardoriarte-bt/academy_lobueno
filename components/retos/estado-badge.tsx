@@ -1,5 +1,5 @@
 import { Check, Circle, CircleDot, Clock, Lock } from "lucide-react";
-import type { EstadoReto } from "@/lib/fixtures/tipos";
+import type { EstadoReto } from "@/lib/unlock/tipos";
 import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
 

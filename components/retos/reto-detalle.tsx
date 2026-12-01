@@ -1,20 +1,24 @@
 "use client";
 
 import { Clock, Gauge, LifeBuoy, Tag } from "lucide-react";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Icon } from "@/components/ui/icon";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { GlosarioProvider } from "@/components/ui/glosario";
 import { RichText } from "@/components/ui/rich-text";
 import { CATEGORIA_LABEL, NIVEL_LABEL } from "@/lib/content/taxonomia";
 import type { Glosario, RetoMeta } from "@/lib/content/tipos";
-import { CONTACTO_GER } from "@/lib/fixtures/participante";
+import { CONTACTO_GER } from "@/lib/contacto";
+import { AvisoContext, enviarJson, type Aviso } from "./contexto-reto";
 import { EntregaPanel } from "./entrega-panel";
 import { PasoDesplegable } from "./paso-desplegable";
 import { RecursoApoyo } from "./recurso-apoyo";
 import { SiAlgoFalla } from "./si-algo-falla";
 
-/** Contenido del reto. El avance vive en estado local (V0): no se guarda. */
+/**
+ * Contenido del reto. El avance se guarda en el servidor (S3): cada «Marcar como hecho» es una
+ * petición con su propio intento (I5, I17); la barra refleja lo que el servidor confirma.
+ */
 export function RetoDetalle({
   reto,
   pasos,
@@ -22,8 +26,13 @@ export function RetoDetalle({
   paraIrMasAlla,
   glosario,
   pasosHechosIniciales,
+  entregaEnviada,
+  siguiente,
 }: {
   reto: RetoMeta;
+  entregaEnviada: boolean;
+  /** Reto que se abre al entregar (N+1 publicado del mismo recorrido). */
+  siguiente: { slug: string; orden: number; titulo: string } | null;
   /** Contenido MDX de cada paso, renderizado en el servidor (mismo orden que `reto.pasos`). */
   pasos: { id: string; titulo: string; contenido: React.ReactNode }[];
   siAlgoFalla?: React.ReactNode;
@@ -36,18 +45,59 @@ export function RetoDetalle({
     pasos.find((p) => !pasosHechosIniciales.includes(p.id))?.id ?? null,
   );
   const [revisados, setRevisados] = useState<string[]>([]);
+  const [pendiente, setPendiente] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const total = pasos.length;
   const terminado = hechos.length === total;
 
-  function marcarHecho(id: string) {
-    setHechos((h) => (h.includes(id) ? h : [...h, id]));
+  const avisar = useCallback<Aviso>(
+    (tipo, extra) => {
+      // Fire-and-forget: medir nunca debe estorbar a la persona (el servidor pone la hora, I13).
+      void enviarJson(`/api/retos/${reto.slug}/eventos`, "POST", { tipo, intento: crypto.randomUUID(), ...extra });
+    },
+    [reto.slug],
+  );
+
+  // «Primera vista del reto por sesión»: una vez por pestaña.
+  useEffect(() => {
+    try {
+      const clave = `reto-abierto:${reto.slug}`;
+      if (window.sessionStorage.getItem(clave)) return;
+      window.sessionStorage.setItem(clave, "1");
+    } catch {
+      /* sin sessionStorage: se avisa igual, el servidor deduplica por intento */
+    }
+    avisar("reto_abierto");
+  }, [avisar, reto.slug]);
+
+  async function cambiarPaso(id: string, hecho: boolean) {
+    if (pendiente) return;
+    setPendiente(id);
+    setError(null);
+    const r = await enviarJson<{ hechos: string[] }>(`/api/retos/${reto.slug}/pasos/${id}`, "PUT", {
+      hecho,
+      intento: crypto.randomUUID(),
+    });
+    setPendiente(null);
+    if (!r.ok) {
+      setError(r.mensaje);
+      return;
+    }
+    setHechos(r.datos.hechos);
+    if (!hecho) return;
     const i = pasos.findIndex((p) => p.id === id);
-    const siguiente = pasos[i + 1];
-    setAbierto(siguiente ? siguiente.id : null);
-    if (siguiente) document.getElementById(`paso-btn-${siguiente.id}`)?.focus();
+    const proximo = pasos[i + 1];
+    setAbierto(proximo ? proximo.id : null);
+    if (proximo) document.getElementById(`paso-btn-${proximo.id}`)?.focus();
+  }
+
+  function alternar(id: string) {
+    if (abierto !== id) avisar("paso_abierto", { pasoId: id });
+    setAbierto((a) => (a === id ? null : id));
   }
 
   return (
+    <AvisoContext.Provider value={avisar}>
     <GlosarioProvider entradas={glosario}>
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px] xl:gap-12">
       <div className="min-w-0 space-y-8">
@@ -120,17 +170,24 @@ export function RetoDetalle({
             {pasos.map((paso, i) => (
               <PasoDesplegable
                 key={paso.id}
+                retoSlug={reto.slug}
                 paso={paso}
                 numero={i + 1}
                 total={total}
                 abierto={abierto === paso.id}
                 hecho={hechos.includes(paso.id)}
-                onToggle={() => setAbierto((a) => (a === paso.id ? null : paso.id))}
-                onMarcarHecho={() => marcarHecho(paso.id)}
-                onDesmarcar={() => setHechos((h) => h.filter((x) => x !== paso.id))}
+                pendiente={pendiente !== null}
+                onToggle={() => alternar(paso.id)}
+                onMarcarHecho={() => void cambiarPaso(paso.id, true)}
+                onDesmarcar={() => void cambiarPaso(paso.id, false)}
               />
             ))}
           </ol>
+          {error && (
+            <p role="alert" className="mt-4 rounded-card border border-neutral-300 bg-neutral-0 p-4 font-medium text-error">
+              {error}
+            </p>
+          )}
           {terminado && (
             <p role="status" className="mt-4 rounded-card bg-neutral-100 p-4 text-neutral-900">
               Listo. Hiciste todos los pasos; ya puedes enviar tu entrega.
@@ -162,7 +219,7 @@ export function RetoDetalle({
             nombre={`Avance de «${reto.titulo}»`}
           />
         </section>
-        <EntregaPanel entrega={reto.entrega} />
+        <EntregaPanel retoSlug={reto.slug} entrega={reto.entrega} yaEnviada={entregaEnviada} siguiente={siguiente} />
         <section aria-labelledby="ayuda-titulo" className="rounded-card bg-accent-50 p-5 text-neutral-900">
           <h2 id="ayuda-titulo" className="flex items-center gap-2 text-lg font-bold">
             <Icon as={LifeBuoy} />
@@ -182,5 +239,6 @@ export function RetoDetalle({
       </aside>
     </div>
     </GlosarioProvider>
+    </AvisoContext.Provider>
   );
 }

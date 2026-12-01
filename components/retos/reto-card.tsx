@@ -4,7 +4,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { CATEGORIA_LABEL, NIVEL_LABEL } from "@/lib/content/taxonomia";
 import type { RetoMeta } from "@/lib/content/tipos";
-import type { EstadoReto } from "@/lib/fixtures/tipos";
+import type { EstadoReto } from "@/lib/unlock/tipos";
 import { cn } from "@/lib/utils";
 import { EstadoBadge } from "./estado-badge";
 
