@@ -19,12 +19,14 @@ RAIZ="$(cd "$DIR/../../.." && pwd)"
 PLANTILLA="$DIR/academia-minimo.yaml"
 REPO_ECR="${REPO_ECR:-academia-lobueno}"
 
-SUPERADMIN=""; TIPO=""; VPC_ID="${VPC_ID:-}"; SUBRED="${SUBRED:-}"; SOLO_PLAN=0; SI=0
+SUPERADMIN=""; DOMINIO="${DOMINIO:-}"; CERT_CF="${CERT_CF:-}"; TIPO=""; VPC_ID="${VPC_ID:-}"; SUBRED="${SUBRED:-}"; SOLO_PLAN=0; SI=0
 uso() { sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
 while [ $# -gt 0 ]; do
   case "$1" in
     --superadmin) SUPERADMIN="${2:-}"; shift 2 ;;
     --tipo) TIPO="${2:-}"; shift 2 ;;
+    --dominio) DOMINIO="${2:-}"; shift 2 ;;
+    --certificado-cf) CERT_CF="${2:-}"; shift 2 ;;
     --region) REGION="${2:-}"; shift 2 ;;
     --vpc) VPC_ID="${2:-}"; shift 2 ;;
     --subred) SUBRED="${2:-}"; shift 2 ;;
@@ -99,7 +101,20 @@ if [ -n "$(git -C "$RAIZ" status --porcelain)" ]; then
 fi
 URI="$CUENTA.dkr.ecr.$REGION.amazonaws.com/$REPO_ECR"
 
+# Dominio propio: si no se pasa y el stack existe, se conserva el que tenía.
+if [ -z "$DOMINIO" ] && [ "$EXISTE_STACK" = 1 ]; then
+  DOMINIO="$(aws cloudformation describe-stacks --stack-name "$STACK" --query "Stacks[0].Parameters[?ParameterKey=='Dominio'].ParameterValue" --output text 2>/dev/null | sed 's/^None$//')"
+  CERT_CF="$(aws cloudformation describe-stacks --stack-name "$STACK" --query "Stacks[0].Parameters[?ParameterKey=='CertificadoCloudFrontArn'].ParameterValue" --output text 2>/dev/null | sed 's/^None$//')"
+fi
+if [ -n "$DOMINIO" ]; then
+  [ -n "$CERT_CF" ] || error "Con --dominio hace falta --certificado-cf (ARN de ACM en us-east-1)."
+  ESTADO_CF="$(aws acm describe-certificate --region us-east-1 --certificate-arn "$CERT_CF" --query Certificate.Status --output text 2>/dev/null)" \
+    || error "No encontré el certificado en us-east-1: $CERT_CF"
+  [ "$ESTADO_CF" = "ISSUED" ] || error "El certificado está en estado $ESTADO_CF (tiene que estar ISSUED)."
+fi
+
 PARAMETROS=(
+  "Dominio=$DOMINIO" "CertificadoCloudFrontArn=$CERT_CF"
   "TipoInstancia=$TIPO" "ImagenTag=$TAG" "RepositorioEcr=$REPO_ECR" "SuperadminEmail=$SUPERADMIN"
   "VpcId=$VPC_ID" "SubnetId=$SUBRED" "AmiId=$AMI" "PrefijoCloudFrontId=$PREFIJO_CF"
 )
@@ -172,8 +187,11 @@ if [ "$EXISTE_STACK" = 1 ]; then
     [ "$(aws ssm describe-instance-information --filters "Key=InstanceIds,Values=$INSTANCIA" --query 'InstanceInformationList[0].PingStatus' --output text)" = "Online" ] && break
     sleep 5
   done
+  # La URL pública vive en el .env de la instancia (la escribió el arranque): se alinea con el dominio actual.
+  URL_NUEVA="$(aws cloudformation describe-stacks --stack-name "$STACK" --query "Stacks[0].Outputs[?OutputKey=='UrlApp'].OutputValue" --output text)"
+  CMD_URL="sed -i 's#^URL_PUBLICA=.*#URL_PUBLICA=$URL_NUEVA#' /opt/academia/.env"
   ID_CMD="$(aws ssm send-command --instance-ids "$INSTANCIA" --document-name AWS-RunShellScript \
-    --parameters 'commands=["/opt/academia/actualizar.sh"]' --timeout-seconds 900 --query Command.CommandId --output text)"
+    --parameters "commands=[\"$CMD_URL\",\"/opt/academia/actualizar.sh\"]" --timeout-seconds 900 --query Command.CommandId --output text)"
   ESTADO_CMD="InProgress"
   for _ in $(seq 1 180); do
     ESTADO_CMD="$(aws ssm get-command-invocation --command-id "$ID_CMD" --instance-id "$INSTANCIA" --query Status --output text 2>/dev/null || echo Pending)"

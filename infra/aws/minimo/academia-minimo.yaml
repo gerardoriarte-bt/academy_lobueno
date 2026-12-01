@@ -13,6 +13,14 @@ Description: >-
 # parametro: no vive en ningun archivo del repositorio.
 
 Parameters:
+  Dominio:
+    Type: String
+    Default: ""
+    Description: Dominio propio (p. ej. academy.lobueno.co). Vacio = solo *.cloudfront.net.
+  CertificadoCloudFrontArn:
+    Type: String
+    Default: ""
+    Description: ARN del certificado de ACM para el dominio. Para CloudFront TIENE que estar en us-east-1.
   TipoInstancia:
     Type: String
     Default: t4g.small
@@ -53,6 +61,7 @@ Parameters:
 
 Conditions:
   EsUsEast1: !Equals [!Ref "AWS::Region", us-east-1]
+  TieneDominio: !Not [!Equals [!Ref Dominio, ""]]
 
 Resources:
   # ---------------------------------------------------------------- Secretos (generados por el stack)
@@ -450,6 +459,13 @@ Resources:
         Comment: !Sub "Academy LoBueno demo minima (${AWS::StackName})"
         HttpVersion: http2and3
         PriceClass: PriceClass_100
+        Aliases: !If [TieneDominio, [!Ref Dominio], !Ref "AWS::NoValue"]
+        ViewerCertificate: !If
+          - TieneDominio
+          - AcmCertificateArn: !Ref CertificadoCloudFrontArn
+            SslSupportMethod: sni-only
+            MinimumProtocolVersion: TLSv1.2_2021
+          - !Ref "AWS::NoValue"
         Origins:
           - Id: ec2
             # CloudFront necesita un nombre DNS: el de la Elastic IP (ec2-1-2-3-4.<region>.compute.amazonaws.com).
@@ -506,7 +522,10 @@ Resources:
 Outputs:
   UrlApp:
     Description: URL de la demo (HTTPS). Pide la contrasena de la demo (usuario cualquiera).
-    Value: !Sub "https://${Distribucion.DomainName}"
+    Value: !If [TieneDominio, !Sub "https://${Dominio}", !Sub "https://${Distribucion.DomainName}"]
+  DominioCloudFront:
+    Description: Destino del CNAME del dominio propio.
+    Value: !GetAtt Distribucion.DomainName
   InstanciaId:
     Description: Id de la instancia (apagar.sh, encender.sh y SSM)
     Value: !Ref Instancia
