@@ -85,7 +85,7 @@ describe("I7 · contra la base: la entrega enviada abre el siguiente", () => {
   it("que Ger pida un ajuste NO vuelve a bloquear lo ya abierto", async () => {
     const p = await personaConSesion("ana@academia.test");
     await enviarEntrega({ userId: p.userId, reto: R1, contenido: "mi prompt", intento: uuid() });
-    await getDb().update(entregas).set({ estado: "ajuste_pedido" }).where(eq(entregas.userId, p.userId));
+    await getDb().update(entregas).set({ estado: "ajuste_pedido", comentario: "Falta el formato", revisadaEn: new Date() }).where(eq(entregas.userId, p.userId));
     expect(await puedeAbrir(p.userId, "r2", RETOS)).toMatchObject({ ok: true });
     const { estados } = await estadosDe(p.userId, RETOS);
     expect(estados.get("r1")?.estado).toBe("completado");
@@ -184,7 +184,7 @@ describe("I5 · enviar la entrega es idempotente", () => {
   it("tras pedir un ajuste, el reenvío es una entrega NUEVA vinculada a la anterior (I20)", async () => {
     const p = await personaConSesion("ana@academia.test");
     await enviarEntrega({ userId: p.userId, reto: R1, contenido: "versión 1", intento: uuid() });
-    await getDb().update(entregas).set({ estado: "ajuste_pedido" }).where(eq(entregas.userId, p.userId));
+    await getDb().update(entregas).set({ estado: "ajuste_pedido", comentario: "Falta el formato", revisadaEn: new Date() }).where(eq(entregas.userId, p.userId));
     const r = await enviarEntrega({ userId: p.userId, reto: R1, contenido: "versión 2", intento: uuid() });
     expect(r).toEqual({ ok: true, creada: true });
     const filas = await getDb().select().from(entregas).where(eq(entregas.userId, p.userId));
@@ -195,7 +195,7 @@ describe("I5 · enviar la entrega es idempotente", () => {
     expect(nueva.entregaAnteriorId).toBe(original.id);
   });
 
-  it("rechaza vacía, link sin https y tipo imagen (S4)", async () => {
+  it("rechaza vacía, link sin https e imagen sin archivo", async () => {
     const p = await personaConSesion("ana@academia.test");
     const link = retoDePrueba("rl", 1, ["a"], { entrega: { tipo: "link" } });
     const img = retoDePrueba("ri", 1, ["a"], { entrega: { tipo: "imagen" } });
@@ -204,7 +204,7 @@ describe("I5 · enviar la entrega es idempotente", () => {
       expect(await enviarEntrega({ userId: p.userId, reto: link, contenido: malo, intento: uuid() })).toMatchObject({ ok: false, motivo: "link_invalido" });
     }
     expect(await enviarEntrega({ userId: p.userId, reto: link, contenido: "https://ejemplo.test/doc", intento: uuid() })).toEqual({ ok: true, creada: true });
-    expect(await enviarEntrega({ userId: p.userId, reto: img, contenido: "x", intento: uuid() })).toMatchObject({ ok: false, motivo: "tipo_no_soportado" });
+    expect(await enviarEntrega({ userId: p.userId, reto: img, contenido: "x", intento: uuid() })).toMatchObject({ ok: false, motivo: "archivo_requerido" });
     expect(await getDb().select().from(entregas)).toHaveLength(1);
   });
 });

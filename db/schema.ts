@@ -148,9 +148,10 @@ export const tipoEntregaEnum = pgEnum("tipo_entrega", ["imagen", "link", "texto"
 export const estadoEntregaEnum = pgEnum("estado_entrega", ["enviada", "aprobada", "ajuste_pedido"]);
 
 /**
- * Entregas. S3 crea la tabla mínima que `lib/unlock` consulta (I7) y acepta texto y link.
- * TODO(S4): archivos `imagen` en MinIO, revisión (aprobar / pedir ajuste), reenvío (I19, I20).
- * Un reenvío es una fila NUEVA con `entrega_anterior_id`; la original no se toca (I20).
+ * Entregas (S3 + S4). Ciclo (I20): `enviada → aprobada | ajuste_pedido`, una sola vez por fila.
+ * Un reenvío es una fila NUEVA con `entrega_anterior_id`; la original, su estado y el comentario
+ * de Ger no se tocan. `imagen` guarda en `contenido` la CLAVE del objeto en el bucket privado
+ * (nunca una URL: las URLs se firman al leer, I19).
  */
 export const entregas = pgTable(
   "entregas",
@@ -162,9 +163,13 @@ export const entregas = pgTable(
     retoSlug: text("reto_slug").notNull(),
     retoVersion: integer("reto_version"),
     tipo: tipoEntregaEnum("tipo").notNull(),
-    /** texto o link; para `imagen` (S4) irá la clave del objeto en el bucket. */
+    /** texto o link; para `imagen`, la clave del objeto en el bucket. */
     contenido: text("contenido").notNull(),
     estado: estadoEntregaEnum("estado").notNull().default("enviada"),
+    /** Comentario de Ger al revisar (obligatorio al pedir un ajuste). Solo se escribe en la revisión. */
+    comentario: text("comentario"),
+    revisadaEn: timestamp("revisada_en", { mode: "date", withTimezone: true }),
+    revisadaPor: text("revisada_por").references(() => users.id, { onDelete: "set null" }),
     entregaAnteriorId: uuid("entrega_anterior_id").references((): AnyPgColumn => entregas.id, {
       onDelete: "set null",
     }),
@@ -174,6 +179,17 @@ export const entregas = pgTable(
   },
   (t) => [
     index("entregas_user_reto_idx").on(t.userId, t.retoSlug),
+    index("entregas_estado_creada_idx").on(t.estado, t.creadaEn),
+    // Pedir un ajuste sin decir qué ajustar no sirve: lo exige la base, no solo la interfaz.
+    check(
+      "entregas_ajuste_con_comentario",
+      sql`${t.estado} <> 'ajuste_pedido' or (${t.comentario} is not null and btrim(${t.comentario}) <> '')`,
+    ),
+    // Una entrega sin revisar no tiene comentario ni revisor.
+    check(
+      "entregas_revision_coherente",
+      sql`(${t.estado} = 'enviada') = (${t.revisadaEn} is null)`,
+    ),
     // Una sola entrega pendiente por persona y reto: dos pestañas no duplican (I5).
     // No es un unique (user, reto): tras un ajuste se puede reenviar (I20).
     uniqueIndex("entregas_una_enviada_por_reto").on(t.userId, t.retoSlug).where(sql`${t.estado} = 'enviada'`),

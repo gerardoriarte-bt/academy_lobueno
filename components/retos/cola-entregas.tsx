@@ -1,106 +1,100 @@
-"use client";
-
-import { Check } from "lucide-react";
-import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Check, Inbox, MessageSquareWarning } from "lucide-react";
+import { RevisionForm } from "@/components/admin/revision-form";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Icon } from "@/components/ui/icon";
-import { Inbox } from "lucide-react";
-import { ENTREGAS_EJEMPLO } from "@/lib/fixtures/admin";
-
-type Decision = { tipo: "aprobada" } | { tipo: "ajuste"; comentario: string };
+import type { FilaRevision } from "@/lib/entregas/revision";
+import { fechaHoraTexto, haceTexto } from "@/lib/tiempo";
+import { ContenidoEntrega } from "./contenido-entrega";
 
 /**
- * Cola de revisión (V0): decisiones en estado local, no se guardan.
- * TODO(S4): aprobar / pedir ajuste con comentario, guardado y evento `entrega_revisada`.
+ * Cola de revisión de Ger (S4, I20): datos reales. Lo pendiente primero (lo más antiguo arriba) y
+ * debajo las últimas revisadas. Todo texto de las personas se muestra escapado (I19).
  */
-export function ColaEntregas() {
-  const [decisiones, setDecisiones] = useState<Record<string, Decision>>({});
-  const [ajustando, setAjustando] = useState<string | null>(null);
-  const [comentario, setComentario] = useState("");
-  const pendientes = ENTREGAS_EJEMPLO.filter((e) => !decisiones[e.id]);
-
+export function ColaEntregas({
+  pendientes,
+  revisadas,
+  ahora,
+}: {
+  pendientes: FilaRevision[];
+  revisadas: FilaRevision[];
+  ahora: Date;
+}) {
   return (
-    <div className="space-y-4">
-      <p role="status" className="tabular text-sm text-neutral-700">
-        {pendientes.length} por revisar
-      </p>
-      {pendientes.length === 0 && (
-        <EmptyState
-          icono={Inbox}
-          titulo="No hay entregas por revisar"
-          descripcion="Cuando alguien envíe una entrega, aparecerá aquí para que la apruebes o pidas un ajuste."
-        />
-      )}
-      <ul className="space-y-4">
-        {ENTREGAS_EJEMPLO.map((e) => {
-          const d = decisiones[e.id];
-          return (
+    <div className="space-y-10">
+      <section aria-labelledby="pendientes-titulo" className="space-y-4">
+        <h2 id="pendientes-titulo" className="text-2xl font-bold">
+          Por revisar
+        </h2>
+        <p role="status" className="tabular text-sm text-neutral-700">
+          {pendientes.length} por revisar
+        </p>
+        {pendientes.length === 0 && (
+          <EmptyState
+            icono={Inbox}
+            titulo="No hay entregas por revisar"
+            descripcion="Cuando alguien envíe una entrega, aparecerá aquí para que la apruebes o pidas un ajuste."
+          />
+        )}
+        <ul className="space-y-4">
+          {pendientes.map((e) => (
             <li key={e.id} className="rounded-card border border-neutral-200 bg-neutral-0 p-5">
-              <h2 className="text-lg font-bold">{e.persona}</h2>
+              <h3 className="text-lg font-bold">{e.persona}</h3>
               <p className="text-sm text-neutral-700">
-                {e.reto} · {e.enviada}
+                {e.retoTitulo} · {haceTexto(e.creadaEn, ahora)}, {fechaHoraTexto(e.creadaEn)}
+                {e.reenvio && " · Reenvío tras un ajuste"}
               </p>
-              <p className="mt-3 text-neutral-900">{e.resumen}</p>
-              {d ? (
-                <p role="status" className="mt-4 inline-flex items-center gap-2 font-semibold text-neutral-900">
-                  {d.tipo === "aprobada" ? (
+              {e.reenvio?.comentarioAnterior && (
+                <p className="mt-3 rounded-input bg-neutral-100 p-3 text-sm text-neutral-900">
+                  <span className="font-semibold">Lo que pediste antes: </span>
+                  <span className="whitespace-pre-wrap break-words">{e.reenvio.comentarioAnterior}</span>
+                </p>
+              )}
+              <div className="mt-3">
+                <ContenidoEntrega entregaId={e.id} tipo={e.tipo} contenido={e.contenido} />
+              </div>
+              <RevisionForm entregaId={e.id} persona={e.persona} />
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="revisadas-titulo" className="space-y-4">
+        <h2 id="revisadas-titulo" className="text-2xl font-bold">
+          Revisadas hace poco
+        </h2>
+        {revisadas.length === 0 ? (
+          <p className="rounded-card border border-neutral-200 bg-neutral-0 p-6 text-neutral-900">
+            Todavía no has revisado ninguna entrega.
+          </p>
+        ) : (
+          <ul className="space-y-3">
+            {revisadas.map((e) => (
+              <li key={e.id} className="rounded-card border border-neutral-200 bg-neutral-0 p-4">
+                <h3 className="font-bold">{e.persona}</h3>
+                <p className="text-sm text-neutral-700">
+                  {e.retoTitulo} · {e.revisadaEn ? haceTexto(e.revisadaEn, ahora) : ""}
+                </p>
+                <p className="mt-2 inline-flex items-center gap-2 font-semibold text-neutral-900">
+                  {e.estado === "aprobada" ? (
                     <>
                       <Icon as={Check} />
                       Aprobada
                     </>
                   ) : (
-                    <>Ajuste pedido: «{d.comentario}»</>
+                    <>
+                      <Icon as={MessageSquareWarning} />
+                      Ajuste pedido
+                    </>
                   )}
                 </p>
-              ) : ajustando === e.id ? (
-                <div className="mt-4 space-y-3">
-                  <label htmlFor={`ajuste-${e.id}`} className="block text-sm font-medium">
-                    Qué debe ajustar la persona
-                  </label>
-                  <textarea
-                    id={`ajuste-${e.id}`}
-                    rows={3}
-                    value={comentario}
-                    onChange={(ev) => setComentario(ev.target.value)}
-                    className="w-full rounded-input border border-neutral-300 bg-neutral-0 p-3 text-neutral-900"
-                  />
-                  <div className="flex flex-wrap gap-3">
-                    <Button
-                      variant="secondary"
-                      disabled={comentario.trim() === ""}
-                      onClick={() => {
-                        setDecisiones((x) => ({ ...x, [e.id]: { tipo: "ajuste", comentario: comentario.trim() } }));
-                        setAjustando(null);
-                        setComentario("");
-                      }}
-                    >
-                      Enviar ajuste
-                    </Button>
-                    <Button variant="ghost" onClick={() => setAjustando(null)}>
-                      Cancelar
-                    </Button>
-                  </div>
-                </div>
-              ) : (
-                <div className="mt-4 flex flex-wrap gap-3">
-                  <Button
-                    variant="secondary"
-                    onClick={() => setDecisiones((x) => ({ ...x, [e.id]: { tipo: "aprobada" } }))}
-                  >
-                    Aprobar
-                    <span className="sr-only"> entrega de {e.persona}</span>
-                  </Button>
-                  <Button variant="ghost" onClick={() => setAjustando(e.id)}>
-                    Pedir ajuste
-                    <span className="sr-only"> a {e.persona}</span>
-                  </Button>
-                </div>
-              )}
-            </li>
-          );
-        })}
-      </ul>
+                {e.comentario && (
+                  <p className="mt-1 whitespace-pre-wrap break-words text-neutral-900">«{e.comentario}»</p>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </div>
   );
 }

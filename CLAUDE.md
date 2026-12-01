@@ -49,7 +49,8 @@ de base Next.js y shadcn/ui (Radix, `class-variance-authority`, `clsx`, `tailwin
 ## Comandos
 
 ```bash
-pnpm db:up          # Postgres local en Docker (puerto 54340; bases academia, academia_test, academia_e2e)
+pnpm db:up          # Postgres (54340; bases academia, academia_test, academia_e2e) y MinIO (API 54341, consola 54342) en Docker; crea el bucket
+pnpm storage:init   # crea el bucket privado de capturas si no existe (idempotente; lo corre db:up)
 pnpm dev            # entorno local (copia .env.example a .env.local primero)
 pnpm test           # Vitest (unidad + integración contra el Postgres de Docker: requiere pnpm db:up)
 pnpm build          # build de producción (Playwright lo corre solo)

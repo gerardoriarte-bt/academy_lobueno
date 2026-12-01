@@ -169,14 +169,14 @@ describe("I5 · entrega por API", () => {
     expect(evs[0]).toMatchObject({ userId: p.userId, retoId: R1, props: { tipo: "texto" } });
   });
 
-  it("entrega vacía: 422 con mensaje; reto de imagen: 501 con mensaje (S4)", async () => {
+  it("entrega vacía: 422 con mensaje; reto de imagen sin archivo (JSON): 400 y no guarda nada", async () => {
     const p = await personaConSesion("ana@academia.test");
     const vacia = await entregar(p, R1, "   ");
     expect(vacia.status).toBe(422);
     expect(await vacia.json()).toMatchObject({ error: "Escribe tu entrega antes de enviarla." });
     await entregar(p, R1);
     const img = await entregar(p, R2, "x");
-    expect(img.status).toBe(501);
+    expect(img.status).toBe(400);
     expect(await getDb().select().from(entregas)).toHaveLength(1);
   });
 });

@@ -32,3 +32,15 @@ export async function enviarJson<T = Record<string, unknown>>(
     return { ok: false, status: 0, mensaje: "No pudimos conectarnos. Revisa tu conexión e inténtalo de nuevo." };
   }
 }
+
+/** POST multipart a /api/retos/* (subida de capturas). Mismo contrato de errores que `enviarJson`. */
+export async function enviarFormulario<T = Record<string, unknown>>(url: string, cuerpo: FormData): Promise<RespuestaApi<T>> {
+  try {
+    const r = await fetch(url, { method: "POST", body: cuerpo, credentials: "same-origin" });
+    const datos = (await r.json().catch(() => ({}))) as T & { error?: string };
+    if (r.ok) return { ok: true, datos };
+    return { ok: false, status: r.status, mensaje: datos.error ?? "Algo salió mal. Inténtalo de nuevo." };
+  } catch {
+    return { ok: false, status: 0, mensaje: "No pudimos conectarnos. Revisa tu conexión e inténtalo de nuevo." };
+  }
+}

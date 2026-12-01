@@ -1,5 +1,5 @@
-# Postgres local de Academia IA. Puerto propio: 54340.
-# No usa ni toca los puertos de otros proyectos (5433, 54329, 55433).
+# Postgres (54340) y MinIO (54341 API, 54342 consola) locales de Academia IA. Puertos propios:
+# no usan ni tocan los de otros proyectos (5433, 54329, 55433).
 services:
   academia-postgres:
     image: postgres:17-alpine
@@ -20,5 +20,23 @@ services:
       timeout: 3s
       retries: 20
 
+  # Almacenamiento S3-compatible para las capturas de las entregas (D4, I19). Solo local; en
+  # producción es el MinIO de Coolify. La imagen es la de Chainguard: MinIO ya no publica la suya
+  # en Docker Hub. El bucket lo crea `pnpm storage:init` (idempotente), que `pnpm db:up` ya corre.
+  academia-minio:
+    image: cgr.dev/chainguard/minio:latest
+    container_name: academia-minio
+    restart: unless-stopped
+    command: ["server", "/data", "--address", ":9000", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: academia
+      MINIO_ROOT_PASSWORD: academia_local_minio
+    ports:
+      - "127.0.0.1:54341:9000"
+      - "127.0.0.1:54342:9001"
+    volumes:
+      - academia_miniodata:/data
+
 volumes:
   academia_pgdata:
+  academia_miniodata:
