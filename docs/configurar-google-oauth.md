@@ -20,10 +20,10 @@ Necesitas:
       Google Workspace (rol *Project Creator*, o un proyecto ya creado donde seas *Owner* o *Editor*).
 - [ ] El **dominio** de la plataforma. Ger te lo confirma.
 
-| Entorno | Dominio (ejemplo, reemplazar) |
+| Entorno | Dominio |
 |---|---|
-| Staging (pruebas) | `academy-staging.lobueno.com` |
-| Producción | `academy.lobueno.com` |
+| Staging (pruebas) | `academy-staging.lobueno.co` |
+| Producción | `academy.lobueno.co` |
 
 Si van a usar los dos entornos, se crea **un cliente por entorno** (pasos 3 y 4 dos veces).
 
@@ -72,11 +72,11 @@ No hace falta activar facturación ni ninguna API para el ingreso con Google.
 3. Completa los campos:
    - **Tipo de aplicación:** `Aplicación web`
    - **Nombre:** `Academy LoBueno · Producción` (o `· Staging`)
-   - **Orígenes de JavaScript autorizados:** `https://academy.lobueno.com`
-   - **URI de redireccionamiento autorizados:** `https://academy.lobueno.com/api/auth/callback/google`
+   - **Orígenes de JavaScript autorizados:** `https://academy.lobueno.co`
+   - **URI de redireccionamiento autorizados:** `https://academy.lobueno.co/api/auth/callback/google`
 4. Toca **«Crear»**.
 
-Reemplaza `academy.lobueno.com` por el dominio real de cada entorno. La URI de redireccionamiento tiene que
+La URI de redireccionamiento tiene que
 ser **exacta**: con `https`, sin barra al final y con `/api/auth/callback/google`.
 
 Al crear el cliente, Google muestra dos datos. Ese es el resultado de toda la guía:
@@ -141,7 +141,7 @@ Si no hay restricciones configuradas, este paso no hace falta.
 
 Cuando Ger confirme que el servicio se reinició:
 
-1. Abre `https://academy.lobueno.com/ingresar`.
+1. Abre `https://academy.lobueno.co/ingresar`.
 2. Toca **«Ingresar con Google»** y elige una cuenta de trabajo **que esté en la allowlist**.
 3. Deberías entrar a la plataforma. Una cuenta que no esté en la lista ve «Pide acceso a Ger», y es
    lo esperado.
