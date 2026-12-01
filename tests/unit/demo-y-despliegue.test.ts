@@ -163,3 +163,24 @@ describe("datos ficticios de la demo", () => {
     expect(ME_TRABE_DEMO).toHaveLength(2);
   });
 });
+
+describe("demo pública (sin contraseña, decisión del dueño)", () => {
+  const base = { NODE_ENV: "production", MODO_DEMO: "1", AUTH_TEST_PROVIDER: "1" };
+  it("con DEMO_PUBLICA=1 la puerta deja pasar sin header", () => {
+    expect(decidirPuertaDemo(null, { ...base, DEMO_PUBLICA: "1" })).toBe("pasa");
+  });
+  it("sin DEMO_PUBLICA sigue pidiendo la contraseña", () => {
+    expect(decidirPuertaDemo(null, { ...base, DEMO_PASSWORD: "x".repeat(20) })).toBe("pedir_clave");
+  });
+  it("DEMO_PUBLICA sin MODO_DEMO no abre nada ni habilita el login de prueba en producción", async () => {
+    const { demoPublica, proveedorDePruebaActivo, problemasDeEntorno } = await import("@/lib/auth/entorno");
+    const env = { NODE_ENV: "production", DEMO_PUBLICA: "1", AUTH_TEST_PROVIDER: "1" };
+    expect(demoPublica(env)).toBe(false);
+    expect(proveedorDePruebaActivo(env)).toBe(false);
+    expect(problemasDeEntorno(env).some((p) => p.includes("AUTH_TEST_PROVIDER"))).toBe(true);
+  });
+  it("la demo pública arranca sin DEMO_PASSWORD", async () => {
+    const { problemasDeEntorno } = await import("@/lib/auth/entorno");
+    expect(problemasDeEntorno({ ...base, DEMO_PUBLICA: "1" }).some((p) => p.includes("DEMO_PASSWORD"))).toBe(false);
+  });
+});

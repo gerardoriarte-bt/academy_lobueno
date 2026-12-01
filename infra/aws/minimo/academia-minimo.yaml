@@ -268,6 +268,8 @@ Resources:
                     AUTH_TEST_PROVIDER: "1"
                     CONTENIDO_PENDIENTE_ABIERTO: "1"
                     DEMO_PASSWORD: ${DEMO_PASSWORD:?falta DEMO_PASSWORD}
+                    # 1 = demo pública sin contraseña (Acceso solo lectura, sin subida de archivos, noindex).
+                    DEMO_PUBLICA: ${DEMO_PUBLICA:-0}
                     NEXTAUTH_URL: ${URL_PUBLICA:?falta URL_PUBLICA}
                     NEXTAUTH_SECRET: ${NEXTAUTH_SECRET:?falta NEXTAUTH_SECRET}
                     AUTH_TRUST_HOST: "true"

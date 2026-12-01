@@ -1,6 +1,7 @@
 import { cuerpoInvalido, exigirRetoAbierto, leerJson, respuesta } from "@/lib/api/reto";
 import { enviarEntrega, type MotivoEntregaRechazada } from "@/lib/entregas";
 import { MAX_BYTES_IMAGEN } from "@/lib/entregas/imagen";
+import { demoPublica } from "@/lib/auth/entorno";
 import { estadosDe, retosDelCatalogo } from "@/lib/unlock";
 
 const MENSAJES: Record<MotivoEntregaRechazada, string> = {
@@ -41,6 +42,12 @@ export async function POST(request: Request, ctx: RouteContext<"/api/retos/[slug
   if (acceso instanceof Response) return acceso;
 
   if (acceso.reto.entrega.tipo === "imagen") {
+    if (demoPublica()) {
+      return respuesta(
+        { error: "En la demo pública no se suben archivos. Así se ve la entrega; en la plataforma real funciona.", motivo: "demo_publica" },
+        403,
+      );
+    }
     // Corta antes de leer el cuerpo si el tamaño declarado ya se pasa (con margen para el multipart).
     const declarado = Number(request.headers.get("content-length") ?? "0");
     if (declarado > MAX_BYTES_IMAGEN + 64 * 1024) {

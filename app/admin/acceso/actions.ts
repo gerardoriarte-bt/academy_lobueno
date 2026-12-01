@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requireSuperadmin } from "@/lib/auth/dal";
+import { demoPublica } from "@/lib/auth/entorno";
 import { invitarEmail, modificarEntrada, type ResultadoAdmin } from "@/lib/auth/allowlist-admin";
 import type { Rol } from "@/lib/auth/sesion";
 
@@ -25,6 +26,7 @@ const esRol = (v: unknown): v is Rol => v === "participante" || v === "superadmi
 
 export async function invitar(_prev: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
   const admin = await requireSuperadmin();
+  if (demoPublica()) return { ok: false, mensaje: "En la demo pública el acceso es de solo lectura." };
   const rol = datos.get("rol");
   const r = await invitarEmail({
     email: String(datos.get("email") ?? ""),
@@ -37,6 +39,7 @@ export async function invitar(_prev: EstadoAccion, datos: FormData): Promise<Est
 
 export async function cambiarRol(_prev: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
   await requireSuperadmin();
+  if (demoPublica()) return { ok: false, mensaje: "En la demo pública el acceso es de solo lectura." };
   const rol = datos.get("rol");
   if (!esRol(rol)) return { ok: false, mensaje: "Rol no válido." };
   const r = await modificarEntrada(String(datos.get("id") ?? ""), { rol });
@@ -46,6 +49,7 @@ export async function cambiarRol(_prev: EstadoAccion, datos: FormData): Promise<
 
 export async function cambiarActivo(_prev: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
   await requireSuperadmin();
+  if (demoPublica()) return { ok: false, mensaje: "En la demo pública el acceso es de solo lectura." };
   const activo = datos.get("activo") === "1";
   const r = await modificarEntrada(String(datos.get("id") ?? ""), { activo });
   revalidatePath("/admin/acceso");

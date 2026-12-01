@@ -1,5 +1,5 @@
 import { createHash, timingSafeEqual } from "node:crypto";
-import { DEMO_PASSWORD_MIN, modoDemoActivo } from "../auth/entorno.ts";
+import { DEMO_PASSWORD_MIN, demoPublica, modoDemoActivo } from "../auth/entorno.ts";
 
 type Env = Record<string, string | undefined>;
 
@@ -28,6 +28,7 @@ export type DecisionDemo = "no_aplica" | "pasa" | "pedir_clave";
  */
 export function decidirPuertaDemo(header: string | null | undefined, env: Env = process.env): DecisionDemo {
   if (!modoDemoActivo(env)) return "no_aplica";
+  if (demoPublica(env)) return "pasa";
   const esperada = env.DEMO_PASSWORD ?? "";
   if (esperada.length < DEMO_PASSWORD_MIN) return "pedir_clave";
   const dada = claveDeBasicAuth(header);

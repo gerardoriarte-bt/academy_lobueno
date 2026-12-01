@@ -19,13 +19,15 @@ RAIZ="$(cd "$DIR/../../.." && pwd)"
 PLANTILLA="$DIR/academia-minimo.yaml"
 REPO_ECR="${REPO_ECR:-academia-lobueno}"
 
-SUPERADMIN=""; DOMINIO="${DOMINIO:-}"; CERT_CF="${CERT_CF:-}"; TIPO=""; VPC_ID="${VPC_ID:-}"; SUBRED="${SUBRED:-}"; SOLO_PLAN=0; SI=0
+SUPERADMIN=""; PUBLICA=""; DOMINIO="${DOMINIO:-}"; CERT_CF="${CERT_CF:-}"; TIPO=""; VPC_ID="${VPC_ID:-}"; SUBRED="${SUBRED:-}"; SOLO_PLAN=0; SI=0
 uso() { sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
 while [ $# -gt 0 ]; do
   case "$1" in
     --superadmin) SUPERADMIN="${2:-}"; shift 2 ;;
     --tipo) TIPO="${2:-}"; shift 2 ;;
     --dominio) DOMINIO="${2:-}"; shift 2 ;;
+    --publica) PUBLICA=1; shift ;;
+    --privada) PUBLICA=0; shift ;;
     --certificado-cf) CERT_CF="${2:-}"; shift 2 ;;
     --region) REGION="${2:-}"; shift 2 ;;
     --vpc) VPC_ID="${2:-}"; shift 2 ;;
@@ -190,8 +192,14 @@ if [ "$EXISTE_STACK" = 1 ]; then
   # La URL pública vive en el .env de la instancia (la escribió el arranque): se alinea con el dominio actual.
   URL_NUEVA="$(aws cloudformation describe-stacks --stack-name "$STACK" --query "Stacks[0].Outputs[?OutputKey=='UrlApp'].OutputValue" --output text)"
   CMD_URL="sed -i 's#^URL_PUBLICA=.*#URL_PUBLICA=$URL_NUEVA#' /opt/academia/.env"
+  # El compose de la instancia lo escribió el arranque: se reemplaza por el del repo en cada actualización.
+  CMD_COMPOSE="echo $(base64 < "$RAIZ/infra/aws/minimo/compose.yaml" | tr -d '\n') | base64 -d > /opt/academia/compose.yaml"
+  # Demo pública (sin contraseña) si se pidió con --publica / --privada; si no, se deja como está.
+  CMD_PUBLICA="true"
+  [ "$PUBLICA" = 1 ] && CMD_PUBLICA="grep -q '^DEMO_PUBLICA=' /opt/academia/.env && sed -i 's/^DEMO_PUBLICA=.*/DEMO_PUBLICA=1/' /opt/academia/.env || echo DEMO_PUBLICA=1 >> /opt/academia/.env"
+  [ "$PUBLICA" = 0 ] && CMD_PUBLICA="sed -i '/^DEMO_PUBLICA=/d' /opt/academia/.env"
   ID_CMD="$(aws ssm send-command --instance-ids "$INSTANCIA" --document-name AWS-RunShellScript \
-    --parameters "commands=[\"$CMD_URL\",\"/opt/academia/actualizar.sh\"]" --timeout-seconds 900 --query Command.CommandId --output text)"
+    --parameters "$(printf '{"commands":[%s,%s,%s,"/opt/academia/actualizar.sh"]}' "$(printf '%s' "$CMD_URL" | jq -Rs .)" "$(printf '%s' "$CMD_COMPOSE" | jq -Rs .)" "$(printf '%s' "$CMD_PUBLICA" | jq -Rs .)")" --timeout-seconds 900 --query Command.CommandId --output text)"
   ESTADO_CMD="InProgress"
   for _ in $(seq 1 180); do
     ESTADO_CMD="$(aws ssm get-command-invocation --command-id "$ID_CMD" --instance-id "$INSTANCIA" --query Status --output text 2>/dev/null || echo Pending)"

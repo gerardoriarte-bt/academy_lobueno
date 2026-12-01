@@ -3,6 +3,7 @@ import { evaluarAccesoAdmin } from "@/lib/auth/guard";
 import { respuestaSinPermiso } from "@/lib/auth/pagina-403";
 import { tieneToma1 } from "@/lib/nivelacion/toma";
 import { decidirPuertaDemo } from "@/lib/demo/puerta";
+import { modoDemoActivo } from "@/lib/auth/entorno";
 import { cookiesDesdeHeader, tokenDeSesionActiva, usuarioDesdeToken } from "@/lib/auth/sesion";
 
 /**
@@ -10,6 +11,12 @@ import { cookiesDesdeHeader, tokenDeSesionActiva, usuarioDesdeToken } from "@/li
  * action y cada /api/admin/* repiten el chequeo con la misma regla (lib/auth/guard.ts).
  * Lee la base en cada request (D5, I22).
  */
+/** La demo no se indexa en buscadores (sobre todo la pública). */
+function conNoindex(res: NextResponse): NextResponse {
+  if (modoDemoActivo()) res.headers.set("X-Robots-Tag", "noindex, nofollow");
+  return res;
+}
+
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   // MODO DEMO: todo el sitio (también /ingresar y las rutas que el matcher dejaba afuera) queda
@@ -20,13 +27,13 @@ export async function proxy(request: NextRequest) {
       headers: { "WWW-Authenticate": 'Basic realm="Demo Academy LoBueno", charset="UTF-8"', "Cache-Control": "no-store" },
     });
   }
-  if (EXCLUIDAS_SIN_SESION.test(pathname.slice(1))) return NextResponse.next();
+  if (EXCLUIDAS_SIN_SESION.test(pathname.slice(1))) return conNoindex(NextResponse.next());
   const token = await tokenDeSesionActiva(cookiesDesdeHeader(request.headers.get("cookie")));
   const esApi = pathname.startsWith("/api/");
 
   if (pathname === "/admin" || pathname.startsWith("/admin/") || pathname.startsWith("/api/admin/")) {
     const decision = await evaluarAccesoAdmin(token);
-    if (decision.tipo === "ok") return NextResponse.next();
+    if (decision.tipo === "ok") return conNoindex(NextResponse.next());
     if (esApi) {
       return decision.tipo === "sin_sesion"
         ? Response.json({ error: "Necesitas iniciar sesión." }, { status: 401 })
@@ -48,7 +55,7 @@ export async function proxy(request: NextRequest) {
   if (esPantallaDeRetos && usuario.rol !== "superadmin" && !(await tieneToma1(usuario.id))) {
     return NextResponse.redirect(new URL("/nivelacion", request.url));
   }
-  return NextResponse.next();
+  return conNoindex(NextResponse.next());
 }
 
 /**

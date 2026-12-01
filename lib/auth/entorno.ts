@@ -30,6 +30,14 @@ export function modoDemoActivo(env: Env = process.env): boolean {
   return env.MODO_DEMO === "1";
 }
 
+/**
+ * Demo pública: sin contraseña de sitio (decisión del dueño, 2026-12-01, para mostrar a stakeholders).
+ * Solo vale con MODO_DEMO=1. Compensa con: Acceso de solo lectura, sin subida de archivos y noindex.
+ */
+export function demoPublica(env: Env = process.env): boolean {
+  return modoDemoActivo(env) && env.DEMO_PUBLICA === "1";
+}
+
 /** Variables obligatorias en producción (con su alias aceptado, si lo hay). */
 const OBLIGATORIAS: { nombre: string; alias?: string; soloSinDemo?: boolean }[] = [
   { nombre: "NEXTAUTH_URL" },
@@ -49,7 +57,7 @@ export function problemasDeEntorno(env: Env = process.env): string[] {
 
   const demo = modoDemoActivo(env);
   const clave = env.DEMO_PASSWORD ?? "";
-  if (demo && clave.length < DEMO_PASSWORD_MIN) {
+  if (demo && clave.length < DEMO_PASSWORD_MIN && !demoPublica(env)) {
     problemas.push(`MODO_DEMO=1 exige DEMO_PASSWORD de al menos ${DEMO_PASSWORD_MIN} caracteres.`);
   }
   // El proveedor de pruebas deja entrar a cualquiera de la allowlist sin pasar por Google: solo en la demo.
@@ -117,5 +125,5 @@ export function proveedorDePruebaActivo(env: Env = process.env): boolean {
   if (env.AUTH_TEST_PROVIDER !== "1") return false;
   if (env.NODE_ENV !== "production") return true;
   // En producción solo la demo, con su contraseña ya validada al arrancar.
-  return modoDemoActivo(env) && (env.DEMO_PASSWORD ?? "").length >= DEMO_PASSWORD_MIN;
+  return modoDemoActivo(env) && ((env.DEMO_PASSWORD ?? "").length >= DEMO_PASSWORD_MIN || demoPublica(env));
 }
