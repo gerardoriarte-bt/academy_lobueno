@@ -136,7 +136,15 @@ test("un reto en borrador muestra «Próximamente» y los estados están en text
 test("el reto muestra el contenido real del MDX: Deberías ver, recurso y glosario", async ({ page }) => {
   await page.goto("/reto/tu-primer-bot");
   await expect(page.getByRole("heading", { level: 1, name: "Tu primer bot" })).toBeVisible();
-  await expect(page.getByRole("link", { name: /Documento de muestra para el bot/ }).first()).toBeVisible();
+  // Un .txt propio se abre en una ventana dentro de la academia, sin salir.
+  const material = page.getByRole("button", { name: /Documento de muestra para el bot/ }).first();
+  await expect(material).toBeVisible();
+  await material.click();
+  const visor = page.getByRole("dialog", { name: "Documento de muestra para el bot" });
+  await expect(visor).toBeVisible();
+  await expect(visor.getByRole("button", { name: "Copiar todo" })).toBeEnabled();
+  await page.keyboard.press("Escape");
+  await expect(visor).toBeHidden();
   // El paso 3 llega abierto (los pasos 1 y 2 están hechos) y trae su «Deberías ver».
   await expect(page.getByText("El campo «System Message» con tu texto, sin el ejemplo.")).toBeVisible();
 });
