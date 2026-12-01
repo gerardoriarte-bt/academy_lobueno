@@ -16,6 +16,11 @@ actualizado: 2026-11-30
     Checker: **9 de 10 cerrados; I24 NO CERRADO** — sin caminos de explotación, pero faltan 2
     tests (carrera de `linkAccount` con `onConflictDoNothing` sin target; token troceado en
     varios `.N` desordenados en «lectura SOLA»). Proxy y guard aún leen la primera cookie.
+    **Maker 2026-12-01 (listo para el checker):** test de `linkAccount` en paralelo (15 rondas x 6,
+    exactamente 1 fulfilled), token troceado `.2/.0/.1` en camino (b) y «lectura SOLA», unit de
+    `tokensCandidatos`; proxy, `exigirSuperadminEnApi` y el DAL ahora usan `tokenDeSesionActiva`
+    (`lib/auth/sesion.ts`, sobre `tokensCandidatos`) y se quitó `tokenDesdeCookieHeader`. No probado
+    con mutación: el DAL (`tokenActual`), solo cubierto por e2e.
   - **S2 · Contenido y catálogo** (en worktree, mergeado): MDX + Zod (I8), links (I9),
     `pnpm content:check` (lychee en Docker), retos 1 y 2 reales como **borrador**, 3 y 4
     «Próximamente», glosario, muestra ficticia «Café Aurora». **Sin checker todavía.**

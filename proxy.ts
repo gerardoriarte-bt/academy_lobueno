@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { evaluarAccesoAdmin } from "@/lib/auth/guard";
 import { respuestaSinPermiso } from "@/lib/auth/pagina-403";
-import { tokenDesdeCookieHeader, usuarioDesdeToken } from "@/lib/auth/sesion";
+import { cookiesDesdeHeader, tokenDeSesionActiva, usuarioDesdeToken } from "@/lib/auth/sesion";
 
 /**
  * Primera barrera, con códigos HTTP reales. NO es la única: el layout, cada página, cada server
@@ -10,7 +10,7 @@ import { tokenDesdeCookieHeader, usuarioDesdeToken } from "@/lib/auth/sesion";
  */
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  const token = tokenDesdeCookieHeader(request.headers.get("cookie"));
+  const token = await tokenDeSesionActiva(cookiesDesdeHeader(request.headers.get("cookie")));
   const esApi = pathname.startsWith("/api/");
 
   if (pathname === "/admin" || pathname.startsWith("/admin/") || pathname.startsWith("/api/admin/")) {

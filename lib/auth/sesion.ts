@@ -1,6 +1,7 @@
 import { and, eq, gt, sql } from "drizzle-orm";
 import { getDb } from "../../db/index.ts";
 import { allowlist, sessions, users } from "../../db/schema.ts";
+import { nombreCookieSesion } from "./cookies.ts";
 
 export type Rol = "participante" | "superadmin";
 
@@ -14,19 +15,24 @@ export type UsuarioSesion = {
 /** Cookie de sesión de next-auth v4 (la variante con `__Secure-` sale cuando NEXTAUTH_URL es https). */
 export const COOKIES_DE_SESION = ["next-auth.session-token", "__Secure-next-auth.session-token"] as const;
 
-/** Saca el token de sesión de un header `Cookie`. */
-export function tokenDesdeCookieHeader(header: string | null | undefined): string | null {
-  if (!header) return null;
+/** Cookies de un header `Cookie` (valores decodificados; un valor mal codificado queda tal cual). */
+export function cookiesDesdeHeader(header: string | null | undefined): { name: string; value: string }[] {
+  if (!header) return [];
+  const lista: { name: string; value: string }[] = [];
   for (const trozo of header.split(";")) {
     const i = trozo.indexOf("=");
     if (i < 0) continue;
-    const nombre = trozo.slice(0, i).trim();
-    if ((COOKIES_DE_SESION as readonly string[]).includes(nombre)) {
-      const valor = trozo.slice(i + 1).trim();
-      if (valor) return decodeURIComponent(valor);
+    const name = trozo.slice(0, i).trim();
+    const crudo = trozo.slice(i + 1).trim();
+    let value = crudo;
+    try {
+      value = decodeURIComponent(crudo);
+    } catch {
+      /* se deja el valor crudo */
     }
+    if (name) lista.push({ name, value });
   }
-  return null;
+  return lista;
 }
 
 /**
@@ -98,4 +104,17 @@ export async function buscarSesionActiva(token: string | null | undefined): Prom
 
 export async function usuarioDesdeToken(token: string | null | undefined): Promise<UsuarioSesion | null> {
   return (await buscarSesionActiva(token))?.usuario ?? null;
+}
+
+/**
+ * Token de la sesión ACTIVA entre todos los candidatos (`tokensCandidatos`: misma semántica que el
+ * callback `signIn`, I24): el primero que resuelve a una sesión vigente, o null. Lo usan el proxy,
+ * el guard, la API admin y el DAL en lugar de tomar "la primera cookie con nombre de sesión", que
+ * una cookie basura antepuesta o un token troceado en `.N` dejaban sin sesión (o con otra).
+ */
+export async function tokenDeSesionActiva(cookies: { name: string; value: string }[]): Promise<string | null> {
+  for (const token of tokensCandidatos(cookies, nombreCookieSesion())) {
+    if (await buscarSesionActiva(token)) return token;
+  }
+  return null;
 }

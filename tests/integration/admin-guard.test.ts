@@ -4,6 +4,7 @@ import { NextRequest } from "next/server";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { getDb } from "../../db/index.ts";
 import { allowlist } from "../../db/schema.ts";
+import { exigirSuperadminEnApi } from "../../lib/auth/guard.ts";
 import { cerrarDb, crearEntrada, limpiarBase, personaConSesion } from "../helpers/db.ts";
 
 // Cookie "de la request actual" para dal.ts (next/headers) en estos tests.
@@ -178,5 +179,50 @@ describe("I2 · el proxy (primera barrera) devuelve códigos reales", () => {
     const { admin, participante } = await escenario();
     expect((await pedir("/admin/personas", admin.cookie)).status).toBe(200);
     expect((await pedir("/catalogo", participante.cookie)).status).toBe(200);
+  });
+});
+
+describe("I24 · proxy y guard leen la sesión con la misma semántica que el callback (tokensCandidatos)", () => {
+  const trozos = (t: string) => [t.slice(0, 12), t.slice(12, 24), t.slice(24)];
+  /** Header Cookie con el token troceado y en desorden (`.2`, `.0`, `.1`) y basura antepuesta. */
+  const cookieTroceada = (t: string, nombre = "next-auth.session-token") => {
+    const [a, b, c] = trozos(t);
+    return `x=1; ${nombre}.2=${c}; ${nombre}.0=${a}; ${nombre}.1=${b}`;
+  };
+  const pedir = async (ruta: string, cookie: string) => {
+    const { proxy } = await import("../../proxy.ts");
+    return proxy(new NextRequest(`http://localhost${ruta}`, { headers: { cookie } }));
+  };
+
+  it("el superadmin con la sesión troceada en `.2`, `.0`, `.1` entra al proxy y a la API; el participante sigue en 403", async () => {
+    const { admin, participante } = await escenario();
+    expect(admin.token.length).toBeGreaterThanOrEqual(36);
+    expect((await pedir("/admin/personas", cookieTroceada(admin.token))).status).toBe(200);
+    expect((await pedir("/admin/personas", cookieTroceada(participante.token))).status).toBe(403);
+    const api = await exigirSuperadminEnApi(
+      new Request("http://localhost/api/admin/allowlist", { headers: { cookie: cookieTroceada(admin.token) } }),
+    );
+    expect(api).not.toBeInstanceOf(Response);
+    const rechazo = await exigirSuperadminEnApi(
+      new Request("http://localhost/api/admin/allowlist", { headers: { cookie: cookieTroceada(participante.token) } }),
+    );
+    expect((rechazo as Response).status).toBe(403);
+  });
+
+  it("una cookie basura con nombre de sesión ANTES de la real no deja al superadmin sin sesión (proxy y API)", async () => {
+    const { admin } = await escenario();
+    const cookie = `__Secure-next-auth.session-token=basura; ${admin.cookie}`;
+    expect((await pedir("/admin/personas", cookie)).status).toBe(200);
+    const api = await exigirSuperadminEnApi(new Request("http://localhost/api/admin/allowlist", { headers: { cookie } }));
+    expect(api).not.toBeInstanceOf(Response);
+  });
+
+  it("solo basura o un token inexistente sigue siendo sin sesión", async () => {
+    await escenario();
+    expect((await pedir("/admin/personas", "next-auth.session-token.0=nada; next-auth.session-token.1=nada")).status).toBe(307);
+    const api = await exigirSuperadminEnApi(
+      new Request("http://localhost/api/admin/allowlist", { headers: { cookie: "next-auth.session-token=nada" } }),
+    );
+    expect((api as Response).status).toBe(401);
   });
 });

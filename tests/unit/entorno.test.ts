@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { proveedorDePruebaActivo, validarEntorno } from "@/lib/auth/entorno";
 import { normalizarEmail } from "@/lib/auth/email";
-import { tokenDesdeCookieHeader } from "@/lib/auth/sesion";
+import { cookiesDesdeHeader } from "@/lib/auth/sesion";
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -65,10 +65,12 @@ describe("normalización y cookie", () => {
     expect(normalizarEmail("  Ana.Perez@Example.COM \n")).toBe("ana.perez@example.com");
   });
 
-  it("lee el token de las dos variantes de cookie de next-auth v4", () => {
-    expect(tokenDesdeCookieHeader("a=1; next-auth.session-token=abc; b=2")).toBe("abc");
-    expect(tokenDesdeCookieHeader("__Secure-next-auth.session-token=xyz")).toBe("xyz");
-    expect(tokenDesdeCookieHeader("otra=1")).toBeNull();
-    expect(tokenDesdeCookieHeader(null)).toBeNull();
+  it("parsea el header Cookie (decodifica, tolera valores mal codificados, ignora lo que no es par)", () => {
+    expect(cookiesDesdeHeader("a=1; next-auth.session-token=ab%2Bc; b=%E0%A4%A; suelta")).toEqual([
+      { name: "a", value: "1" },
+      { name: "next-auth.session-token", value: "ab+c" },
+      { name: "b", value: "%E0%A4%A" },
+    ]);
+    expect(cookiesDesdeHeader(null)).toEqual([]);
   });
 });
