@@ -19,7 +19,7 @@ function pasoTexto(p: FilaPersona): string {
 
 function nivelTexto(p: FilaPersona): string {
   if (p.situacion === "sin_ingreso") return "—";
-  return p.nivel ? `${p.nivel} · ${p.area}` : "Sin nivelación";
+  return p.nivel ? `${p.nivel} · ${p.area}${p.empresa ? ` · ${p.empresa}` : ""}` : "Sin nivelación";
 }
 
 function trabeTexto(t: FilaMeTrabe | null, ahora: Date): string {
@@ -139,6 +139,7 @@ export default async function PersonasPage() {
               <li key={p.email} className="rounded-card border border-neutral-200 bg-neutral-0 p-4">
                 <p className="font-semibold text-neutral-900">
                   {p.nombre} · {p.area}
+                  {p.empresa ? ` · ${p.empresa}` : ""}
                 </p>
                 <p className="mt-1 whitespace-pre-line text-neutral-900">{p.tarea}</p>
               </li>

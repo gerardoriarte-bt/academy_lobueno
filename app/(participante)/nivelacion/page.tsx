@@ -4,7 +4,10 @@ import { ResultadoNivelacion } from "@/components/encuesta/resultado-nivelacion"
 import { requireUsuario } from "@/lib/auth/dal";
 import { getRetos } from "@/lib/content/retos";
 import { aMeta } from "@/lib/content/tipos";
-import { FRASE_NIVEL, obtenerToma1 } from "@/lib/nivelacion/toma";
+import type { Respuestas } from "@/lib/nivelacion/cuestionario";
+import { armarResultado } from "@/lib/nivelacion/resultado-vista";
+import { obtenerToma1 } from "@/lib/nivelacion/toma";
+import { estadosDe, ordenCatalogo } from "@/lib/unlock";
 
 export const metadata: Metadata = { title: "Evaluación inicial" };
 
@@ -15,21 +18,30 @@ export const metadata: Metadata = { title: "Evaluación inicial" };
 export default async function NivelacionPage() {
   const usuario = await requireUsuario();
   const toma = await obtenerToma1(usuario.id);
-  const primero = getRetos()
-    .map(aMeta)
+  const retos = getRetos().map(aMeta);
+  const primero = retos
     .filter((r) => r.recorrido === "tronco-comun" && r.estado === "publicado")
     .sort((a, b) => a.orden - b.orden)[0];
-  const primerReto = primero ? { slug: primero.slug, titulo: primero.titulo } : null;
+  let primerReto = primero ? { slug: primero.slug, titulo: primero.titulo, enCurso: false } : null;
 
   if (toma) {
-    const { titulo, frase } = FRASE_NIVEL[toma.nivel];
+    // Quien vuelve aquí: el reto que tiene en curso o el siguiente que tiene abierto.
+    const { estados } = await estadosDe(usuario.id, retos);
+    const ordenados = ordenCatalogo(retos);
+    const siguiente =
+      ordenados.find((r) => estados.get(r.id)?.estado === "en-curso") ??
+      ordenados.find((r) => estados.get(r.id)?.estado === "disponible");
+    if (siguiente) {
+      primerReto = { slug: siguiente.slug, titulo: siguiente.titulo, enCurso: estados.get(siguiente.id)?.estado === "en-curso" };
+    }
+    const vista = armarResultado(toma.respuestas as Partial<Respuestas>);
     return (
       <div className="space-y-6">
         <header className="mx-auto max-w-[640px]">
           <h1 className="text-3xl font-bold sm:text-4xl">Evaluación inicial</h1>
           <p className="mt-2 text-lg text-neutral-700">Ya completaste tu evaluación inicial. Solo la haces una vez al empezar.</p>
         </header>
-        <ResultadoNivelacion titulo={titulo} frase={frase} primerReto={primerReto} />
+        <ResultadoNivelacion vista={vista} primerReto={primerReto} />
       </div>
     );
   }

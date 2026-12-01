@@ -36,7 +36,6 @@ export const AREAS = [
   "comunicaciones",
   "creativos",
   "legal",
-  "arquitectura",
 ] as const;
 export type Area = (typeof AREAS)[number];
 /** En el frontmatter `areas` es `todas` o una lista de áreas. */
@@ -49,7 +48,6 @@ export const AREA_LABEL: Record<AreaOTodas, string> = {
   comunicaciones: "Comunicaciones",
   creativos: "Creativos",
   legal: "Legal",
-  arquitectura: "Arquitectura",
 };
 
 /** D12: el tronco común y las rutas (profundización pasó a ser la ruta `agentes`). */

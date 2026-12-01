@@ -135,3 +135,35 @@ describe("Admin · Evaluación: privacidad de la página", () => {
     expect(r.total?.niveles[1]).toBe(3); // dias-5 = 4 puntos de uso, el resto 0 → nivel 1
   });
 });
+
+describe("Admin · Evaluación por empresa: umbral de 3 personas (mutación obligatoria)", () => {
+  const deEmpresa = async (empresa: string, n: number, extra: Record<string, unknown> = {}) => {
+    for (let i = 0; i < n; i++) await conToma("marketing", { EMPRESA: empresa, ...extra });
+  };
+
+  it("una empresa con 3 se ve sola; una con 2 no aparece con su nombre y entra en «Otras empresas»", async () => {
+    await deEmpresa("lo-bueno", 3);
+    await deEmpresa("antpack", 2);
+    await deEmpresa("hermano", 1);
+    const r = await cargarReporteEvaluacion();
+    expect(r.empresas.map((g) => g.clave)).toEqual(["lo-bueno"]);
+    expect(r.otrasEmpresas?.agregado.personas).toBe(3);
+    const admin = await personaConSesion("ger@academia.test", "superadmin");
+    comoPersona(admin);
+    const html = await renderPagina();
+    expect(html).toContain('id="empresa-lo-bueno"');
+    expect(html).toContain('id="empresa-otras"');
+    expect(html).not.toContain('id="empresa-antpack"');
+    expect(html).not.toContain("Empresa: Antpack");
+    expect(html).not.toContain("Empresa: Hermano");
+  });
+
+  it("el texto escrito en «Otra» no aparece en el reporte agregado", async () => {
+    await deEmpresa("otra", 3, { EMPRESA_otra: "Estudio Secreto", E1_otra: "Finanzas" });
+    const admin = await personaConSesion("ger@academia.test", "superadmin");
+    comoPersona(admin);
+    const html = await renderPagina();
+    expect(html).not.toContain("Estudio Secreto");
+    expect(html).not.toContain("Finanzas");
+  });
+});

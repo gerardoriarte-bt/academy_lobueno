@@ -27,7 +27,7 @@ test("I18 · sin la toma 1 no se ve el inicio, el catálogo ni los retos (por UR
   for (const ruta of ["/", "/catalogo", "/reto/prompts-que-sirven", "/reto/tu-primer-bot"]) {
     await page.goto(ruta);
     await page.waitForURL("**/nivelacion");
-    await expect(page.getByText("Pregunta 1 de 17")).toBeVisible();
+    await expect(page.getByText("Pregunta 1 de 18")).toBeVisible();
   }
   // y el servidor responde con un redirect REAL (307), no solo el cliente
   for (const ruta of ["/", "/catalogo", "/reto/tu-primer-bot"]) {
@@ -58,13 +58,13 @@ test("D7 · el superadmin entra directo al inicio, al catálogo, a los retos y a
 test("la encuesta: una pregunta por pantalla, «Atrás», sin puntaje y se guarda una sola toma", async ({ context, page }) => {
   const email = await personaSinNivelar(context);
   await page.goto("/nivelacion");
-  await expect(page.getByText("Pregunta 1 de 17")).toBeVisible();
+  await expect(page.getByText("Pregunta 1 de 18")).toBeVisible();
   await expect(page.getByRole("button", { name: "Siguiente" })).toBeDisabled();
-  for (let i = 1; i <= 17; i++) {
-    await expect(page.getByText(`Pregunta ${i} de 17`)).toBeVisible();
+  for (let i = 1; i <= 18; i++) {
+    await expect(page.getByText(`Pregunta ${i} de 18`)).toBeVisible();
     const radio = page.getByRole("radio").first();
     const caja = page.getByRole("checkbox").first();
-    if (i === 4) {
+    if (i === 5) {
       // E4: una grilla herramienta × cuenta; el texto de privacidad va antes de la pregunta
       await expect(page.getByText("Tus respuestas sobre herramientas y cuentas solo se ven agrupadas por área.")).toBeVisible();
       const noUse = page.getByRole("radio", { name: "No la usé" });
@@ -76,24 +76,26 @@ test("la encuesta: una pregunta por pantalla, «Atrás», sin puntaje y se guard
     else await page.getByLabel(/Tu respuesta/).fill("Responder correos");
     if (i === 2) {
       await page.getByRole("button", { name: "Atrás" }).click();
-      await expect(page.getByText("Pregunta 1 de 17")).toBeVisible();
+      await expect(page.getByText("Pregunta 1 de 18")).toBeVisible();
       await expect(page.getByRole("radio").first()).toBeChecked(); // la respuesta se conserva
       await page.getByRole("button", { name: "Siguiente" }).click();
     }
-    const ultima = i === 17;
+    const ultima = i === 18;
     const boton = page.getByRole("button", { name: ultima ? "Terminar" : "Siguiente" });
     if (ultima) {
       // doble clic: una sola toma
       await boton.dblclick();
     } else await boton.click();
   }
-  await expect(page.getByRole("heading", { name: "Tu punto de partida" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: /Lo bueno de empezar desde cero/ })).toBeVisible();
   await expect(page.getByText(/Nivel inicial/)).toBeVisible();
+  await expect(page.getByRole("heading", { level: 3 })).toHaveText(["Qué significa tu nivel", "Tus fortalezas", "Qué mejorar", "Tu camino recomendado"]);
+  await expect(page.getByRole("link", { name: /Empezar reto/ })).toHaveCount(1);
   await expect(page.getByText(/puntaje|\d+ puntos/i)).toHaveCount(0);
   await expect.poll(async () => (await tomasDe(email)).length).toBe(1);
   const [toma] = await tomasDe(email);
-  expect(toma.respuestas).toMatchObject({ E1: "marketing", E16: "Responder correos", E4: { gemini: "no", otra: "no" } });
-  expect(toma.cuestionario_version).toBe("2");
+  expect(toma.respuestas).toMatchObject({ E1: "marketing", EMPRESA: "lo-bueno", E16: "Responder correos", E4: { gemini: "no", otra: "no" } });
+  expect(toma.cuestionario_version).toBe("3");
   expect(toma.scoring_version).toBe("2");
 
   // ya con la toma 1: se ven inicio y catálogo, y /nivelacion muestra SU resultado sin repetir la encuesta
@@ -101,7 +103,7 @@ test("la encuesta: una pregunta por pantalla, «Atrás», sin puntaje y se guard
   expect(new URL(page.url()).pathname).toBe("/catalogo");
   await page.goto("/nivelacion");
   await expect(page.getByText("Ya completaste tu evaluación inicial")).toBeVisible();
-  await expect(page.getByText("Pregunta 1 de 17")).toHaveCount(0);
+  await expect(page.getByText("Pregunta 1 de 18")).toHaveCount(0);
 });
 
 test("I16 · la encuesta se completa SOLO con teclado, a 375 px, y pasa axe en cada tipo de pregunta", async ({ context, page }) => {
@@ -110,11 +112,11 @@ test("I16 · la encuesta se completa SOLO con teclado, a 375 px, y pasa axe en c
   await page.goto("/nivelacion");
   const siguiente = page.getByRole("button", { name: /^(Siguiente|Omitir|Terminar)$/ });
 
-  for (let i = 1; i <= 17; i++) {
-    await expect(page.getByText(`Pregunta ${i} de 17`)).toBeVisible();
+  for (let i = 1; i <= 18; i++) {
+    await expect(page.getByText(`Pregunta ${i} de 18`)).toBeVisible();
     // El foco llega al título de la pregunta (anuncio a lector de pantalla)
     if (i > 1) await expect(page.getByRole("heading", { level: 2 })).toBeFocused();
-    if (i === 1 || i === 4 || i === 6 || i === 16) await sinViolaciones(page);
+    if (i === 1 || i === 2 || i === 5 || i === 7 || i === 17) await sinViolaciones(page);
     const desborda = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
     expect(desborda, `pregunta ${i}`).toBe(false);
 
@@ -122,21 +124,21 @@ test("I16 · la encuesta se completa SOLO con teclado, a 375 px, y pasa axe en c
     for (let k = 0; k < 20 && !(await page.evaluate(() => ["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName ?? ""))); k++) {
       await page.keyboard.press("Tab");
     }
-    if (i === 5 || i === 16) await page.keyboard.type("Resumir actas");
-    else if (i === 4) {
+    if (i === 6 || i === 17) await page.keyboard.type("Resumir actas");
+    else if (i === 5) {
       // grilla: Espacio elige «No la usé» en la fila y Tab pasa a la siguiente herramienta
       for (let k = 0; k < 5; k++) {
         await page.keyboard.press("Space");
         await page.keyboard.press("Tab");
       }
-    } else if (i !== 6) await page.keyboard.press("Space"); // elige la opción. E6 (opcional) se omite.
+    } else if (i !== 7) await page.keyboard.press("Space"); // elige la opción. E6 (opcional) se omite.
     for (let k = 0; k < 12 && !(await siguiente.evaluate((b) => b === document.activeElement)); k++) {
       await page.keyboard.press("Tab");
     }
     await expect(siguiente).toBeFocused();
     await page.keyboard.press("Enter");
   }
-  await expect(page.getByRole("heading", { name: "Tu punto de partida" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: /Lo bueno de/ })).toBeVisible();
   await sinViolaciones(page);
   await expect.poll(async () => (await tomasDe(email)).length).toBe(1);
 });
@@ -146,7 +148,7 @@ test("I11 · dos pestañas con la misma persona terminan con UNA toma", async ({
   const a = await context.newPage();
   const b = await context.newPage();
   const respuestas = {
-    E1: "legal", E2: "no", E3: "dias-5", E4: { gemini: "empresa", chatgpt: "no", claude: "no", copilot: "no", otra: "no" }, E6: ["redactar"],
+    E1: "legal", EMPRESA: "hermano", E2: "no", E3: "dias-5", E4: { gemini: "empresa", chatgpt: "no", claude: "no", copilot: "no", otra: "no" }, E6: ["redactar"],
     E7: "contexto-ejemplos", E8: "verifico", E9: "reviso-puntos", E10: "quito-datos", E11: "si", E12: "1-3h", E13: "fomenta", E14: "nada", E15: "1h", E17: "no",
   };
   const [ra, rb] = await Promise.all(
@@ -165,4 +167,41 @@ test("I3 · un participante no puede leer las respuestas de otra persona por API
   const anon = await ctxAnon.request.post("/api/nivelacion", { data: { respuestas: {} }, maxRedirects: 0 });
   expect([401, 307, 308]).toContain(anon.status());
   await ctxAnon.close();
+});
+
+
+test("«Otra» en el área y en la empresa abre un campo obligatorio (2 a 80 caracteres), accesible a 375 px", async ({ context, page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await personaSinNivelar(context, "otra");
+  await page.goto("/nivelacion");
+  const siguiente = page.getByRole("button", { name: "Siguiente" });
+  await expect(page.getByLabel("¿Cuál es tu área?")).toHaveCount(0);
+  await page.getByRole("radio", { name: "Otra" }).check({ force: true });
+  const campo = page.getByLabel("¿Cuál es tu área?");
+  await expect(campo).toBeVisible();
+  await expect(siguiente).toBeDisabled();
+  await campo.fill("F");
+  await expect(siguiente).toBeDisabled();
+  await campo.fill("Finanzas");
+  await expect(siguiente).toBeEnabled();
+  await sinViolaciones(page);
+  // si cambia de opción, el campo desaparece
+  await page.getByRole("radio", { name: "Legal" }).check({ force: true });
+  await expect(campo).toHaveCount(0);
+  await page.getByRole("radio", { name: "Otra" }).check({ force: true });
+  await page.getByLabel("¿Cuál es tu área?").fill("Finanzas");
+  await siguiente.click();
+
+  // segunda pregunta: la empresa del grupo
+  await expect(page.getByText("Pregunta 2 de 18")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "¿En qué empresa del grupo trabajas?" })).toBeVisible();
+  await expect(page.getByRole("radio")).toHaveCount(7);
+  await expect(page.getByRole("radio", { name: "Noble" })).toHaveCount(0);
+  await page.getByRole("radio", { name: "Otra" }).check({ force: true });
+  await expect(siguiente).toBeDisabled();
+  await page.getByLabel("¿Cuál es tu empresa?").fill("Estudio Sur");
+  await expect(siguiente).toBeEnabled();
+  await sinViolaciones(page);
+  const desborda = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+  expect(desborda).toBe(false);
 });

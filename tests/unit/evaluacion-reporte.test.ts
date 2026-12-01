@@ -5,6 +5,7 @@ import { construirReporte, MINIMO_PERSONAS, type TomaReporte } from "../../lib/n
 const HERR = { gemini: "no", chatgpt: "no", claude: "no", copilot: "no", otra: "no" };
 const BASE: Respuestas = {
   E1: "marketing",
+  EMPRESA: "buentipo",
   E2: "no",
   E3: "dias-0",
   E4: HERR,
@@ -158,5 +159,53 @@ describe("reporte de la empresa: indicadores del CAMBIOS.md §4, calculados a ma
 
   it("herramientas: por herramienta, cuántas con cuenta de la empresa y cuántas con cuenta personal", () => {
     expect(t.herramientas).toEqual({ chatgpt: { empresa: 0, personal: 1 }, gemini: { empresa: 1, personal: 0 } });
+  });
+});
+
+describe("reporte por EMPRESA: mismo umbral de 3 personas y supresión complementaria", () => {
+  const de = (empresa: string, cuantas: number, extra: Partial<Respuestas> = {}) =>
+    varias("marketing", cuantas, { EMPRESA: empresa, ...extra });
+  const claves = (g: { clave: string }[]) => g.map((x) => x.clave);
+
+  it("tres personas en cada empresa: cada una se muestra sola, en el orden del catálogo", () => {
+    const r = construirReporte([...de("percival", 3), ...de("buentipo", 3), ...de("lo-bueno", 3)]);
+    expect(claves(r.empresas)).toEqual(["lo-bueno", "buentipo", "percival"]);
+    expect(r.otrasEmpresas).toBeNull();
+    expect(r.empresas.map((g) => g.etiqueta)).toEqual(["Lo Bueno", "Buentipo", "Percival"]);
+  });
+
+  it("una empresa con 2 personas NO se muestra sola: va a «Otras empresas»", () => {
+    const r = construirReporte([...de("lo-bueno", 3), ...de("percival", 2), ...de("antpack", 1)]);
+    expect(claves(r.empresas)).toEqual(["lo-bueno"]);
+    expect(r.otrasEmpresas?.etiqueta).toBe("Otras empresas");
+    expect(r.otrasEmpresas?.agregado.personas).toBe(3);
+    expect(JSON.stringify(r.empresas)).not.toContain("Percival");
+  });
+
+  it("«Otra» empresa nunca va sola y las empresas no se mezclan con las áreas", () => {
+    const r = construirReporte([...de("lo-bueno", 3), ...de("otra", 3, { EMPRESA_otra: "Estudio Sur" })]);
+    expect(claves(r.empresas)).toEqual(["lo-bueno"]);
+    expect(r.otrasEmpresas?.agregado.personas).toBe(3);
+    expect(JSON.stringify(r)).not.toContain("Estudio Sur");
+    expect(claves(r.grupos)).toEqual(["marketing"]); // el área sigue como antes
+  });
+
+  it("supresión complementaria: el resto de empresas nunca queda en 1 o 2 personas", () => {
+    const r = construirReporte([...de("lo-bueno", 3), ...de("buentipo", 3), ...de("percival", 1)]);
+    const tamanos = [...r.empresas.map((g) => g.agregado.personas), r.otrasEmpresas!.agregado.personas];
+    expect(tamanos.every((t) => t >= MINIMO_PERSONAS)).toBe(true);
+    expect(tamanos.reduce((a, b) => a + b, 0)).toBe(7);
+  });
+
+  it("con 3 + 2 el resto (2) absorbe a la única empresa visible", () => {
+    const r = construirReporte([...de("lo-bueno", 3), ...de("percival", 2)]);
+    expect(r.empresas).toEqual([]);
+    expect(r.otrasEmpresas?.agregado.personas).toBe(5);
+  });
+
+  it("con menos de 3 personas en total no hay empresas ni «Otras empresas»", () => {
+    const r = construirReporte(de("lo-bueno", 2));
+    expect(r.empresas).toEqual([]);
+    expect(r.otrasEmpresas).toBeNull();
   });
 });

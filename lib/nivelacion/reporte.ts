@@ -1,5 +1,5 @@
 import { AREAS, AREA_LABEL, type Area } from "../content/taxonomia.ts";
-import type { Respuestas } from "./cuestionario.ts";
+import { EMPRESA_LABEL, EMPRESAS, type Respuestas } from "./cuestionario.ts";
 import { AHORRO_ORDEN, calcularIndicadores, medianaOrdinal } from "./indicadores.ts";
 import { calcularNivel, calcularPerfil, PERFILES, type Nivel, type Perfil } from "./score.ts";
 
@@ -10,6 +10,8 @@ import { calcularNivel, calcularPerfil, PERFILES, type Nivel, type Perfil } from
  *  - Las áreas chicas y «Otra» se juntan en «Otras áreas». Si ese resto quedara con menos de 3, se le
  *    suma el área visible más pequeña: si no, restar «total − áreas» dejaría al descubierto a quien
  *    quedó fuera (supresión complementaria).
+ *  - Lo mismo por EMPRESA, con el mismo umbral y la misma supresión complementaria: una empresa con
+ *    menos de 3 personas no se muestra sola; ella y «Otra» se juntan en «Otras empresas».
  *  - El total también se oculta con menos de 3 personas.
  *  - Los textos libres (E5, E16) salen sin nombre ni área, en orden alfabético, y solo si hay 3 o más.
  *  - Los nombres solo existen en `referentes` (E17).
@@ -61,6 +63,10 @@ export type Reporte = {
   grupos: GrupoReporte[];
   /** Áreas chicas y «Otra» juntas; null si no hay nadie o no se puede mostrar. */
   otras: GrupoReporte | null;
+  /** Por empresa del grupo (mismo umbral de privacidad). */
+  empresas: GrupoReporte[];
+  /** Empresas chicas y «Otra» juntas; null si no hay nadie o no se puede mostrar. */
+  otrasEmpresas: GrupoReporte | null;
   textos: { E5: string[]; E16: string[] } | null;
   referentes: Referente[];
 };
@@ -129,32 +135,55 @@ const areaClave = (t: TomaReporte): string => {
   return (AREAS as readonly string[]).includes(e1 ?? "") ? (e1 as string) : "otra";
 };
 
-export function construirReporte(tomas: TomaReporte[], minimo: number = MINIMO_PERSONAS): Reporte {
-  const porArea = new Map<string, TomaReporte[]>();
-  for (const t of tomas) {
-    const k = areaClave(t);
-    porArea.set(k, [...(porArea.get(k) ?? []), t]);
-  }
+const empresaClave = (t: TomaReporte): string => {
+  const e = t.respuestas.EMPRESA;
+  return EMPRESAS.includes(e ?? "") ? (e as string) : "otra";
+};
 
-  // Áreas con persona suficiente, en el orden de la taxonomía. «Otra» nunca va sola.
-  const visibles = (AREAS as readonly string[]).filter((a) => (porArea.get(a)?.length ?? 0) >= minimo);
-  let resto = tomas.filter((t) => !visibles.includes(areaClave(t)));
-  // Supresión complementaria: el resto no puede quedar con 1 o 2 personas.
+/**
+ * Agrupa por una dimensión (área o empresa) con el umbral de privacidad. Un grupo con menos de `minimo`
+ * personas no va solo; lo que queda fuera se junta en un resto. Si ese resto quedara con 1 o 2 personas
+ * se le suma el grupo visible más pequeño (supresión complementaria: si no, «total − grupos» deja al
+ * descubierto a quien quedó fuera).
+ */
+function agruparConMinimo(
+  tomas: TomaReporte[],
+  claves: readonly string[],
+  claveDe: (t: TomaReporte) => string,
+  etiqueta: (clave: string) => string,
+  etiquetaResto: string,
+  minimo: number,
+): { grupos: GrupoReporte[]; resto: GrupoReporte | null } {
+  const porClave = new Map<string, TomaReporte[]>();
+  for (const t of tomas) {
+    const k = claveDe(t);
+    porClave.set(k, [...(porClave.get(k) ?? []), t]);
+  }
+  // Grupos con persona suficiente, en el orden del catálogo. «Otra» nunca va sola.
+  const visibles = claves.filter((a) => (porClave.get(a)?.length ?? 0) >= minimo);
+  let resto = tomas.filter((t) => !visibles.includes(claveDe(t)));
   while (resto.length > 0 && resto.length < minimo && visibles.length > 0) {
     let menor = 0;
     visibles.forEach((a, i) => {
-      if (porArea.get(a)!.length <= porArea.get(visibles[menor])!.length) menor = i;
+      if (porClave.get(a)!.length <= porClave.get(visibles[menor])!.length) menor = i;
     });
     const [saca] = visibles.splice(menor, 1);
-    resto = [...resto, ...porArea.get(saca)!];
+    resto = [...resto, ...porClave.get(saca)!];
   }
+  return {
+    grupos: visibles.map((a) => ({ clave: a, etiqueta: etiqueta(a), agregado: agregar(porClave.get(a)!) })),
+    resto: resto.length >= minimo ? { clave: "otras", etiqueta: etiquetaResto, agregado: agregar(resto) } : null,
+  };
+}
 
+export function construirReporte(tomas: TomaReporte[], minimo: number = MINIMO_PERSONAS): Reporte {
   const hayDetalle = tomas.length >= minimo;
-  const grupos: GrupoReporte[] = hayDetalle
-    ? visibles.map((a) => ({ clave: a, etiqueta: AREA_LABEL[a as Area], agregado: agregar(porArea.get(a)!) }))
-    : [];
-  const otras: GrupoReporte | null =
-    hayDetalle && resto.length >= minimo ? { clave: "otras", etiqueta: "Otras áreas", agregado: agregar(resto) } : null;
+  const porArea = hayDetalle
+    ? agruparConMinimo(tomas, AREAS, areaClave, (a) => AREA_LABEL[a as Area], "Otras áreas", minimo)
+    : { grupos: [], resto: null };
+  const porEmpresa = hayDetalle
+    ? agruparConMinimo(tomas, EMPRESAS, empresaClave, (e) => EMPRESA_LABEL[e] ?? e, "Otras empresas", minimo)
+    : { grupos: [], resto: null };
 
   const texto = (k: "E5" | "E16") =>
     tomas
@@ -178,8 +207,10 @@ export function construirReporte(tomas: TomaReporte[], minimo: number = MINIMO_P
   return {
     personas: tomas.length,
     total: hayDetalle ? agregar(tomas) : null,
-    grupos,
-    otras,
+    grupos: porArea.grupos,
+    otras: porArea.resto,
+    empresas: porEmpresa.grupos,
+    otrasEmpresas: porEmpresa.resto,
     textos: hayDetalle ? { E5: texto("E5"), E16: texto("E16") } : null,
     referentes,
   };

@@ -45,3 +45,8 @@ actualizado: 2026-12-01
 - **Contenedor al 100 % del ancho:** en monitores ≥ 1920 px estira tarjetas y texto; se usa 1440 px
   con texto en 70 caracteres.
 - **Checker antes de mergear S2:** se postergó por la prioridad del dueño de mostrar la demo.
+- **Evaluación v3 (2026-12-01):** se quitó el área «Arquitectura»; «Otra» con texto en E1 y EMPRESA
+  (`E1_otra`, `EMPRESA_otra`); pregunta `EMPRESA` segunda sin renumerar E2–E17 (Lo Bueno, Buentipo, 3///Remos,
+  Antpack, Percival, Hermano, Otra); reporte por empresa con el mismo umbral de 3; resultado tipo póster
+  (`lib/nivelacion/resultado.ts`). `cuestionario_version` 3, `scoring_version` 2. El reporte solo cuenta tomas
+  de la versión vigente: las tomas v2 de prueba salen del reporte (nadie real las había respondido).

@@ -6,7 +6,7 @@ agentes:
   titulo: Arquitectura de agentes
   descripcion: Delega trabajo en asistentes que leen, deciden y te dejan todo listo para revisar.
   para_quien: Quien repite tareas todas las semanas y quiere que un asistente las haga solo, con control humano.
-  areas: [pm, marketing, comunicaciones, legal, arquitectura]
+  areas: [pm, marketing, comunicaciones, legal]
 
 creativa:
   titulo: Producción creativa

@@ -25,8 +25,8 @@ export const emailUnico = (prefijo: string) =>
 export async function nivelarEnBase(email: string) {
   await conBase(async (sql) => {
     await sql`insert into nivelacion_tomas (user_id, toma, respuestas, cuestionario_version, scoring_version, nivel, uso, criterio, area)
-      select id, 1, ${sql.json({ E1: "marketing", E2: "no", E3: "dias-0", E4: { gemini: "no", chatgpt: "no", claude: "no", copilot: "no", otra: "no" }, E6: [], E7: "no-uso", E8: "tal-cual", E9: "envio", E10: "pego-empresa", E11: "no", E12: "nada", E13: "no-se-habla", E14: "no-se-empezar", E15: "30min", E17: "no" })},
-        '2', '2', 1, 0, 0, 'marketing' from users where email = ${email.trim().toLowerCase()}
+      select id, 1, ${sql.json({ E1: "marketing", EMPRESA: "buentipo", E2: "no", E3: "dias-0", E4: { gemini: "no", chatgpt: "no", claude: "no", copilot: "no", otra: "no" }, E6: [], E7: "no-uso", E8: "tal-cual", E9: "envio", E10: "pego-empresa", E11: "no", E12: "nada", E13: "no-se-habla", E14: "no-se-empezar", E15: "30min", E17: "no" })},
+        '3', '2', 1, 0, 0, 'marketing' from users where email = ${email.trim().toLowerCase()}
       on conflict do nothing`;
   });
 }

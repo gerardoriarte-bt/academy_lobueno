@@ -24,7 +24,7 @@ describe("I10 · golden set (CAMBIOS.md §3)", () => {
     expect(golden.casos).toHaveLength(30);
     expect(golden.scoringVersion).toBe(SCORING_VERSION);
     expect(SCORING_VERSION).toBe("2");
-    expect(CUESTIONARIO_VERSION).toBe("2");
+    expect(CUESTIONARIO_VERSION).toBe("3");
     const ids = new Set(golden.casos.map((c) => `${c.uso}/${c.criterio}`));
     // uso 4 / 5, uso 7 / 8, uso 11 con criterio 3, y los dos lados del criterio 4 en uso 8
     for (const par of ["4/0", "5/0", "7/6", "8/3", "8/4", "11/3", "11/4", "0/0"]) expect(ids, par).toContain(par);
@@ -205,8 +205,11 @@ describe("Δ entre tomas (función lista; las tomas 2 y 3 están fuera del pilot
 });
 
 describe("cuestionario", () => {
-  it("tiene 17 preguntas E1…E17 y solo E5, E6 y E16 son opcionales", () => {
-    expect(PREGUNTAS.map((p) => p.id)).toEqual(Array.from({ length: 17 }, (_, i) => `E${i + 1}`));
+  it("tiene 18 preguntas: E1…E17 más EMPRESA (segunda); E2–E17 no se renumeran y solo E5, E6 y E16 son opcionales", () => {
+    const ids = PREGUNTAS.map((p) => p.id);
+    expect(ids).toHaveLength(18);
+    expect(ids.slice(0, 3)).toEqual(["E1", "EMPRESA", "E2"]);
+    expect(ids.filter((id) => id !== "EMPRESA")).toEqual(Array.from({ length: 17 }, (_, i) => `E${i + 1}`));
     expect(PREGUNTAS.filter((p) => p.opcional).map((p) => p.id)).toEqual(["E5", "E6", "E16"]);
   });
 

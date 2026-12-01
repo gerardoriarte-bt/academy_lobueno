@@ -1,5 +1,6 @@
 import { cuerpoInvalido, leerJson, respuesta, usuarioDeLaRequest } from "@/lib/api/reto";
-import { validarRespuestas } from "@/lib/nivelacion/cuestionario";
+import { validarRespuestas, type Respuestas } from "@/lib/nivelacion/cuestionario";
+import { armarResultado } from "@/lib/nivelacion/resultado-vista";
 import { FRASE_NIVEL, registrarToma1 } from "@/lib/nivelacion/toma";
 
 /**
@@ -20,5 +21,7 @@ export async function POST(request: Request) {
 
   const { toma, creada } = await registrarToma1(usuario.id, validadas.respuestas);
   // A la persona nunca se le devuelve un puntaje numérico, solo el nivel en lenguaje humano.
-  return respuesta({ ok: true, creada, nivel: toma.nivel, ...FRASE_NIVEL[toma.nivel] }, creada ? 201 : 200);
+  // El resultado se arma SIEMPRE desde las respuestas guardadas (la toma 1 ya existente, si la hay).
+  const resultado = armarResultado(toma.respuestas as Partial<Respuestas>);
+  return respuesta({ ok: true, creada, nivel: toma.nivel, ...FRASE_NIVEL[toma.nivel], resultado }, creada ? 201 : 200);
 }

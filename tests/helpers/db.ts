@@ -19,6 +19,7 @@ export async function crearEntrada(email: string, rol: Rol = "participante", act
 /** Respuestas fijas de una persona de prueba (nivel 1, área Marketing). Cero datos personales. */
 export const RESPUESTAS_BASE = {
   E1: "marketing",
+  EMPRESA: "buentipo",
   E2: "no",
   E3: "dias-0",
   E4: { gemini: "no", chatgpt: "no", claude: "no", copilot: "no", otra: "no" } as Record<string, string>,
@@ -46,7 +47,7 @@ export async function sembrarToma1(userId: string, respuestas: Record<string, st
       userId,
       toma: 1,
       respuestas,
-      cuestionarioVersion: "2",
+      cuestionarioVersion: "3",
       scoringVersion: "2",
       nivel: 1,
       uso: 0,

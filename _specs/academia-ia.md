@@ -10,7 +10,7 @@ estado: aprobado (2026-11-30, después del challenger; B1–B7 → invariantes, 
 - **Por qué ahora:** el primer semestre de 2027 está enfocado en adopción. Sin plataforma,
   Ger pierde visibilidad rápido porque el equipo no documenta.
 - **Para quién:** 10 a 15 personas al arranque (marketing, PMs, creativos, comunicaciones,
-  legal, arquitectura), mayoría no técnica. Un superadmin (Ger).
+  legal), mayoría no técnica. Un superadmin (Ger).
 - **"Done" se ve así** (meta propuesta, ajustable):
   - ≥ 10 de las primeras 15 personas terminan el tronco común en 6 semanas desde el lanzamiento.
   - Ger responde "¿quién está trabado y en qué paso?" en menos de 1 minuto desde el panel.

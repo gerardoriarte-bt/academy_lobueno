@@ -4,8 +4,10 @@
  * Las respuestas se guardan por id de opción, no por texto: reescribir una frase no cambia
  * lo que ya se guardó. Si cambian las preguntas o las opciones, sube `CUESTIONARIO_VERSION`.
  * La v1 (P1…P10) la retiramos: nadie la respondió.
+ * v3: la pregunta de empresa (`EMPRESA`, segunda en el orden, sin renumerar E2–E17) y el texto de «Otra»
+ * en E1 y EMPRESA (`E1_otra`, `EMPRESA_otra`). El puntaje no cambia (`SCORING_VERSION` sigue en 2).
  */
-export const CUESTIONARIO_VERSION = "2";
+export const CUESTIONARIO_VERSION = "3";
 
 export type Opcion = { id: string; texto: string };
 
@@ -20,7 +22,22 @@ export type PreguntaNivelacion = {
   columnas?: Opcion[];
   /** Texto que se muestra antes de la pregunta (privacidad de E4). */
   nota?: string;
+  /** Si elige la opción «otra», se pide escribir cuál: va en la clave `<id>_otra` de las respuestas. */
+  otraTexto?: { clave: string; etiqueta: string };
 };
+
+/** «Otra» con texto: obligatorio entre 2 y 80 caracteres, recortado. */
+export const OTRA_MIN = 2;
+export const OTRA_MAX = 80;
+export const ID_OTRA = "otra";
+
+/** Normaliza el texto de «Otra»: sin controles, espacios colapsados y recortado. */
+export const normalizarOtra = (t: string): string =>
+  t.replace(/[\p{Cc}\p{Cf}]/gu, " ").replace(/\s+/g, " ").trim();
+
+/** Cómo se muestra el área o la empresa de una persona: «Otra: Finanzas» (el texto va como texto, nunca como HTML). */
+export const etiquetaConOtra = (etiqueta: string, texto: unknown): string =>
+  typeof texto === "string" && texto.trim() ? `${etiqueta}: ${texto.trim()}` : etiqueta;
 
 export const NOTA_PRIVACIDAD_E4 =
   "Tus respuestas sobre herramientas y cuentas solo se ven agrupadas por área. No es para controlar: es para saber qué herramientas necesita el equipo.";
@@ -32,12 +49,37 @@ export const OPCIONES_AREA: Opcion[] = [
   { id: "comunicaciones", texto: "Comunicaciones" },
   { id: "creativos", texto: "Creativos" },
   { id: "legal", texto: "Legal" },
-  { id: "arquitectura", texto: "Arquitectura" },
   { id: "otra", texto: "Otra" },
 ];
 
+/** Empresas del grupo. «Otra» abre un texto y en el reporte nunca va sola (se junta en «Otras empresas»). */
+export const OPCIONES_EMPRESA: Opcion[] = [
+  { id: "lo-bueno", texto: "Lo Bueno" },
+  { id: "buentipo", texto: "Buentipo" },
+  { id: "tres-remos", texto: "3///Remos" },
+  { id: "antpack", texto: "Antpack" },
+  { id: "percival", texto: "Percival" },
+  { id: "hermano", texto: "Hermano" },
+  { id: "otra", texto: "Otra" },
+];
+export const EMPRESAS = OPCIONES_EMPRESA.filter((o) => o.id !== ID_OTRA).map((o) => o.id);
+export const EMPRESA_LABEL: Record<string, string> = Object.fromEntries(OPCIONES_EMPRESA.map((o) => [o.id, o.texto]));
+
 export const PREGUNTAS: PreguntaNivelacion[] = [
-  { id: "E1", texto: "¿En qué área trabajas?", tipo: "unica", opciones: OPCIONES_AREA },
+  {
+    id: "E1",
+    texto: "¿En qué área trabajas?",
+    tipo: "unica",
+    opciones: OPCIONES_AREA,
+    otraTexto: { clave: "E1_otra", etiqueta: "¿Cuál es tu área?" },
+  },
+  {
+    id: "EMPRESA",
+    texto: "¿En qué empresa del grupo trabajas?",
+    tipo: "unica",
+    opciones: OPCIONES_EMPRESA,
+    otraTexto: { clave: "EMPRESA_otra", etiqueta: "¿Cuál es tu empresa?" },
+  },
   {
     id: "E2",
     texto: "¿Lideras un equipo?",
@@ -231,6 +273,11 @@ export type GrillaHerramientas = Record<string, string>;
  */
 export type Respuestas = {
   E1: string;
+  /** Solo si E1 = «otra»: cuál es su área (2 a 80 caracteres). */
+  E1_otra?: string;
+  EMPRESA: string;
+  /** Solo si EMPRESA = «otra»: cuál es su empresa (2 a 80 caracteres). */
+  EMPRESA_otra?: string;
   E2: string;
   E3: string;
   E4: GrillaHerramientas;
@@ -266,8 +313,9 @@ const esObjetoPlano = (x: unknown): x is Record<string, unknown> =>
 export function validarRespuestas(entrada: unknown): ResultadoValidacion {
   if (!esObjetoPlano(entrada)) return { ok: false, error: "Faltan las respuestas." };
   const crudo = entrada;
+  const clavesOtra = new Set(PREGUNTAS.flatMap((p) => (p.otraTexto ? [p.otraTexto.clave] : [])));
   for (const clave of Object.keys(crudo)) {
-    if (!porId.has(clave)) return { ok: false, error: `Respuesta desconocida: ${clave}.` };
+    if (!porId.has(clave) && !clavesOtra.has(clave)) return { ok: false, error: `Respuesta desconocida: ${clave}.` };
   }
   const salida: Record<string, ValorRespuesta> = {};
   for (const p of PREGUNTAS) {
@@ -308,6 +356,22 @@ export function validarRespuestas(entrada: unknown): ResultadoValidacion {
       return { ok: false, error: `Falta responder la pregunta ${p.id}.` };
     }
     salida[p.id] = valor;
+    if (p.otraTexto) {
+      const { clave } = p.otraTexto;
+      const crudoOtra = Object.hasOwn(crudo, clave) ? crudo[clave] : undefined;
+      const hayTexto = crudoOtra !== undefined && crudoOtra !== null && crudoOtra !== "";
+      if (valor !== ID_OTRA) {
+        // El texto solo existe con «Otra»: no se guarda texto huérfano.
+        if (hayTexto) return { ok: false, error: `La respuesta ${clave} solo aplica si eliges «Otra».` };
+      } else {
+        if (typeof crudoOtra !== "string") return { ok: false, error: "Escribe cuál es (entre 2 y 80 caracteres)." };
+        const t = normalizarOtra(crudoOtra);
+        if (t.length < OTRA_MIN || t.length > OTRA_MAX) {
+          return { ok: false, error: "Escribe cuál es (entre 2 y 80 caracteres)." };
+        }
+        salida[clave] = t;
+      }
+    }
   }
   return { ok: true, respuestas: salida as unknown as Respuestas };
 }

@@ -37,6 +37,7 @@ afterAll(cerrarDb);
 const HERR_NINGUNA = { gemini: "no", chatgpt: "no", claude: "no", copilot: "no", otra: "no" };
 const RESPUESTAS: Respuestas = {
   E1: "marketing",
+  EMPRESA: "buentipo",
   E2: "no",
   E3: "dias-5",
   E4: { ...HERR_NINGUNA, gemini: "empresa" },
@@ -271,7 +272,7 @@ describe("I11 · la toma 1 es inmutable", () => {
   it("la base rechaza una 2.ª fila con la misma (persona, toma) y valores fuera de rango", async () => {
     const p = await personaConSesion("ana@academia.test", "participante", { nivelar: false });
     await registrarToma1(p.userId, RESPUESTAS);
-    const base = { userId: p.userId, respuestas: {}, cuestionarioVersion: "2", scoringVersion: "2", nivel: 1, uso: 0, criterio: 0 };
+    const base = { userId: p.userId, respuestas: {}, cuestionarioVersion: "3", scoringVersion: "2", nivel: 1, uso: 0, criterio: 0 };
     await expect(getDb().insert(nivelacionTomas).values({ ...base, toma: 1 })).rejects.toThrow();
     await expect(getDb().insert(nivelacionTomas).values({ ...base, toma: 4 })).rejects.toThrow();
     await expect(getDb().insert(nivelacionTomas).values({ ...base, toma: 2, nivel: 7 })).rejects.toThrow();
@@ -288,7 +289,7 @@ describe("I11 · la toma 1 es inmutable", () => {
     const p = await personaConSesion("ana@academia.test", "participante", { nivelar: false });
     await registrarToma1(p.userId, RESPUESTAS);
     await getDb().insert(nivelacionTomas).values({
-      userId: p.userId, toma: 2, respuestas: { ...ALTAS }, cuestionarioVersion: "2", scoringVersion: "2", nivel: 1, uso: 0, criterio: 0, area: "legal",
+      userId: p.userId, toma: 2, respuestas: { ...ALTAS }, cuestionarioVersion: "3", scoringVersion: "2", nivel: 1, uso: 0, criterio: 0, area: "legal",
     });
     expect((await tomasDe(p.userId)).map((t) => t.toma)).toEqual([1, 2]);
     expect((await obtenerToma1(p.userId))!.nivel).toBe(NIVEL_RESPUESTAS);
@@ -316,7 +317,7 @@ describe("I18 · respuestas crudas y versiones; el nivel se recalcula", () => {
     await registrarToma1(p.userId, RESPUESTAS);
     // «segunda toma» con exactamente las mismas respuestas (fila nueva)
     await getDb().insert(nivelacionTomas).values({
-      userId: p.userId, toma: 2, respuestas: RESPUESTAS as never, cuestionarioVersion: "2", scoringVersion: "2",
+      userId: p.userId, toma: 2, respuestas: RESPUESTAS as never, cuestionarioVersion: "3", scoringVersion: "2",
       ...calcularNivel(RESPUESTAS), area: "marketing",
     });
     const [t1, t2] = await tomasDe(p.userId);
@@ -494,7 +495,7 @@ describe("I11 · el trigger solo deja borrar la toma si la persona YA no existe 
       expect(await filas()).toHaveLength(1);
       // y por lo tanto NO se puede insertar una «toma 1 nueva» después
       await expect(
-        db.insert(nivelacionTomas).values({ userId: p.userId, toma: 1, respuestas: ALTAS, cuestionarioVersion: "2", scoringVersion: "2", nivel: 1, uso: 0, criterio: 0 }),
+        db.insert(nivelacionTomas).values({ userId: p.userId, toma: 1, respuestas: ALTAS, cuestionarioVersion: "3", scoringVersion: "2", nivel: 1, uso: 0, criterio: 0 }),
       ).rejects.toThrow();
       expect((await obtenerToma1(p.userId))!.nivel).toBe(NIVEL_RESPUESTAS);
     } finally {
@@ -519,7 +520,7 @@ describe("D8 · el área sale de E1 de la toma más reciente; D12: «Otra» no d
     await registrarToma1(p.userId, { ...RESPUESTAS, E1: "pm" });
     expect(await areaDe(p.userId)).toBe("pm");
     await getDb().insert(nivelacionTomas).values({
-      userId: p.userId, toma: 2, respuestas: {}, cuestionarioVersion: "2", scoringVersion: "2", nivel: 1, uso: 0, criterio: 0, area: "legal",
+      userId: p.userId, toma: 2, respuestas: {}, cuestionarioVersion: "3", scoringVersion: "2", nivel: 1, uso: 0, criterio: 0, area: "legal",
     });
     expect(await areaDe(p.userId)).toBe("legal");
     const q = await personaConSesion("beto@academia.test", "participante", { nivelar: false });
@@ -544,3 +545,39 @@ describe("D8 · el área sale de E1 de la toma más reciente; D12: «Otra» no d
   });
 });
 
+describe("«Otra» con texto, empresa y resultado por la API", () => {
+  it("guarda E1_otra y EMPRESA en las respuestas crudas; el puntaje y el área siguen como «Otra»", async () => {
+    const p = await personaConSesion("otra@academia.test", "participante", { nivelar: false });
+    const r = await enviar(p.cookie, { respuestas: { ...RESPUESTAS, E1: "otra", E1_otra: "  Finanzas ", EMPRESA: "otra", EMPRESA_otra: "Estudio Sur" } });
+    expect(r.status).toBe(201);
+    const cuerpo = await r.json();
+    expect(cuerpo.resultado.rutas).toEqual([]); // D12: «Otra» no destaca ninguna ruta
+    expect(cuerpo.resultado.nivel).toBe(NIVEL_RESPUESTAS);
+    const [t] = await filas();
+    expect(t.respuestas).toMatchObject({ E1: "otra", E1_otra: "Finanzas", EMPRESA: "otra", EMPRESA_otra: "Estudio Sur" });
+    expect(t.area).toBeNull();
+    expect(t.cuestionarioVersion).toBe("3");
+    expect(t.scoringVersion).toBe("2");
+    expect(t.nivel).toBe(NIVEL_RESPUESTAS);
+  });
+
+  it("«Otra» sin texto, o texto de 1 o 81 caracteres: 400 y no se guarda nada", async () => {
+    const p = await personaConSesion("otra2@academia.test", "participante", { nivelar: false });
+    for (const E1_otra of [undefined, "", "F", "a".repeat(81)]) {
+      const r = await enviar(p.cookie, { respuestas: { ...RESPUESTAS, E1: "otra", E1_otra } });
+      expect(r.status).toBe(400);
+    }
+    expect(await filas()).toHaveLength(0);
+  });
+
+  it("devuelve el resultado con titular, fortalezas y mejoras, sin puntaje ni perfil", async () => {
+    const p = await personaConSesion("res@academia.test", "participante", { nivelar: false });
+    const r = await enviar(p.cookie, { respuestas: { ...RESPUESTAS, E1: "legal" } });
+    const { resultado } = await r.json();
+    expect(resultado.titular).toMatch(/^Lo bueno de /);
+    expect(resultado.fortalezas.length).toBeGreaterThanOrEqual(2);
+    expect(resultado.mejoras.length).toBeGreaterThanOrEqual(2);
+    expect(resultado.rutas).toEqual(["Ruta de prueba"]); // la ruta de prueba recomienda legal
+    expect(JSON.stringify(resultado)).not.toMatch(/perfil|puntaje|"uso"|"criterio"/i);
+  });
+});

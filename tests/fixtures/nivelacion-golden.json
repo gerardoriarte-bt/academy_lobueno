@@ -6,6 +6,7 @@
       "nombre": "todo en cero",
       "respuestas": {
         "E1": "marketing",
+        "EMPRESA": "buentipo",
         "E2": "si",
         "E3": "dias-0",
         "E4": {
@@ -36,6 +37,7 @@
       "nombre": "uso 4 (borde alto del nivel 1)",
       "respuestas": {
         "E1": "pm",
+        "EMPRESA": "buentipo",
         "E2": "no",
         "E3": "dias-2",
         "E4": {
@@ -69,6 +71,7 @@
       "nombre": "uso 5 (borde bajo del nivel 2)",
       "respuestas": {
         "E1": "comunicaciones",
+        "EMPRESA": "buentipo",
         "E2": "no",
         "E3": "dias-2",
         "E4": {
@@ -102,6 +105,7 @@
       "nombre": "uso 4 con criterio 6 (nivel 1, cauteloso)",
       "respuestas": {
         "E1": "creativos",
+        "EMPRESA": "buentipo",
         "E2": "si",
         "E3": "dias-1",
         "E4": {
@@ -136,6 +140,7 @@
       "nombre": "uso 5 con criterio 6 (nivel 2, cauteloso)",
       "respuestas": {
         "E1": "legal",
+        "EMPRESA": "buentipo",
         "E2": "no",
         "E3": "dias-1",
         "E4": {
@@ -169,7 +174,8 @@
     {
       "nombre": "uso 7 con criterio 0 (techo del nivel 2)",
       "respuestas": {
-        "E1": "arquitectura",
+        "E1": "legal",
+        "EMPRESA": "buentipo",
         "E2": "no",
         "E3": "dias-3-4",
         "E4": {
@@ -203,7 +209,8 @@
     {
       "nombre": "uso 7 con criterio 3",
       "respuestas": {
-        "E1": "otra",
+        "E1": "legal",
+        "EMPRESA": "buentipo",
         "E2": "si",
         "E3": "dias-3-4",
         "E4": {
@@ -239,6 +246,7 @@
       "nombre": "uso 7 con criterio 4 (no llega a avanzado)",
       "respuestas": {
         "E1": "marketing",
+        "EMPRESA": "buentipo",
         "E2": "no",
         "E3": "dias-3-4",
         "E4": {
@@ -272,6 +280,7 @@
       "nombre": "uso 7 con criterio 6",
       "respuestas": {
         "E1": "pm",
+        "EMPRESA": "buentipo",
         "E2": "no",
         "E3": "dias-5",
         "E4": {
@@ -304,6 +313,7 @@
       "nombre": "uso 8 con criterio 3 (borde: sin criterio no es avanzado)",
       "respuestas": {
         "E1": "comunicaciones",
+        "EMPRESA": "buentipo",
         "E2": "si",
         "E3": "dias-3-4",
         "E4": {
@@ -338,6 +348,7 @@
       "nombre": "uso 8 con criterio 4 (borde: avanzado)",
       "respuestas": {
         "E1": "creativos",
+        "EMPRESA": "buentipo",
         "E2": "no",
         "E3": "dias-3-4",
         "E4": {
@@ -372,6 +383,7 @@
       "nombre": "uso 8 con criterio 6",
       "respuestas": {
         "E1": "legal",
+        "EMPRESA": "buentipo",
         "E2": "no",
         "E3": "dias-5",
         "E4": {
@@ -404,7 +416,8 @@
     {
       "nombre": "uso 9 con criterio 4",
       "respuestas": {
-        "E1": "arquitectura",
+        "E1": "legal",
+        "EMPRESA": "buentipo",
         "E2": "si",
         "E3": "dias-5",
         "E4": {
@@ -439,7 +452,8 @@
     {
       "nombre": "uso 9 con criterio 3",
       "respuestas": {
-        "E1": "otra",
+        "E1": "legal",
+        "EMPRESA": "buentipo",
         "E2": "no",
         "E3": "dias-5",
         "E4": {
@@ -475,6 +489,7 @@
       "nombre": "uso 11 con criterio 3 (usa mucho y no cuestiona)",
       "respuestas": {
         "E1": "marketing",
+        "EMPRESA": "buentipo",
         "E2": "no",
         "E3": "dias-5",
         "E4": {
@@ -513,6 +528,7 @@
       "nombre": "uso 11 con criterio 4",
       "respuestas": {
         "E1": "pm",
+        "EMPRESA": "buentipo",
         "E2": "si",
         "E3": "dias-5",
         "E4": {
@@ -551,6 +567,7 @@
       "nombre": "uso 11 con criterio 6",
       "respuestas": {
         "E1": "comunicaciones",
+        "EMPRESA": "buentipo",
         "E2": "no",
         "E3": "dias-5",
         "E4": {
@@ -589,6 +606,7 @@
       "nombre": "uso 11 con criterio 0",
       "respuestas": {
         "E1": "creativos",
+        "EMPRESA": "buentipo",
         "E2": "no",
         "E3": "dias-5",
         "E4": {
@@ -627,6 +645,7 @@
       "nombre": "E6 vacia con el resto alto (uso 8, criterio 4)",
       "respuestas": {
         "E1": "legal",
+        "EMPRESA": "buentipo",
         "E2": "si",
         "E3": "dias-5",
         "E4": {
@@ -656,7 +675,8 @@
     {
       "nombre": "E6 con las 7 opciones y el resto en cero",
       "respuestas": {
-        "E1": "arquitectura",
+        "E1": "legal",
+        "EMPRESA": "buentipo",
         "E2": "no",
         "E3": "dias-0",
         "E4": {
@@ -694,7 +714,8 @@
     {
       "nombre": "amplitud 2 con 4 opciones (uso 4)",
       "respuestas": {
-        "E1": "otra",
+        "E1": "legal",
+        "EMPRESA": "buentipo",
         "E2": "no",
         "E3": "dias-1",
         "E4": {
@@ -730,6 +751,7 @@
       "nombre": "amplitud 3 con 5 opciones (uso 5)",
       "respuestas": {
         "E1": "marketing",
+        "EMPRESA": "buentipo",
         "E2": "si",
         "E3": "dias-1",
         "E4": {
@@ -766,6 +788,7 @@
       "nombre": "cuenta personal y E10=1 con criterio 4: entusiasta sin red",
       "respuestas": {
         "E1": "pm",
+        "EMPRESA": "buentipo",
         "E2": "no",
         "E3": "dias-1",
         "E4": {
@@ -798,6 +821,7 @@
       "nombre": "cuenta personal con E10=2: la regla no aplica (cauteloso)",
       "respuestas": {
         "E1": "comunicaciones",
+        "EMPRESA": "buentipo",
         "E2": "no",
         "E3": "dias-1",
         "E4": {
@@ -830,6 +854,7 @@
       "nombre": "avanzado con cuenta personal y E10=0: gana la regla de datos",
       "respuestas": {
         "E1": "creativos",
+        "EMPRESA": "buentipo",
         "E2": "si",
         "E3": "dias-3-4",
         "E4": {
@@ -864,6 +889,7 @@
       "nombre": "cuenta personal, E10=1, no usa IA: entusiasta sin red",
       "respuestas": {
         "E1": "legal",
+        "EMPRESA": "buentipo",
         "E2": "no",
         "E3": "dias-0",
         "E4": {
@@ -893,7 +919,8 @@
     {
       "nombre": "solo cuenta de la empresa y E10=0: avanzado",
       "respuestas": {
-        "E1": "arquitectura",
+        "E1": "legal",
+        "EMPRESA": "buentipo",
         "E2": "no",
         "E3": "dias-5",
         "E4": {
@@ -928,7 +955,8 @@
     {
       "nombre": "cuenta personal, E10=3, uso 5",
       "respuestas": {
-        "E1": "otra",
+        "E1": "legal",
+        "EMPRESA": "buentipo",
         "E2": "si",
         "E3": "dias-2",
         "E4": {
@@ -962,6 +990,7 @@
       "nombre": "uso 6 con criterio 5",
       "respuestas": {
         "E1": "marketing",
+        "EMPRESA": "buentipo",
         "E2": "no",
         "E3": "dias-3-4",
         "E4": {
@@ -995,6 +1024,7 @@
       "nombre": "uso 10 con criterio 5",
       "respuestas": {
         "E1": "pm",
+        "EMPRESA": "buentipo",
         "E2": "no",
         "E3": "dias-5",
         "E4": {

@@ -20,8 +20,9 @@ export default async function EvaluacionPage() {
       <header>
         <h1 className="text-3xl font-bold sm:text-4xl">Evaluación inicial</h1>
         <p className="mt-2 text-lg text-neutral-700">
-          Cómo usa el equipo la IA hoy, por área. Solo se muestran grupos de {MINIMO_PERSONAS} personas o más, para que
-          nadie quede identificado: las áreas más pequeñas se juntan en «Otras áreas».
+          Cómo usa el equipo la IA hoy, por área y por empresa del grupo. Solo se muestran grupos de {MINIMO_PERSONAS}{" "}
+          personas o más, para que nadie quede identificado: las áreas y empresas más pequeñas se juntan en «Otras áreas»
+          y «Otras empresas».
         </p>
       </header>
 
@@ -45,6 +46,19 @@ export default async function EvaluacionPage() {
               className="space-y-3 rounded-card border border-neutral-200 bg-neutral-0 p-5"
             >
               <h2 id={`area-${g.clave}`} className="text-2xl font-bold">{g.etiqueta}</h2>
+              <EvaluacionAgregado a={g.agregado} />
+            </section>
+          ))}
+
+          {[...r.empresas, ...(r.otrasEmpresas ? [r.otrasEmpresas] : [])].map((g) => (
+            <section
+              key={`empresa-${g.clave}`}
+              aria-labelledby={`empresa-${g.clave}`}
+              className="space-y-3 rounded-card border border-neutral-200 bg-neutral-0 p-5"
+            >
+              <h2 id={`empresa-${g.clave}`} className="text-2xl font-bold">
+                {g.clave === "otras" ? g.etiqueta : `Empresa: ${g.etiqueta}`}
+              </h2>
               <EvaluacionAgregado a={g.agregado} />
             </section>
           ))}

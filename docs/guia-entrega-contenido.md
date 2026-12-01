@@ -122,8 +122,6 @@ aplicaciones:                                   # si areas es [todas]: al menos 
     ejemplo: …
   - area: legal
     ejemplo: …
-  - area: arquitectura
-    ejemplo: …
 antes_de_empezar:                               # 1 a 4 ítems, cada uno se puede tildar
   - Puedo entrar a NotebookLM con mi cuenta de trabajo
   - Elegí 2 o 3 documentos de mi trabajo, sin datos en rojo
@@ -153,7 +151,7 @@ para_aprender_mas:                              # lecturas opcionales (puede omi
 | Campo | Valores |
 |---|---|
 | `categorias` (lista, 1 a 3) | `prompts-criterio` · `asistentes` · `automatizacion` · `documentos-analisis` · `contenido-creatividad` |
-| `areas` / `aplicaciones[].area` | `todas` (solo en `areas`) · `marketing` · `pm` · `comunicaciones` · `creativos` · `legal` · `arquitectura` |
+| `areas` / `aplicaciones[].area` | `todas` (solo en `areas`) · `marketing` · `pm` · `comunicaciones` · `creativos` · `legal` |
 | `recorrido` | `tronco-comun` · `ruta` (profundización pasó a ser la ruta `agentes`) |
 | `ruta` | un id de `content/rutas.yml` (sección 2.b). Cada ruta tiene su propio `orden` 1, 2, 3… |
 | `bloquea` | `false` para un reto que depende de una sola herramienta o cuenta (p. ej. «Configura Claude»): queda abierto y no frena lo siguiente |

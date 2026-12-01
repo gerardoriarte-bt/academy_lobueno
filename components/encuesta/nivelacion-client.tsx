@@ -4,21 +4,29 @@ import { useRef, useState } from "react";
 import { EncuestaLayout } from "@/components/encuesta/encuesta-layout";
 import { ResultadoNivelacion } from "@/components/encuesta/resultado-nivelacion";
 import { Button } from "@/components/ui/button";
-import { MAX_TEXTO, PREGUNTAS, type PreguntaNivelacion } from "@/lib/nivelacion/cuestionario";
+import {
+  ID_OTRA,
+  MAX_TEXTO,
+  normalizarOtra,
+  OTRA_MAX,
+  OTRA_MIN,
+  PREGUNTAS,
+  type PreguntaNivelacion,
+} from "@/lib/nivelacion/cuestionario";
+import type { ResultadoVista } from "@/lib/nivelacion/resultado-vista";
 import { cn } from "@/lib/utils";
 
 type Valores = Record<string, string[]>;
-type Resultado = { titulo: string; frase: string };
 
 /**
  * Una pregunta por pantalla con «Atrás». Las respuestas viven SOLO en esta pantalla hasta el
  * último paso: un borrador a medias no es una toma y no se guarda nada (I18). El envío es uno
  * solo, al terminar; el servidor decide el nivel (nunca el cliente).
  */
-export function NivelacionClient({ primerReto }: { primerReto: { slug: string; titulo: string } | null }) {
+export function NivelacionClient({ primerReto }: { primerReto: { slug: string; titulo: string; enCurso?: boolean } | null }) {
   const [indice, setIndice] = useState(0);
   const [valores, setValores] = useState<Valores>({});
-  const [resultado, setResultado] = useState<Resultado | null>(null);
+  const [resultado, setResultado] = useState<ResultadoVista | null>(null);
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const foco = useRef<HTMLHeadingElement>(null);
@@ -28,10 +36,12 @@ export function NivelacionClient({ primerReto }: { primerReto: { slug: string; t
   const total = PREGUNTAS.length;
   const pregunta = PREGUNTAS[indice];
   const actual = valores[pregunta.id] ?? [];
+  const textoOtra = normalizarOtra((pregunta.otraTexto ? valores[pregunta.otraTexto.clave]?.[0] : "") ?? "");
+  const otraValida = textoOtra.length >= OTRA_MIN && textoOtra.length <= OTRA_MAX;
   const contestada =
     pregunta.tipo === "grilla"
       ? (pregunta.filas ?? []).every((f) => (valores[`${pregunta.id}:${f.id}`] ?? [])[0])
-      : actual.length > 0 && actual.some((x) => x.trim() !== "");
+      : actual.length > 0 && actual.some((x) => x.trim() !== "") && (actual[0] !== ID_OTRA || !pregunta.otraTexto || otraValida);
   const ultima = indice === total - 1;
 
   function moverFoco() {
@@ -52,19 +62,23 @@ export function NivelacionClient({ primerReto }: { primerReto: { slug: string; t
         } else if (p.tipo === "multiple") respuestas[p.id] = v;
         else if (p.tipo === "texto") {
           if (v[0]?.trim()) respuestas[p.id] = v[0];
-        } else respuestas[p.id] = v[0] ?? "";
+        } else {
+          respuestas[p.id] = v[0] ?? "";
+          // «Otra» lleva su texto; con cualquier otra opción no se manda texto.
+          if (p.otraTexto && v[0] === ID_OTRA) respuestas[p.otraTexto.clave] = normalizarOtra(valores[p.otraTexto.clave]?.[0] ?? "");
+        }
       }
       const r = await fetch("/api/nivelacion", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ respuestas }),
       });
-      const cuerpo = (await r.json().catch(() => ({}))) as Partial<Resultado> & { error?: string };
-      if (!r.ok || !cuerpo.titulo || !cuerpo.frase) {
+      const cuerpo = (await r.json().catch(() => ({}))) as { resultado?: ResultadoVista; error?: string };
+      if (!r.ok || !cuerpo.resultado) {
         setError(cuerpo.error ?? "No pudimos guardar tus respuestas. Inténtalo de nuevo en un momento.");
         return;
       }
-      setResultado({ titulo: cuerpo.titulo, frase: cuerpo.frase });
+      setResultado(cuerpo.resultado);
       moverFoco();
     } catch {
       setError("No pudimos guardar tus respuestas. Revisa tu conexión e inténtalo de nuevo.");
@@ -88,7 +102,7 @@ export function NivelacionClient({ primerReto }: { primerReto: { slug: string; t
   }
 
   if (resultado) {
-    return <ResultadoNivelacion titulo={resultado.titulo} frase={resultado.frase} primerReto={primerReto} refTitulo={foco} />;
+    return <ResultadoNivelacion vista={resultado} primerReto={primerReto} refTitulo={foco} />;
   }
 
   return (
@@ -229,6 +243,28 @@ function Pregunta({
           );
         })}
       </div>
+      {pregunta.otraTexto && valor[0] === ID_OTRA && (
+        <div className="mt-4">
+          <label htmlFor={`${pregunta.id}-otra`} className="mb-1 block font-semibold text-neutral-900">
+            {pregunta.otraTexto.etiqueta}
+          </label>
+          <input
+            id={`${pregunta.id}-otra`}
+            type="text"
+            required
+            minLength={OTRA_MIN}
+            maxLength={OTRA_MAX}
+            autoComplete="off"
+            aria-describedby={`${pregunta.id}-otra-ayuda`}
+            value={valores[pregunta.otraTexto.clave]?.[0] ?? ""}
+            onChange={(e) => onCambio([e.target.value], pregunta.otraTexto?.clave)}
+            className="min-h-11 w-full rounded-input border border-neutral-300 bg-neutral-0 px-3 text-neutral-900"
+          />
+          <p id={`${pregunta.id}-otra-ayuda`} className="mt-1 text-sm text-neutral-700">
+            Escríbelo con tus palabras, entre {OTRA_MIN} y {OTRA_MAX} caracteres.
+          </p>
+        </div>
+      )}
     </fieldset>
   );
 }

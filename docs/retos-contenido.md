@@ -30,7 +30,7 @@ Además:
 |---|---|---|
 | `categoria` | ¿Qué habilidad entrena? | `prompts-criterio` · `asistentes` · `automatizacion` · `documentos-analisis` · `contenido-creatividad` |
 | `nivel` | ¿Qué tan difícil es? | `1` Inicial · `2` Intermedio · `3` Avanzado |
-| `areas` | ¿Para quién es? | `todas` o una lista de: `marketing` · `pm` · `comunicaciones` · `creativos` · `legal` · `arquitectura` |
+| `areas` | ¿Para quién es? | `todas` o una lista de: `marketing` · `pm` · `comunicaciones` · `creativos` · `legal` |
 | `recorrido` | ¿En qué camino está y en qué orden? | `tronco-comun` · `ruta` (D12; profundización pasó a ser la ruta `agentes`), más `ruta: <id de content/rutas.yml>` y `orden` dentro del recorrido (solo retos) |
 
 Los valores válidos viven en `lib/content/taxonomia.ts`, que es la única fuente: el schema

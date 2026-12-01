@@ -25,13 +25,16 @@ dueño. Cuestionario `2`, puntaje `2`.
   con 3 a 5 personas de áreas distintas, se saca E5 primero (pendiente de medir).
 - En v1 el nivel **no saltea retos**.
 
-## 3. Preguntas (cuestionario v2)
+## 3. Preguntas (cuestionario v3)
 
-Se guardan por **id de opción**. Obligatorias todas salvo E5, E6 y E16.
+Se guardan por **id de opción**. Obligatorias todas salvo E5, E6 y E16. Son 18: la pregunta de **empresa**
+(`EMPRESA`) va SEGUNDA en el orden de presentación, pero **no renumera E2–E17** (el puntaje y el golden set
+dependen de esos ids). `cuestionario_version` = 3; `scoring_version` sigue en 2 (el puntaje no cambia).
 
 | # | Pregunta | Tipo | Opciones y puntaje |
 |---|---|---|---|
-| E1 | ¿En qué área trabajas? | Única | Misma taxonomía de áreas + Otra → no puntúa |
+| E1 | ¿En qué área trabajas? | Única | Marketing · Project management · Comunicaciones · Creativos · Legal · Otra → no puntúa. «Otra» abre un campo obligatorio (2 a 80 caracteres, recortado) que se guarda en `E1_otra`; para el puntaje, la rama y el reporte sigue contando como «Otra» (D12) |
+| EMPRESA | ¿En qué empresa del grupo trabajas? | Única (2.ª) | Lo Bueno · Buentipo · 3///Remos · Antpack · Percival · Hermano · Otra → no puntúa. «Otra» abre el mismo campo obligatorio (`EMPRESA_otra`) |
 | E2 | ¿Lideras un equipo? | Única | Sí · No → no puntúa |
 | E3 | ¿Cuántos días de la semana pasada usaste IA en tu trabajo? | Única | 0 días **0** · 1 día **1** · 2 días **2** · 3 o 4 días **3** · Los 5 días **4** |
 | E4 | ¿Qué herramientas de IA usaste en el último mes, y con qué cuenta? | Grilla | Filas: Gemini · ChatGPT · Claude · Copilot · Otra. Columnas: No la usé · Cuenta de la empresa · Cuenta personal. Las 5 filas son obligatorias. No puntúa |
@@ -112,16 +115,23 @@ Antes de lanzar: 3 personas reales la responden, se mide el tiempo y Ger confirm
 
 ## 7. Qué se muestra
 
-- **A la persona**: su nivel en lenguaje humano («Estás empezando: arrancamos por lo básico») y por dónde
-  seguir. Nunca un puntaje numérico ni su perfil.
+- **A la persona** (`lib/nivelacion/resultado.ts`, funciones puras y testeadas): estilo póster Lo Bueno con
+  un titular «Lo bueno de [X] es que [Y].» por nivel; **qué significa tu nivel** (2 líneas); **tus fortalezas**
+  y **qué mejorar** (2 o 3 de cada una, desde SUS respuestas: uso semanal E3, amplitud E6, profundidad E7,
+  criterio E8 y E9, cuidado de datos E10 y reglas E11 —si son bajos, recomienda el semáforo de datos—, cuenta
+  personal en E4 —sugiere la cuenta de la empresa— y tiempo para aprender E15); y **tu camino recomendado**:
+  el primer reto del tronco común (o el siguiente que tenga abierto) con el único botón rojo, más la ruta
+  recomendada de su área «después del tronco común». Nunca un puntaje numérico, la palabra «perfil» ni su
+  perfil de empresa.
 - **Al superadmin, en `/admin/evaluacion`** (solo él; el superadmin queda fuera de los agregados, D7):
-  - Por área y en total: distribución de niveles y de perfiles, uso semanal, profundidad, cuenta personal,
+  - Por área, **por empresa** y en total: distribución de niveles y de perfiles, uso semanal, profundidad, cuenta personal,
     cuidado de datos, conoce las reglas, ahorro (mediana), entorno, tiempo para aprender, barreras (E14) y
     herramientas por tipo de cuenta.
   - **Privacidad**: un grupo con menos de 3 personas no se muestra desagregado. Las áreas chicas y «Otra» se
     juntan en «Otras áreas»; si ese resto quedara con 1 o 2 personas, se le suma el área visible más pequeña
     (si no, «total − áreas» deja al descubierto a quien quedó fuera). Con menos de 3 personas en total no hay
-    ni total ni textos.
+    ni total ni textos. Lo mismo por empresa, con el mismo umbral y la misma supresión complementaria: una
+    empresa con menos de 3 personas no se muestra sola; ella y «Otra» van a «Otras empresas».
   - Las listas de E5 y E16 salen sin nombre ni área, en orden alfabético.
   - **Candidatos a referente (E17)**: la única vista con nombres.
-- **En Admin · Personas**: nivel, área y la tarea de E16 de cada persona (como antes la de P10).
+- **En Admin · Personas**: nivel, área (con el texto de «Otra», p. ej. «Otra: Finanzas»), empresa y la tarea de E16 de cada persona.

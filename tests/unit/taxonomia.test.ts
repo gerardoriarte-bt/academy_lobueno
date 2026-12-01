@@ -25,7 +25,7 @@ describe("taxonomía", () => {
   it("tiene los valores v1 de docs/retos-contenido.md", () => {
     expect(CATEGORIAS).toHaveLength(5);
     expect(NIVELES).toEqual([1, 2, 3]);
-    expect(AREAS).toHaveLength(6);
+    expect(AREAS).toEqual(["marketing", "pm", "comunicaciones", "creativos", "legal"]);
   });
 
   it("`todas` aplica a cualquier área", () => {

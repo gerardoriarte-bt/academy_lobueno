@@ -10,7 +10,7 @@ import { marcarPaso } from "../../lib/progress/index.ts";
 import { aMeta } from "../../lib/content/tipos.ts";
 import { getRetos } from "../../lib/content/retos.ts";
 import { cookiesActuales } from "../helpers/next-headers.ts";
-import { cerrarDb, crearEntrada, limpiarBase, personaConSesion, uuid } from "../helpers/db.ts";
+import { cerrarDb, crearEntrada, limpiarBase, personaConSesion, RESPUESTAS_BASE, uuid } from "../helpers/db.ts";
 
 const estado = vi.hoisted(() => ({ token: null as string | null }));
 vi.mock("next/headers", () => {
@@ -242,5 +242,29 @@ describe("I4 · la PÁGINA del reto niega el contenido a quien no lo tiene desbl
       if (antes === undefined) delete process.env.CONTACTO_ACCESO_EMAIL;
       else process.env.CONTACTO_ACCESO_EMAIL = antes;
     }
+  });
+});
+
+describe("Admin · Personas muestra el área y la empresa, con el texto de «Otra» escapado", () => {
+  it("«Otra: Finanzas» y la empresa junto al área", async () => {
+    const base = { E1: "otra", E1_otra: "Finanzas", EMPRESA: "antpack" };
+    await personaConSesion("fin@academia.test", "participante", { respuestas: { ...RESPUESTAS_BASE, ...base } });
+    await personaConSesion("mk@academia.test", "participante", { respuestas: { ...RESPUESTAS_BASE, EMPRESA: "otra", EMPRESA_otra: "Estudio Sur" } });
+    const filas = await listarPersonas(getRetos().map(aMeta));
+    expect(filas.find((f) => f.email === "fin@academia.test")).toMatchObject({ area: "Otra: Finanzas", empresa: "Antpack" });
+    expect(filas.find((f) => f.email === "mk@academia.test")).toMatchObject({ area: "Marketing", empresa: "Otra: Estudio Sur" });
+  });
+
+  it("el texto se renderiza escapado (nunca como HTML)", async () => {
+    await personaConSesion("xss@academia.test", "participante", {
+      respuestas: { ...RESPUESTAS_BASE, E1: "otra", E1_otra: "<img src=x onerror=alert(1)>" },
+    });
+    const admin = await personaConSesion("ger@academia.test", "superadmin");
+    estado.token = admin.token;
+    cookiesActuales.cookies = { "next-auth.session-token": admin.token };
+    const { default: Pagina } = await import("../../app/admin/personas/page.tsx");
+    const html = renderToStaticMarkup(await Pagina());
+    expect(html).toContain("Otra: &lt;img src=x onerror=alert(1)&gt;");
+    expect(html).not.toContain("<img src=x");
   });
 });

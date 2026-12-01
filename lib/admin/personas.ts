@@ -4,6 +4,7 @@ import { allowlist, events, meTrabe, nivelacionTomas, users } from "../../db/sch
 import { MOTIVO_LABEL, type MotivoMeTrabe } from "../ayuda/motivos.ts";
 import type { RetoMeta } from "../content/tipos.ts";
 import { AREA_LABEL } from "../content/taxonomia.ts";
+import { EMPRESA_LABEL, etiquetaConOtra } from "../nivelacion/cuestionario.ts";
 import { FRASE_NIVEL, areaDeE1 } from "../nivelacion/toma.ts";
 import { pasosEfectivos } from "../progress/caminos.ts";
 import { calcularEstados, cargarDatos, ordenCatalogo, retosDelCatalogo } from "../unlock/index.ts";
@@ -21,6 +22,12 @@ export type FilaMeTrabe = {
   creadoEn: Date;
 };
 
+function etiquetaEmpresa(r: Record<string, unknown>): string | null {
+  const e = r.EMPRESA;
+  if (typeof e !== "string") return null; // tomas de antes de la v3 no tienen empresa
+  return e === "otra" ? etiquetaConOtra("Otra", r.EMPRESA_otra) : (EMPRESA_LABEL[e] ?? null);
+}
+
 export type FilaPersona = {
   email: string;
   /** Nulo si todavía no ha ingresado nunca. */
@@ -28,6 +35,8 @@ export type FilaPersona = {
   nombre: string;
   /** Área de E1 de la toma 1 (texto legible); «Otra» si eligió Otra; nulo si aún no hace la nivelación. */
   area: string | null;
+  /** Empresa del grupo (EMPRESA de la toma 1); «Otra: …» con el texto escrito; nulo si aún no hace la nivelación. */
+  empresa: string | null;
   /** Nivel de la toma 1 en lenguaje humano; nulo si aún no la hace. */
   nivel: string | null;
   /** E16: la tarea que la persona quiere que la IA haga por ella. Solo la ve el superadmin (I3). */
@@ -171,6 +180,7 @@ export async function listarPersonas(
         userId: null,
         nombre,
         area: null,
+        empresa: null,
         nivel: null,
         tarea: null,
         situacion: "sin_ingreso" as const,
@@ -198,7 +208,9 @@ export async function listarPersonas(
       email: b.email,
       userId: b.userId,
       nombre,
-      area: toma ? (areaToma ? AREA_LABEL[areaToma] : "Otra") : null,
+      // «Otra» lleva el texto que escribió la persona («Otra: Finanzas»); no limita nada (D12).
+      area: toma ? (areaToma ? AREA_LABEL[areaToma] : etiquetaConOtra("Otra", toma.respuestas.E1_otra)) : null,
+      empresa: toma ? etiquetaEmpresa(toma.respuestas) : null,
       nivel: toma ? FRASE_NIVEL[toma.nivel as 1 | 2 | 3].titulo : null,
       tarea: typeof e16 === "string" && e16.trim() ? e16 : null,
       situacion: !actual ? (algunoCompletado ? ("termino_lo_disponible" as const) : ("sin_empezar" as const)) : ("en_camino" as const),
