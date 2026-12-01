@@ -126,6 +126,24 @@ export async function puedeAbrir<R extends RetoRef = RetoMeta>(
   return { ok: true, reto, estado: info.estado };
 }
 
+/**
+ * Gate de un reto para una PERSONA concreta. D7 (2026-12-01): el superadmin abre cualquier reto
+ * que exista, también `borrador` (vista previa), sin desbloqueo manual. Un participante pasa por
+ * `puedeAbrir` y sus reglas (I4) sin excepción.
+ */
+export async function puedeAbrirPara<R extends RetoRef = RetoMeta>(
+  usuario: { id: string; rol: string },
+  retoSlug: string,
+  retos: R[] = retosDelCatalogo() as unknown as R[],
+  db: Db = getDb(),
+): Promise<AccesoReto<R>> {
+  if (usuario.rol === "superadmin") {
+    const reto = retos.find((r) => r.slug === retoSlug);
+    return reto ? { ok: true, reto, estado: "disponible" } : { ok: false, motivo: "no_existe" };
+  }
+  return puedeAbrir(usuario.id, retoSlug, retos, db);
+}
+
 export type ResultadoDesbloqueo =
   | { ok: true; yaEstaba: boolean }
   | { ok: false; motivo: "persona_no_existe" | "reto_no_existe" | "reto_no_disponible" };

@@ -1,5 +1,8 @@
 import { correoContacto } from "../contacto.ts";
-import { retosDelCatalogo, puedeAbrir } from "../unlock/index.ts";
+import { puedeAbrirPara } from "../unlock/index.ts";
+import { retosDelCatalogo } from "../unlock/index.ts";
+import { retosVisiblesPara } from "../nivelacion/area.ts";
+import { tieneToma1 } from "../nivelacion/toma.ts";
 import { cookiesDesdeHeader, tokenDeSesionActiva, usuarioDesdeToken, type UsuarioSesion } from "../auth/sesion.ts";
 import type { RetoMeta } from "../content/tipos.ts";
 
@@ -25,7 +28,22 @@ export async function exigirRetoAbierto(
   const usuario = await usuarioDeLaRequest(request);
   if (!usuario) return respuesta({ error: "Necesitas iniciar sesión." }, 401);
 
-  const acceso = await puedeAbrir(usuario.id, slug, retosDelCatalogo());
+  const esSuperadmin = usuario.rol === "superadmin";
+  // I18: sin la toma 1 de la nivelación no hay retos, tampoco por API. D7: el superadmin no pasa por ahí.
+  if (!esSuperadmin && !(await tieneToma1(usuario.id))) {
+    return respuesta(
+      { error: "Antes de empezar, completa la nivelación.", motivo: "sin_nivelacion" },
+      403,
+    );
+  }
+
+  // D8: quien respondió «Otra» solo ve retos `areas: [todas]`; para el resto, el reto «no existe».
+  // D7: el superadmin abre cualquier reto (también borrador); el área y el desbloqueo no lo frenan.
+  const acceso = await puedeAbrirPara(
+    usuario,
+    slug,
+    esSuperadmin ? retosDelCatalogo() : await retosVisiblesPara(usuario.id),
+  );
   if (!acceso.ok) {
     if (acceso.motivo === "no_existe") return respuesta({ error: "Ese reto no existe." }, 404);
     const previo = acceso.previo;

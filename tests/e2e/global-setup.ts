@@ -13,7 +13,7 @@ export default async function globalSetup() {
   const sql = postgres(url, { max: 1, onnotice: () => {} });
   try {
     await migrate(drizzle(sql), { migrationsFolder: "db/migrations" });
-    await sql`truncate table progreso_pasos, entregas, desbloqueos_manuales, me_trabe, events, sessions, accounts, verification_tokens, allowlist, users restart identity cascade`;
+    await sql`truncate table nivelacion_tomas, progreso_pasos, entregas, desbloqueos_manuales, me_trabe, events, sessions, accounts, verification_tokens, allowlist, users restart identity cascade`;
     await sql`insert into allowlist (email, rol) values (${SUPERADMIN}, 'superadmin'), (${PARTICIPANTE}, 'participante')`;
   } finally {
     await sql.end();

@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { evaluarAccesoAdmin } from "@/lib/auth/guard";
 import { respuestaSinPermiso } from "@/lib/auth/pagina-403";
+import { tieneToma1 } from "@/lib/nivelacion/toma";
 import { cookiesDesdeHeader, tokenDeSesionActiva, usuarioDesdeToken } from "@/lib/auth/sesion";
 
 /**
@@ -25,9 +26,17 @@ export async function proxy(request: NextRequest) {
     return respuestaSinPermiso();
   }
 
-  if (!(await usuarioDesdeToken(token))) {
+  const usuario = await usuarioDesdeToken(token);
+  if (!usuario) {
     if (esApi) return Response.json({ error: "Necesitas iniciar sesión." }, { status: 401 });
     return NextResponse.redirect(new URL("/ingresar", request.url));
+  }
+  // I18: sin la toma 1 de la nivelación, inicio, catálogo y retos redirigen con un 307 real. Es la
+  // primera barrera; cada página repite el chequeo (`requireNivelado`) y la API de retos también.
+  // D7: el superadmin no pasa por la nivelación.
+  const esPantallaDeRetos = pathname === "/" || pathname === "/catalogo" || pathname.startsWith("/catalogo/") || pathname.startsWith("/reto/");
+  if (esPantallaDeRetos && usuario.rol !== "superadmin" && !(await tieneToma1(usuario.id))) {
+    return NextResponse.redirect(new URL("/nivelacion", request.url));
   }
   return NextResponse.next();
 }

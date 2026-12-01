@@ -8,11 +8,13 @@ import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { ErrorMessage } from "@/components/ui/error-message";
 import { getGlosario, getReto, getRetos } from "@/lib/content/retos";
 import { aMeta } from "@/lib/content/tipos";
-import { requireUsuario } from "@/lib/auth/dal";
+import { requireNivelado } from "@/lib/auth/dal";
+import { retosParaArea } from "@/lib/nivelacion/area";
+import { areaDe } from "@/lib/nivelacion/toma";
 import { NOMBRE_CONTACTO, correoContacto } from "@/lib/contacto";
 import { entregaVigente } from "@/lib/entregas";
 import { pasosHechos } from "@/lib/progress";
-import { puedeAbrir } from "@/lib/unlock";
+import { puedeAbrirPara } from "@/lib/unlock";
 import { cn } from "@/lib/utils";
 
 export function generateStaticParams() {
@@ -29,12 +31,16 @@ export default async function RetoPage({ params }: PageProps<"/reto/[slug]">) {
   const completo = getReto(slug);
   if (!completo) notFound();
 
-  const usuario = await requireUsuario();
+  // I18: sin la toma 1 de la nivelación no se ve ningún reto (servidor + base).
+  const usuario = await requireNivelado();
   const correo = correoContacto();
-  const retos = getRetos().map(aMeta);
+  // D8: quien respondió «Otra» solo ve retos `areas: [todas]`.
+  const todos = getRetos().map(aMeta);
+  const retos = usuario.rol === "superadmin" ? todos : retosParaArea(todos, await areaDe(usuario.id));
   const reto = aMeta(completo);
+  if (!retos.some((r) => r.id === reto.id)) notFound();
   // I4: el gate se decide AQUÍ, en el servidor, con la base. El candado del catálogo solo lo refleja.
-  const acceso = await puedeAbrir(usuario.id, slug, retos);
+  const acceso = await puedeAbrirPara(usuario, slug, retos);
 
   const migas = [
     { etiqueta: "Inicio", href: "/" },

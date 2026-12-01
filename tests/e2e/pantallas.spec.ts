@@ -138,26 +138,3 @@ test("el reto muestra el contenido real del MDX: Deberías ver, recurso y glosar
   // El paso 3 llega abierto (los pasos 1 y 2 están hechos) y trae su «Deberías ver».
   await expect(page.getByText("El campo «System Message» con tu texto, sin el ejemplo.")).toBeVisible();
 });
-
-test("nivelación: 10 preguntas, Atrás y resultado en lenguaje humano", async ({ page }) => {
-  await page.goto("/nivelacion");
-  await expect(page.getByText("Pregunta 1 de 10")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Siguiente" })).toBeDisabled();
-  for (let i = 1; i <= 10; i++) {
-    await expect(page.getByText(`Pregunta ${i} de 10`)).toBeVisible();
-    const radio = page.getByRole("radio").first();
-    const caja = page.getByRole("checkbox").first();
-    if (await radio.count()) await radio.check({ force: true });
-    else if (await caja.count()) await caja.check({ force: true });
-    else await page.getByLabel(/Tu respuesta/).fill("Responder correos");
-    if (i === 2) {
-      await page.getByRole("button", { name: "Atrás" }).click();
-      await expect(page.getByText("Pregunta 1 de 10")).toBeVisible();
-      await page.getByRole("button", { name: "Siguiente" }).click();
-    }
-    await page.getByRole("button", { name: i === 10 ? "Terminar" : "Siguiente" }).click();
-  }
-  await expect(page.getByRole("heading", { name: "Tu punto de partida" })).toBeVisible();
-  await expect(page.getByText("Estás empezando")).toBeVisible();
-  await expect(page.getByText(/puntaje|\d+ puntos/i)).toHaveCount(0);
-});

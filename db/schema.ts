@@ -237,3 +237,37 @@ export const meTrabe = pgTable(
     index("me_trabe_creado_idx").on(t.creadoEn),
   ],
 );
+
+/**
+ * Tomas de la nivelación (S5, I11, I18). Una fila por `(persona, toma)`; hoy solo existe la toma 1
+ * (línea base). INMUTABLE: la base rechaza UPDATE y DELETE directos (trigger en la migración 0004),
+ * así que ni un bug en la app puede pisar el «antes». Guarda las respuestas CRUDAS y las versiones
+ * del cuestionario y del scoring: el nivel se puede recalcular y el Δ entre tomas se compara con
+ * el mismo `scoring_version`. `nivel`, `uso` y `criterio` son una copia de comodidad.
+ * Un borrador a medias NO es una toma: no se guarda nada hasta que se envía completa.
+ */
+export const nivelacionTomas = pgTable(
+  "nivelacion_tomas",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    toma: integer("toma").notNull(),
+    respuestas: jsonb("respuestas").$type<Record<string, string | string[]>>().notNull(),
+    cuestionarioVersion: text("cuestionario_version").notNull(),
+    scoringVersion: text("scoring_version").notNull(),
+    nivel: integer("nivel").notNull(),
+    uso: integer("uso").notNull(),
+    criterio: integer("criterio").notNull(),
+    /** Área de P1 (clave de `lib/content/taxonomia.ts`); nulo si respondió «Otra» (D8). */
+    area: text("area"),
+    creadaEn: timestamp("creada_en", { mode: "date", withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    // Una sola fila por (persona, toma): dos pestañas o un doble clic dejan UNA toma (I11).
+    unique("nivelacion_tomas_user_toma_unique").on(t.userId, t.toma),
+    check("nivelacion_tomas_toma_valida", sql`${t.toma} between 1 and 3`),
+    check("nivelacion_tomas_nivel_valido", sql`${t.nivel} between 1 and 3`),
+  ],
+);

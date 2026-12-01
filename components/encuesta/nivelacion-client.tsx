@@ -1,80 +1,108 @@
 "use client";
 
-import Link from "next/link";
 import { useRef, useState } from "react";
 import { EncuestaLayout } from "@/components/encuesta/encuesta-layout";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { PREGUNTAS_NIVELACION, type PreguntaNivelacion } from "@/lib/fixtures/nivelacion";
+import { ResultadoNivelacion } from "@/components/encuesta/resultado-nivelacion";
+import { Button } from "@/components/ui/button";
+import { MAX_TEXTO_P10, PREGUNTAS, type PreguntaNivelacion } from "@/lib/nivelacion/cuestionario";
 import { cn } from "@/lib/utils";
 
+type Valores = Record<string, string[]>;
+type Resultado = { titulo: string; frase: string };
+
 /**
- * PLACEHOLDER(S5): el nivel real lo calcula lib/nivelacion/score.ts (función pura,
- * golden set). Aquí el resultado es fijo y no depende de las respuestas.
+ * Una pregunta por pantalla con «Atrás». Las respuestas viven SOLO en esta pantalla hasta el
+ * último paso: un borrador a medias no es una toma y no se guarda nada (I18). El envío es uno
+ * solo, al terminar; el servidor decide el nivel (nunca el cliente).
  */
-const RESULTADO_PLACEHOLDER = {
-  frase: "Estás empezando: arrancamos por lo básico.",
-  primerReto: "Prompts que sirven",
-};
-
-type Respuestas = Record<string, string[]>;
-
-export function NivelacionClient() {
+export function NivelacionClient({ primerReto }: { primerReto: { slug: string; titulo: string } | null }) {
   const [indice, setIndice] = useState(0);
-  const [respuestas, setRespuestas] = useState<Respuestas>({});
-  const [terminada, setTerminada] = useState(false);
+  const [valores, setValores] = useState<Valores>({});
+  const [resultado, setResultado] = useState<Resultado | null>(null);
+  const [enviando, setEnviando] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const foco = useRef<HTMLHeadingElement>(null);
+  // Un doble clic no manda dos veces: el botón se deshabilita y, además, el servidor es idempotente.
+  const enVuelo = useRef(false);
 
-  const total = PREGUNTAS_NIVELACION.length;
-  const pregunta = PREGUNTAS_NIVELACION[indice];
-  const actual = respuestas[pregunta.id] ?? [];
+  const total = PREGUNTAS.length;
+  const pregunta = PREGUNTAS[indice];
+  const actual = valores[pregunta.id] ?? [];
   const contestada = actual.length > 0 && actual.some((x) => x.trim() !== "");
+  const ultima = indice === total - 1;
 
   function moverFoco() {
     requestAnimationFrame(() => foco.current?.focus());
   }
+
+  async function enviar() {
+    if (enVuelo.current) return;
+    enVuelo.current = true;
+    setEnviando(true);
+    setError(null);
+    try {
+      const respuestas: Record<string, string | string[]> = {};
+      for (const p of PREGUNTAS) {
+        const v = valores[p.id] ?? [];
+        if (p.tipo === "multiple") respuestas[p.id] = v;
+        else if (p.tipo === "texto") {
+          if (v[0]?.trim()) respuestas[p.id] = v[0];
+        } else respuestas[p.id] = v[0] ?? "";
+      }
+      const r = await fetch("/api/nivelacion", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ respuestas }),
+      });
+      const cuerpo = (await r.json().catch(() => ({}))) as Partial<Resultado> & { error?: string };
+      if (!r.ok || !cuerpo.titulo || !cuerpo.frase) {
+        setError(cuerpo.error ?? "No pudimos guardar tus respuestas. Inténtalo de nuevo en un momento.");
+        return;
+      }
+      setResultado({ titulo: cuerpo.titulo, frase: cuerpo.frase });
+      moverFoco();
+    } catch {
+      setError("No pudimos guardar tus respuestas. Revisa tu conexión e inténtalo de nuevo.");
+    } finally {
+      enVuelo.current = false;
+      setEnviando(false);
+    }
+  }
+
   function siguiente() {
-    if (indice === total - 1) setTerminada(true);
-    else setIndice(indice + 1);
-    moverFoco();
+    if (ultima) void enviar();
+    else {
+      setIndice(indice + 1);
+      moverFoco();
+    }
   }
   function atras() {
+    setError(null);
     setIndice(Math.max(0, indice - 1));
     moverFoco();
   }
 
-  if (terminada) {
-    return (
-      <div className="mx-auto max-w-[640px] rounded-block border border-neutral-200 bg-neutral-0 p-5 sm:p-8">
-        <h2 ref={foco} tabIndex={-1} className="text-3xl font-bold">
-          Tu punto de partida
-        </h2>
-        <p className="mt-3 text-xl text-neutral-900">{RESULTADO_PLACEHOLDER.frase}</p>
-        <p className="mt-3 text-neutral-700">
-          Te recomendamos empezar por «{RESULTADO_PLACEHOLDER.primerReto}». Son 30 minutos y no necesitas
-          saber nada antes.
-        </p>
-        <p className="mt-3 rounded-input bg-neutral-100 p-3 text-sm text-neutral-700">
-          Vista previa: este resultado es de ejemplo y todavía no depende de tus respuestas.
-        </p>
-        <Link href="/" className={cn(buttonVariants({ variant: "primary" }), "mt-6")}>
-          Ir al inicio
-        </Link>
-      </div>
-    );
+  if (resultado) {
+    return <ResultadoNivelacion titulo={resultado.titulo} frase={resultado.frase} primerReto={primerReto} refTitulo={foco} />;
   }
 
   return (
-    <EncuestaLayout indice={indice} total={total} onAtras={atras}>
+    <EncuestaLayout indice={indice} total={total} onAtras={atras} atrasDeshabilitado={enviando}>
       <Pregunta
         key={pregunta.id}
         pregunta={pregunta}
         valor={actual}
-        onCambio={(v) => setRespuestas((r) => ({ ...r, [pregunta.id]: v }))}
+        onCambio={(v) => setValores((r) => ({ ...r, [pregunta.id]: v }))}
         refTitulo={foco}
       />
+      {error && (
+        <p role="alert" className="mt-4 rounded-input border border-error bg-neutral-0 p-3 text-error">
+          {error}
+        </p>
+      )}
       <div className="mt-6">
-        <Button variant="primary" disabled={!contestada && !pregunta.opcional} onClick={siguiente}>
-          {indice === total - 1 ? "Terminar" : contestada || !pregunta.opcional ? "Siguiente" : "Omitir"}
+        <Button variant="primary" disabled={(!contestada && !pregunta.opcional) || enviando} onClick={siguiente}>
+          {enviando ? "Guardando…" : ultima ? "Terminar" : contestada || !pregunta.opcional ? "Siguiente" : "Omitir"}
         </Button>
       </div>
     </EncuestaLayout>
@@ -109,6 +137,7 @@ function Pregunta({
         <textarea
           id={textoId}
           rows={5}
+          maxLength={MAX_TEXTO_P10}
           value={valor[0] ?? ""}
           onChange={(e) => onCambio([e.target.value])}
           className="w-full rounded-input border border-neutral-300 bg-neutral-0 p-3 text-neutral-900"
@@ -123,12 +152,17 @@ function Pregunta({
     <fieldset>
       <legend className="w-full">{encabezado}</legend>
       {multiple && <p className="mt-2 text-sm text-neutral-700">Puedes marcar varias o ninguna.</p>}
+      {escala && pregunta.escala && (
+        <p className="mt-2 text-sm text-neutral-700">
+          Elige de 1 ({pregunta.escala.min.toLowerCase()}) a 5 ({pregunta.escala.max.toLowerCase()}).
+        </p>
+      )}
       <div className={cn("mt-4 gap-2", escala ? "grid grid-cols-5" : "grid")}>
         {pregunta.opciones?.map((op) => {
-          const marcada = valor.includes(op);
+          const marcada = valor.includes(op.id);
           return (
             <label
-              key={op}
+              key={op.id}
               className={cn(
                 "flex min-h-12 cursor-pointer items-center gap-3 rounded-input border px-4 py-2 transition-colors duration-150 ease-out has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent-600",
                 escala && "justify-center",
@@ -138,21 +172,21 @@ function Pregunta({
               <input
                 type={multiple ? "checkbox" : "radio"}
                 name={pregunta.id}
-                value={op}
+                value={op.id}
                 checked={marcada}
                 onChange={(e) => {
-                  if (multiple) onCambio(e.target.checked ? [...valor, op] : valor.filter((x) => x !== op));
-                  else onCambio([op]);
+                  if (multiple) onCambio(e.target.checked ? [...valor, op.id] : valor.filter((x) => x !== op.id));
+                  else onCambio([op.id]);
                 }}
                 className={cn("size-5 accent-neutral-900", escala && "sr-only")}
               />
-              <span className={cn(escala && "font-semibold tabular")}>{op}</span>
+              <span className={cn(escala && "font-semibold tabular")}>{op.texto}</span>
             </label>
           );
         })}
       </div>
       {escala && pregunta.escala && (
-        <div className="mt-2 flex justify-between text-sm text-neutral-700">
+        <div className="mt-2 flex justify-between text-sm text-neutral-700" aria-hidden="true">
           <span>1 · {pregunta.escala.min}</span>
           <span>5 · {pregunta.escala.max}</span>
         </div>

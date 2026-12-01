@@ -2,6 +2,7 @@ import { and, count, eq } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { getDb } from "../../db/index.ts";
 import { entregas, events, meTrabe, progresoPasos } from "../../db/schema.ts";
+import { getRetos } from "../../lib/content/retos.ts";
 import { cerrarDb, limpiarBase, personaConSesion, uuid } from "../helpers/db.ts";
 
 // Contenido REAL: reto 1 (texto, abierto), reto 2 (imagen, se abre al entregar el 1), reto 3 (borrador).
@@ -69,16 +70,31 @@ describe("I4 · un reto bloqueado no se puede usar por API (403 real, desde el s
   }
 
   for (const [nombre, pedir] of casos) {
-    it(`${nombre}: el superadmin SIN desbloqueo manual también recibe 403 (D7: sin bypass)`, async () => {
-      const admin = await personaConSesion("ger@academia.test", "superadmin");
+    it(`${nombre}: el superadmin SIN desbloqueo manual NO recibe 403 (D7: ve y gestiona todo)`, async () => {
+      // Sin toma 1 y sin desbloqueo: el superadmin pasa igual.
+      const admin = await personaConSesion("ger@academia.test", "superadmin", { nivelar: false });
       const r = await pedir(admin);
-      expect(r.status).toBe(403);
-      expect(await r.json()).toMatchObject({ motivo: "bloqueado" });
-      expect(await getDb().select().from(progresoPasos)).toHaveLength(0);
-      expect(await getDb().select().from(entregas)).toHaveLength(0);
-      expect(await getDb().select().from(meTrabe)).toHaveLength(0);
+      expect([401, 403, 404]).not.toContain(r.status);
+      // Un participante en las mismas condiciones SIGUE bloqueado (mata «bypass para todos los roles»).
+      const ana = await personaConSesion("ana@academia.test");
+      const rp = await pedir(ana);
+      expect(rp.status).toBe(403);
+      expect(await rp.json()).toMatchObject({ motivo: "bloqueado" });
     });
   }
+
+  it("D7: el superadmin marca un paso de un reto bloqueado y de uno en borrador; un participante no", async () => {
+    const admin = await personaConSesion("ger@academia.test", "superadmin", { nivelar: false });
+    const ana = await personaConSesion("ana@academia.test");
+    const paso3 = getRetos().find((r) => r.slug === R3)!.pasos[0].id;
+    expect((await marcar(admin, R2, PASO_R2)).status).toBe(200);
+    expect((await marcar(admin, R3, paso3)).status).toBe(200);
+    expect((await marcar(admin, "no-existe", "x")).status).toBe(404);
+    expect(await getDb().select().from(progresoPasos)).toHaveLength(2);
+    expect((await marcar(ana, R2, PASO_R2)).status).toBe(403);
+    expect((await marcar(ana, R3, paso3)).status).toBe(403);
+    expect(await getDb().select().from(progresoPasos)).toHaveLength(2);
+  });
 
   it("un reto en borrador (Próximamente) también da 403; uno inexistente, 404", async () => {
     const p = await personaConSesion("ana@academia.test");

@@ -1,0 +1,663 @@
+{
+  "_nota": "Golden set de docs/nivelacion.md §5. nivelEsperado, uso y criterio están escritos a mano desde las reglas, no calculados por el código. Si cambias un umbral, cambia este archivo y SCORING_VERSION en el mismo commit.",
+  "scoringVersion": "1",
+  "casos": [
+    {
+      "nombre": "todo en cero",
+      "respuestas": {
+        "P1": "marketing",
+        "P2": "nunca",
+        "P3": [],
+        "P4": "tal-cual",
+        "P5": "no",
+        "P6": "no-se-que-es",
+        "P7": "envio",
+        "P8": "3",
+        "P9": "no-se-empezar"
+      },
+      "uso": 0,
+      "criterio": 0,
+      "nivelEsperado": 1
+    },
+    {
+      "nombre": "uso 4 (borde alto del nivel 1)",
+      "respuestas": {
+        "P1": "marketing",
+        "P2": "mensual",
+        "P3": [
+          "redactar"
+        ],
+        "P4": "tal-cual",
+        "P5": "una-vez",
+        "P6": "no-se-que-es",
+        "P7": "envio",
+        "P8": "3",
+        "P9": "no-se-empezar"
+      },
+      "uso": 4,
+      "criterio": 0,
+      "nivelEsperado": 1
+    },
+    {
+      "nombre": "uso 5 (borde bajo del nivel 2)",
+      "respuestas": {
+        "P1": "marketing",
+        "P2": "mensual",
+        "P3": [
+          "redactar",
+          "resumir"
+        ],
+        "P4": "tal-cual",
+        "P5": "una-vez",
+        "P6": "sabe-pero-no",
+        "P7": "envio",
+        "P8": "3",
+        "P9": "no-se-empezar"
+      },
+      "uso": 5,
+      "criterio": 0,
+      "nivelEsperado": 2
+    },
+    {
+      "nombre": "uso 4 con criterio máximo: no sube de nivel 1",
+      "respuestas": {
+        "P1": "marketing",
+        "P2": "alguna-vez",
+        "P3": [
+          "redactar",
+          "resumir",
+          "ideas"
+        ],
+        "P4": "justifica-y-verifico",
+        "P5": "no",
+        "P6": "sabe-pero-no",
+        "P7": "cita-y-verifico",
+        "P8": "3",
+        "P9": "no-se-empezar"
+      },
+      "uso": 4,
+      "criterio": 6,
+      "nivelEsperado": 1
+    },
+    {
+      "nombre": "uso 8 con criterio máximo: sigue en 2",
+      "respuestas": {
+        "P1": "marketing",
+        "P2": "diario",
+        "P3": [
+          "redactar",
+          "resumir",
+          "ideas",
+          "datos",
+          "imagenes"
+        ],
+        "P4": "justifica-y-verifico",
+        "P5": "una-vez",
+        "P6": "no-se-que-es",
+        "P7": "cita-y-verifico",
+        "P8": "3",
+        "P9": "no-se-empezar"
+      },
+      "uso": 8,
+      "criterio": 6,
+      "nivelEsperado": 2
+    },
+    {
+      "nombre": "uso 9 con criterio 4: nivel 3",
+      "respuestas": {
+        "P1": "marketing",
+        "P2": "diario",
+        "P3": [
+          "redactar",
+          "resumir",
+          "ideas",
+          "datos",
+          "imagenes"
+        ],
+        "P4": "verifico",
+        "P5": "seguido",
+        "P6": "no-se-que-es",
+        "P7": "reviso-puntos",
+        "P8": "3",
+        "P9": "no-se-empezar"
+      },
+      "uso": 9,
+      "criterio": 4,
+      "nivelEsperado": 3
+    },
+    {
+      "nombre": "uso 9 con criterio 3: nivel 2",
+      "respuestas": {
+        "P1": "marketing",
+        "P2": "diario",
+        "P3": [
+          "redactar",
+          "resumir",
+          "ideas",
+          "datos",
+          "imagenes"
+        ],
+        "P4": "verifico",
+        "P5": "seguido",
+        "P6": "no-se-que-es",
+        "P7": "reescribo",
+        "P8": "3",
+        "P9": "no-se-empezar"
+      },
+      "uso": 9,
+      "criterio": 3,
+      "nivelEsperado": 2
+    },
+    {
+      "nombre": "uso 12 con criterio 3: nivel 2",
+      "respuestas": {
+        "P1": "marketing",
+        "P2": "diario",
+        "P3": [
+          "redactar",
+          "resumir",
+          "ideas",
+          "datos",
+          "imagenes",
+          "automatizar",
+          "programar"
+        ],
+        "P4": "justifica-y-verifico",
+        "P5": "seguido",
+        "P6": "propias",
+        "P7": "envio",
+        "P8": "3",
+        "P9": "no-se-empezar"
+      },
+      "uso": 12,
+      "criterio": 3,
+      "nivelEsperado": 2
+    },
+    {
+      "nombre": "uso 12 con criterio 6: nivel 3",
+      "respuestas": {
+        "P1": "marketing",
+        "P2": "diario",
+        "P3": [
+          "redactar",
+          "resumir",
+          "ideas",
+          "datos",
+          "imagenes",
+          "automatizar",
+          "programar"
+        ],
+        "P4": "justifica-y-verifico",
+        "P5": "seguido",
+        "P6": "propias",
+        "P7": "cita-y-verifico",
+        "P8": "3",
+        "P9": "no-se-empezar"
+      },
+      "uso": 12,
+      "criterio": 6,
+      "nivelEsperado": 3
+    },
+    {
+      "nombre": "uso 12 sin criterio (perfil riesgoso): nivel 2",
+      "respuestas": {
+        "P1": "marketing",
+        "P2": "diario",
+        "P3": [
+          "redactar",
+          "resumir",
+          "ideas",
+          "datos",
+          "imagenes",
+          "automatizar",
+          "programar"
+        ],
+        "P4": "tal-cual",
+        "P5": "seguido",
+        "P6": "propias",
+        "P7": "envio",
+        "P8": "3",
+        "P9": "no-se-empezar"
+      },
+      "uso": 12,
+      "criterio": 0,
+      "nivelEsperado": 2
+    },
+    {
+      "nombre": "uso 10 con criterio 4",
+      "respuestas": {
+        "P1": "marketing",
+        "P2": "diario",
+        "P3": [
+          "redactar",
+          "resumir",
+          "ideas",
+          "datos",
+          "imagenes",
+          "automatizar",
+          "programar"
+        ],
+        "P4": "justifica-y-verifico",
+        "P5": "seguido",
+        "P6": "sabe-pero-no",
+        "P7": "reescribo",
+        "P8": "3",
+        "P9": "no-se-empezar"
+      },
+      "uso": 10,
+      "criterio": 4,
+      "nivelEsperado": 3
+    },
+    {
+      "nombre": "uso 10 con criterio 5",
+      "respuestas": {
+        "P1": "marketing",
+        "P2": "diario",
+        "P3": [
+          "redactar",
+          "resumir",
+          "ideas",
+          "datos",
+          "imagenes",
+          "automatizar",
+          "programar"
+        ],
+        "P4": "justifica-y-verifico",
+        "P5": "seguido",
+        "P6": "sabe-pero-no",
+        "P7": "reviso-puntos",
+        "P8": "3",
+        "P9": "no-se-empezar"
+      },
+      "uso": 10,
+      "criterio": 5,
+      "nivelEsperado": 3
+    },
+    {
+      "nombre": "uso 9 con criterio 2",
+      "respuestas": {
+        "P1": "marketing",
+        "P2": "diario",
+        "P3": [
+          "redactar",
+          "resumir",
+          "ideas",
+          "datos",
+          "imagenes"
+        ],
+        "P4": "corrijo",
+        "P5": "seguido",
+        "P6": "no-se-que-es",
+        "P7": "reescribo",
+        "P8": "3",
+        "P9": "no-se-empezar"
+      },
+      "uso": 9,
+      "criterio": 2,
+      "nivelEsperado": 2
+    },
+    {
+      "nombre": "uso 8 con criterio 4: el criterio no basta",
+      "respuestas": {
+        "P1": "marketing",
+        "P2": "semanal",
+        "P3": [
+          "redactar",
+          "resumir",
+          "ideas",
+          "datos",
+          "imagenes",
+          "automatizar",
+          "programar"
+        ],
+        "P4": "verifico",
+        "P5": "seguido",
+        "P6": "no-se-que-es",
+        "P7": "reviso-puntos",
+        "P8": "3",
+        "P9": "no-se-empezar"
+      },
+      "uso": 8,
+      "criterio": 4,
+      "nivelEsperado": 2
+    },
+    {
+      "nombre": "P3 vacía con uso 9 y criterio 4",
+      "respuestas": {
+        "P1": "marketing",
+        "P2": "diario",
+        "P3": [],
+        "P4": "verifico",
+        "P5": "seguido",
+        "P6": "propias",
+        "P7": "reviso-puntos",
+        "P8": "3",
+        "P9": "no-se-empezar"
+      },
+      "uso": 9,
+      "criterio": 4,
+      "nivelEsperado": 3
+    },
+    {
+      "nombre": "P3 con las 7 opciones y el resto en cero",
+      "respuestas": {
+        "P1": "marketing",
+        "P2": "nunca",
+        "P3": [
+          "redactar",
+          "resumir",
+          "ideas",
+          "datos",
+          "imagenes",
+          "automatizar",
+          "programar"
+        ],
+        "P4": "tal-cual",
+        "P5": "no",
+        "P6": "no-se-que-es",
+        "P7": "envio",
+        "P8": "3",
+        "P9": "no-se-empezar"
+      },
+      "uso": 3,
+      "criterio": 0,
+      "nivelEsperado": 1
+    },
+    {
+      "nombre": "P3 con 1 opción (amplitud 1)",
+      "respuestas": {
+        "P1": "marketing",
+        "P2": "nunca",
+        "P3": [
+          "redactar"
+        ],
+        "P4": "tal-cual",
+        "P5": "seguido",
+        "P6": "sabe-pero-no",
+        "P7": "envio",
+        "P8": "3",
+        "P9": "no-se-empezar"
+      },
+      "uso": 4,
+      "criterio": 0,
+      "nivelEsperado": 1
+    },
+    {
+      "nombre": "P3 con 2 opciones (amplitud 1, borde)",
+      "respuestas": {
+        "P1": "marketing",
+        "P2": "mensual",
+        "P3": [
+          "redactar",
+          "resumir"
+        ],
+        "P4": "tal-cual",
+        "P5": "una-vez",
+        "P6": "tutorial",
+        "P7": "envio",
+        "P8": "3",
+        "P9": "no-se-empezar"
+      },
+      "uso": 6,
+      "criterio": 0,
+      "nivelEsperado": 2
+    },
+    {
+      "nombre": "P3 con 3 opciones (amplitud 2, borde)",
+      "respuestas": {
+        "P1": "marketing",
+        "P2": "nunca",
+        "P3": [
+          "redactar",
+          "resumir",
+          "ideas"
+        ],
+        "P4": "tal-cual",
+        "P5": "una-vez",
+        "P6": "sabe-pero-no",
+        "P7": "envio",
+        "P8": "3",
+        "P9": "no-se-empezar"
+      },
+      "uso": 4,
+      "criterio": 0,
+      "nivelEsperado": 1
+    },
+    {
+      "nombre": "P3 con 4 opciones (amplitud 2)",
+      "respuestas": {
+        "P1": "marketing",
+        "P2": "nunca",
+        "P3": [
+          "redactar",
+          "resumir",
+          "ideas",
+          "datos"
+        ],
+        "P4": "tal-cual",
+        "P5": "una-vez",
+        "P6": "sabe-pero-no",
+        "P7": "envio",
+        "P8": "3",
+        "P9": "no-se-empezar"
+      },
+      "uso": 4,
+      "criterio": 0,
+      "nivelEsperado": 1
+    },
+    {
+      "nombre": "P3 con 5 opciones (amplitud 3, borde): cruza a nivel 2",
+      "respuestas": {
+        "P1": "marketing",
+        "P2": "nunca",
+        "P3": [
+          "redactar",
+          "resumir",
+          "ideas",
+          "datos",
+          "imagenes"
+        ],
+        "P4": "tal-cual",
+        "P5": "una-vez",
+        "P6": "sabe-pero-no",
+        "P7": "envio",
+        "P8": "3",
+        "P9": "no-se-empezar"
+      },
+      "uso": 5,
+      "criterio": 0,
+      "nivelEsperado": 2
+    },
+    {
+      "nombre": "solo P2 alto",
+      "respuestas": {
+        "P1": "marketing",
+        "P2": "diario",
+        "P3": [],
+        "P4": "tal-cual",
+        "P5": "no",
+        "P6": "no-se-que-es",
+        "P7": "envio",
+        "P8": "3",
+        "P9": "no-se-empezar"
+      },
+      "uso": 4,
+      "criterio": 0,
+      "nivelEsperado": 1
+    },
+    {
+      "nombre": "solo P6 alto",
+      "respuestas": {
+        "P1": "marketing",
+        "P2": "nunca",
+        "P3": [],
+        "P4": "tal-cual",
+        "P5": "no",
+        "P6": "propias",
+        "P7": "envio",
+        "P8": "3",
+        "P9": "no-se-empezar"
+      },
+      "uso": 3,
+      "criterio": 0,
+      "nivelEsperado": 1
+    },
+    {
+      "nombre": "intermedio parejo",
+      "respuestas": {
+        "P1": "marketing",
+        "P2": "semanal",
+        "P3": [
+          "redactar",
+          "resumir"
+        ],
+        "P4": "verifico",
+        "P5": "una-vez",
+        "P6": "tutorial",
+        "P7": "reescribo",
+        "P8": "3",
+        "P9": "no-se-empezar"
+      },
+      "uso": 7,
+      "criterio": 3,
+      "nivelEsperado": 2
+    },
+    {
+      "nombre": "uso 8 con criterio 6",
+      "respuestas": {
+        "P1": "marketing",
+        "P2": "semanal",
+        "P3": [
+          "redactar",
+          "resumir",
+          "ideas"
+        ],
+        "P4": "justifica-y-verifico",
+        "P5": "seguido",
+        "P6": "sabe-pero-no",
+        "P7": "cita-y-verifico",
+        "P8": "3",
+        "P9": "no-se-empezar"
+      },
+      "uso": 8,
+      "criterio": 6,
+      "nivelEsperado": 2
+    },
+    {
+      "nombre": "uso 9 mezclado con criterio 4",
+      "respuestas": {
+        "P1": "marketing",
+        "P2": "mensual",
+        "P3": [
+          "redactar",
+          "resumir",
+          "ideas",
+          "datos",
+          "imagenes",
+          "automatizar",
+          "programar"
+        ],
+        "P4": "justifica-y-verifico",
+        "P5": "seguido",
+        "P6": "tutorial",
+        "P7": "reescribo",
+        "P8": "3",
+        "P9": "no-se-empezar"
+      },
+      "uso": 9,
+      "criterio": 4,
+      "nivelEsperado": 3
+    },
+    {
+      "nombre": "uso 11 con criterio 3",
+      "respuestas": {
+        "P1": "marketing",
+        "P2": "diario",
+        "P3": [
+          "redactar",
+          "resumir",
+          "ideas",
+          "datos",
+          "imagenes"
+        ],
+        "P4": "verifico",
+        "P5": "seguido",
+        "P6": "tutorial",
+        "P7": "reescribo",
+        "P8": "3",
+        "P9": "no-se-empezar"
+      },
+      "uso": 11,
+      "criterio": 3,
+      "nivelEsperado": 2
+    },
+    {
+      "nombre": "uso 5 con criterio 6",
+      "respuestas": {
+        "P1": "marketing",
+        "P2": "mensual",
+        "P3": [
+          "redactar",
+          "resumir",
+          "ideas"
+        ],
+        "P4": "justifica-y-verifico",
+        "P5": "una-vez",
+        "P6": "no-se-que-es",
+        "P7": "cita-y-verifico",
+        "P8": "3",
+        "P9": "no-se-empezar"
+      },
+      "uso": 5,
+      "criterio": 6,
+      "nivelEsperado": 2
+    },
+    {
+      "nombre": "P3 con opciones repetidas cuenta cada opción una vez",
+      "respuestas": {
+        "P1": "marketing",
+        "P2": "diario",
+        "P3": [
+          "redactar",
+          "redactar",
+          "resumir",
+          "resumir",
+          "redactar"
+        ],
+        "P4": "verifico",
+        "P5": "seguido",
+        "P6": "sabe-pero-no",
+        "P7": "reviso-puntos",
+        "P8": "3",
+        "P9": "no-se-empezar"
+      },
+      "uso": 8,
+      "criterio": 4,
+      "nivelEsperado": 2
+    },
+    {
+      "nombre": "mismo caso que «uso 9 con criterio 4» con claves y P3 en otro orden y respuestas que no puntúan distintas",
+      "respuestas": {
+        "P10": "Resumir actas de reunión",
+        "P9": "nada",
+        "P8": "1",
+        "P7": "reviso-puntos",
+        "P6": "no-se-que-es",
+        "P5": "seguido",
+        "P4": "verifico",
+        "P3": [
+          "imagenes",
+          "datos",
+          "ideas",
+          "resumir",
+          "redactar"
+        ],
+        "P2": "diario",
+        "P1": "legal"
+      },
+      "uso": 9,
+      "criterio": 4,
+      "nivelEsperado": 3
+    }
+  ]
+}

@@ -21,7 +21,9 @@ import { RUTAS_PREVIEW } from "@/lib/content/rutas-preview";
 import { EstadoBadge } from "@/components/retos/estado-badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
-import { requireUsuario } from "@/lib/auth/dal";
+import { requireNivelado } from "@/lib/auth/dal";
+import { retosParaArea } from "@/lib/nivelacion/area";
+import { areaDe } from "@/lib/nivelacion/toma";
 import { estadosDe } from "@/lib/unlock";
 import type { EstadoReto } from "@/lib/unlock/tipos";
 import { cn } from "@/lib/utils";
@@ -51,8 +53,11 @@ const COMO_FUNCIONA: { icono: LucideIcon; titulo: string; texto: string }[] = [
 ];
 
 export default async function InicioPage() {
-  const usuario = await requireUsuario();
-  const retos = getRetos().map(aMeta);
+  // I18: sin la toma 1 de la nivelación no hay inicio (servidor + base). D8: «Otra» ve solo `todas`.
+  const usuario = await requireNivelado();
+  const todos = getRetos().map(aMeta);
+  // D7: el superadmin ve todo, sin filtro de área.
+  const retos = usuario.rol === "superadmin" ? todos : retosParaArea(todos, await areaDe(usuario.id));
   const { estados, datos } = await estadosDe(usuario.id, retos);
   const estadoDe = (id: string) => estados.get(id)!.estado;
 
