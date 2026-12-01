@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { getDb } from "../../db/index.ts";
-import { desbloqueosManuales, events } from "../../db/schema.ts";
+import { desbloqueosManuales, events, users } from "../../db/schema.ts";
 import { listarMeTrabe, listarPersonas } from "../../lib/admin/personas.ts";
 import { registrarMeTrabe } from "../../lib/ayuda/index.ts";
 import { enviarEntrega } from "../../lib/entregas/index.ts";
@@ -63,6 +63,16 @@ describe("I21 · «Me trabé» aparece en Personas con persona, reto, paso, moti
     for (const f of filas) expect(f.userId).toBeTruthy();
   });
 
+  it("una persona sin nombre guardado también aparece (con su email): ningún «Me trabé» se filtra", async () => {
+    const ana = await personaConSesion("ana@academia.test");
+    await getDb().update(users).set({ name: null }).where(eq(users.id, ana.userId));
+    await registrarMeTrabe({ userId: ana.userId, reto: R1, pasoId: R1.pasos[0].id, motivo: "otro", intento: uuid() });
+    const filas = await listarMeTrabe();
+    expect(filas).toHaveLength(1);
+    expect(filas[0].persona).toBe("ana@academia.test");
+    expect((await listarPersonas())[0].ultimoMeTrabe).not.toBeNull();
+  });
+
   it("la página de Personas lo muestra en el HTML (persona, reto, paso, motivo) y en la fila de la persona", async () => {
     const admin = await personaConSesion("ger@academia.test", "superadmin");
     const ana = await personaConSesion("ana@academia.test");
@@ -76,6 +86,11 @@ describe("I21 · «Me trabé» aparece en Personas con persona, reto, paso, moti
     expect(html).toContain(`${R1.orden} · ${R1.titulo}`);
     expect(html).toContain(R1.pasos[1].titulo);
     expect(html).toContain("No encuentro el botón");
+    // En la fila de la persona (columna «Último «Me trabé»») ...
+    expect(html).toContain(`Hoy · ${R1.pasos[1].titulo} · «No encuentro el botón»`);
+    // ... y en la lista de «Me trabé» recientes, con la hora.
+    expect(html).toContain(`Paso: ${R1.pasos[1].titulo} · «No encuentro el botón»`);
+    expect(html).toContain("(hora de Bogotá)");
     // Paso actual: el primero sin hacer (el 2.º).
     expect(html).toContain(`Paso 2 de ${R1.pasos.length}`);
     // El superadmin no aparece como persona (D7).

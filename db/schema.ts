@@ -216,7 +216,7 @@ export const meTrabe = pgTable(
   (t) => [
     check(
       "me_trabe_motivo_valido",
-      sql`${t.motivo} in (${sql.join(MOTIVOS_ME_TRABE.map((m) => sql`${m}`), sql`, `)})`,
+      sql`${t.motivo} in (${sql.raw(MOTIVOS_ME_TRABE.map((m) => `'${m}'`).join(", "))})`,
     ),
     index("me_trabe_creado_idx").on(t.creadoEn),
   ],
