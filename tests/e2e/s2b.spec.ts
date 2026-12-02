@@ -106,7 +106,8 @@ test("un <Media> que todavía no existe se muestra como texto (Ger ve el reto pe
 test("el inicio lista las rutas de content/rutas.yml con su conteo real", async ({ page, context }) => {
   await nuevoParticipante(context, emailUnico("s2b-ini").split("@")[0]);
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 3, name: "Ruta de prueba" })).toBeVisible();
+  // Las rutas aparecen en el paso 2 del mapa animado del inicio.
+  await expect(page.getByText("Ruta de prueba")).toBeVisible();
   await expect(page.getByText(/1 reto · Nivel 3/)).toBeVisible();
   await sinViolaciones(page);
 });
