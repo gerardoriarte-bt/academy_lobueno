@@ -41,8 +41,8 @@ export default async function RetosAdminPage() {
           bloqueados. {pendientes} de {filas.length} siguen pendientes de verificar.
         </p>
         <p className="mt-2 max-w-[70ch] text-sm text-neutral-700">
-          Para publicar uno: hazlo completo con tu cuenta de trabajo, resuelve sus marcas «VERIFICAR» del archivo
-          y cambia <code className="rounded-input bg-neutral-100 px-1">verificado: pendiente</code> por la fecha.
+          Para publicar uno: hazlo completo con tu cuenta de trabajo revisando su lista «Qué verificar» y pásale a
+          Claude lo que encontraste. Él corrige el reto, quita las marcas y lo marca como verificado.
         </p>
       </header>
 
@@ -74,6 +74,24 @@ export default async function RetosAdminPage() {
                     <Icon as={Eye} size={16} />
                     Revisar<span className="sr-only"> {f.titulo}</span>
                   </Link>
+                  {f.itemsVerificar.length > 0 && (
+                    <details className="w-full border-t border-neutral-200 pt-2">
+                      <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-semibold text-neutral-900">
+                        Qué verificar ({f.itemsVerificar.length})
+                      </summary>
+                      <ul className="mt-1 space-y-2 pb-1">
+                        {f.itemsVerificar.map((it, i) => (
+                          <li key={i} className="flex gap-3 text-sm">
+                            <span aria-hidden="true" className="mt-0.5 inline-block size-4 shrink-0 border-2 border-neutral-900" />
+                            <span>
+                              <span className="font-semibold text-neutral-900">{it.donde}:</span>{" "}
+                              <span className="text-neutral-700">{it.texto}</span>
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    </details>
+                  )}
                 </li>
               ))}
           </ul>

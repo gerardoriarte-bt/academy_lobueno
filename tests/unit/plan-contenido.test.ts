@@ -106,3 +106,28 @@ describe("plan.yml", () => {
     expect(cargarContenido(dir, PUBLIC).avisos.filter((a) => a.archivo === "plan.yml")).toEqual([]);
   });
 });
+
+describe("Admin · Retos: lista «Qué verificar»", () => {
+  it("extrae los VERIFICAR del cuerpo (con su paso) y del frontmatter", async () => {
+    const { extraerVerificar } = await import("@/lib/admin/retos");
+    const mdx = [
+      "---",
+      "id: x",
+      "url: https://ejemplo.invalid   # VERIFICAR: que abra en español",
+      "---",
+      "{/* VERIFICAR al grabar los videos: nombre del botón */}",
+      '<Paso id="uno" titulo="Crea el cuaderno">',
+      "  Toca «Crear». {/* VERIFICAR: nombre en español */}",
+      "</Paso>",
+    ].join("\n");
+    expect(extraerVerificar(mdx)).toEqual([
+      { donde: "Datos del reto", texto: "que abra en español" },
+      { donde: "General", texto: "nombre del botón" },
+      { donde: "Crea el cuaderno", texto: "nombre en español" },
+    ]);
+  });
+  it("un reto verificado no tiene nada que verificar", async () => {
+    const { extraerVerificar } = await import("@/lib/admin/retos");
+    expect(extraerVerificar("---\nid: x\n---\n<Paso id=\"a\" titulo=\"A\">Hola</Paso>")).toEqual([]);
+  });
+});

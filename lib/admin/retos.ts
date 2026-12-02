@@ -15,18 +15,45 @@ export type FilaRetoAdmin = {
   caminos: string[];
   /** Comentarios `VERIFICAR` que quedan en el MDX: lo que falta confirmar en una cuenta real. */
   porVerificar: number;
+  /** El detalle de cada `VERIFICAR`: dónde está (paso o «General») y qué hay que confirmar. */
+  itemsVerificar: ItemVerificar[];
   archivo: string;
 };
 
+export type ItemVerificar = { donde: string; texto: string };
+
+/**
+ * Lista de lo que falta confirmar en un reto, leída del MDX: comentarios `{/* VERIFICAR … *\/}` del cuerpo
+ * y `# VERIFICAR …` del frontmatter. `donde` es el título del paso que lo contiene, o «General».
+ */
+export function extraerVerificar(texto: string): ItemVerificar[] {
+  const items: ItemVerificar[] = [];
+  const fin = texto.indexOf("\n---", 4);
+  const frontmatter = fin > 0 ? texto.slice(0, fin) : "";
+  for (const m of frontmatter.matchAll(/#\s*VERIFICAR[:\s]*([^\n]*)/g)) {
+    items.push({ donde: "Datos del reto", texto: limpiar(m[1]) });
+  }
+  const cuerpo = fin > 0 ? texto.slice(fin) : texto;
+  for (const m of cuerpo.matchAll(/\{\/\*\s*VERIFICAR[:\s]*([\s\S]*?)\*\/\}/g)) {
+    const antes = cuerpo.slice(0, m.index);
+    const abierto = antes.lastIndexOf("<Paso ") > antes.lastIndexOf("</Paso>");
+    const titulo = abierto ? /<Paso [^>]*titulo="([^"]*)"/.exec(antes.slice(antes.lastIndexOf("<Paso ")))?.[1] : undefined;
+    items.push({ donde: titulo ?? "General", texto: limpiar(m[1]) });
+  }
+  return items;
+}
+
+const limpiar = (t: string) => t.replace(/\s+/g, " ").trim().replace(/^al grabar( los videos)?:\s*/i, "");
+
 /** Cuenta los `VERIFICAR` de cada archivo de reto (la verdad vive en el MDX, no en la base). */
-function contarVerificar(): Map<string, { archivo: string; n: number }> {
+function contarVerificar(): Map<string, { archivo: string; items: ItemVerificar[] }> {
   const dir = path.join(dirContenido(), "retos");
-  const res = new Map<string, { archivo: string; n: number }>();
+  const res = new Map<string, { archivo: string; items: ItemVerificar[] }>();
   if (!existsSync(dir)) return res;
   for (const archivo of readdirSync(dir).filter((a) => a.endsWith(".mdx"))) {
     const texto = readFileSync(path.join(dir, archivo), "utf8");
     const slug = archivo.replace(/\.mdx$/, "").replace(/^(tronco-comun|ruta-[a-z0-9-]+?)-\d+-/, "");
-    res.set(slug, { archivo, n: (texto.match(/VERIFICAR/g) ?? []).length });
+    res.set(slug, { archivo, items: extraerVerificar(texto) });
   }
   return res;
 }
@@ -50,7 +77,8 @@ export function listarRetosAdmin(): FilaRetoAdmin[] {
         verificado: r.verificado,
         pasos: r.pasos.length,
         caminos: r.caminos.map((c) => c.id),
-        porVerificar: v?.n ?? 0,
+        porVerificar: v?.items.length ?? 0,
+        itemsVerificar: v?.items ?? [],
         archivo: v?.archivo ?? `${r.slug}.mdx`,
         _g: r.recorrido === "ruta" ? (orden.get(r.ruta ?? "") ?? 99) : 0,
       };

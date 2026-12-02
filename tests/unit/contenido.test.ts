@@ -420,8 +420,13 @@ describe("contenido real (content/)", () => {
     }
   });
 
-  it("todo el contenido real está `pendiente` de verificar: en producción nada se abre", () => {
-    expect(real.retos.every((r) => r.verificado === "pendiente" && r.estado === "borrador")).toBe(true);
+  it("solo se publica lo verificado: el tronco común (verificado por Ger el 2026-12-02); el resto sigue pendiente", () => {
+    for (const r of real.retos) {
+      if (r.verificado === "pendiente") expect(r.estado, r.id).toBe("borrador");
+      else expect(r.estado, r.id).toBe("publicado");
+    }
+    expect(real.retos.filter((r) => r.recorrido === "tronco-comun").every((r) => r.estado === "publicado")).toBe(true);
+    expect(real.retos.filter((r) => r.recorrido === "ruta").every((r) => r.verificado === "pendiente")).toBe(true);
   });
 
   it("con CONTENIDO_PENDIENTE_ABIERTO=1 (demo, nunca en producción) el reto 1 del tronco queda abrible", () => {
