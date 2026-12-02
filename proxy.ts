@@ -51,7 +51,7 @@ export async function proxy(request: NextRequest) {
   // I18: sin la toma 1 de la nivelación, inicio, catálogo y retos redirigen con un 307 real. Es la
   // primera barrera; cada página repite el chequeo (`requireNivelado`) y la API de retos también.
   // D7: el superadmin no pasa por la nivelación.
-  const esPantallaDeRetos = pathname === "/" || pathname === "/catalogo" || pathname.startsWith("/catalogo/") || pathname.startsWith("/reto/");
+  const esPantallaDeRetos = pathname === "/" || pathname === "/catalogo" || pathname.startsWith("/catalogo/") || pathname === "/mapa" || pathname.startsWith("/reto/");
   if (esPantallaDeRetos && usuario.rol !== "superadmin" && !(await tieneToma1(usuario.id))) {
     return NextResponse.redirect(new URL("/nivelacion", request.url));
   }

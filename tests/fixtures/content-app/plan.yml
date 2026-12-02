@@ -1,0 +1,27 @@
+# Plan de prueba (no es contenido real): sirve a los tests y a los e2e de /admin/plan.
+rutas_planeadas:
+  borrador:
+    titulo: Ruta planeada de prueba
+    para_quien: Quien prueba el plan.
+    areas: [pm]
+ideas:
+  - id: idea-de-prueba
+    titulo: Idea de prueba para la ruta demo
+    ruta: demo
+    nivel: 2
+    areas: [legal]
+    estado: idea
+    prioridad: 2
+  - id: reto-en-escritura
+    titulo: Reto en escritura de la ruta planeada
+    ruta: borrador
+    nivel: 2
+    areas: [pm]
+    estado: en-escritura
+    prioridad: 1
+  - id: atajo-de-prueba
+    titulo: Atajo de prueba
+    ruta: atajos
+    areas: [todas]
+    estado: idea
+    prioridad: 3

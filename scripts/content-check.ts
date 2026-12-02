@@ -1,7 +1,7 @@
 /**
  * pnpm content:check
  *
- * 1. Valida frontmatter, cuerpo MDX, glosario, rutas y atajos de todos los retos (I8).
+ * 1. Valida frontmatter, cuerpo MDX, glosario, rutas, atajos y `plan.yml` (I8). Avisa si una idea del plan ya es reto.
  * 2. Verifica que los enlaces internos existan (I9).
  * 3. Verifica los enlaces externos con lychee (Docker, versión fija).
  *
@@ -29,7 +29,8 @@ const r = cargarContenido();
 const pendientes = r.retos.filter((x) => x.verificado === "pendiente").length;
 console.log(
   `Contenido: ${r.retos.length} retos válidos (${pendientes} pendientes de verificar), ${r.atajos.length} atajos, ` +
-    `${r.rutas.length} rutas, ${Object.keys(r.glosario).length} términos de glosario.`,
+    `${r.rutas.length} rutas, ${Object.keys(r.glosario).length} términos de glosario. ` +
+    `Plan: ${r.plan.ideas.length} ideas, ${r.plan.rutasPlaneadas.length} rutas planeadas.`,
 );
 // Los avisos no frenan: media que falta en un reto pendiente, `verificado` de hace más de 120 días, duración larga.
 if (r.avisos.length > 0) {

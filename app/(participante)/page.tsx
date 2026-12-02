@@ -154,6 +154,12 @@ export default async function InicioPage() {
                   Ver todos los retos
                 </Link>
               )}
+              <Link
+                href="/mapa"
+                className="inline-flex min-h-11 items-center font-medium text-neutral-0 underline underline-offset-4 hover:text-neutral-300"
+              >
+                Ver el mapa de aprendizaje
+              </Link>
             </div>
           </div>
 
@@ -226,7 +232,10 @@ export default async function InicioPage() {
           </h2>
           <p className="mt-2 text-lg text-neutral-700">
             Al terminar el tronco común se abren estas rutas. Elige la que más te sirva para tu trabajo; puedes
-            hacer varias.
+            hacer varias.{" "}
+            <Link href="/mapa" className="font-medium text-neutral-900 underline underline-offset-4 hover:text-accent-800">
+              Ver el mapa completo
+            </Link>
           </p>
         </div>
         <ul className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-3">

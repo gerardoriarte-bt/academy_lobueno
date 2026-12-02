@@ -2,9 +2,9 @@ import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { parse as parseYaml } from "yaml";
 import { modoDemoActivo } from "../auth/entorno.ts";
-import { glosarioSchema, rutasSchema } from "./esquema.ts";
+import { RUTA_ATAJOS, glosarioSchema, planSchema, rutasSchema } from "./esquema.ts";
 import { RECORRIDOS } from "./taxonomia.ts";
-import type { Atajo, AvisoContenido, ErrorContenido, Glosario, Reto, Ruta } from "./tipos.ts";
+import type { Atajo, AvisoContenido, ErrorContenido, Glosario, Plan, Reto, Ruta } from "./tipos.ts";
 import { validarAtajo, validarReto } from "./validar.ts";
 
 /**
@@ -16,6 +16,8 @@ export type ResultadoCarga = {
   retos: Reto[];
   atajos: Atajo[];
   rutas: Ruta[];
+  /** Ideas y rutas planeadas (`content/plan.yml`). Vacío si el archivo no existe. */
+  plan: Plan;
   glosario: Glosario;
   errores: ErrorContenido[];
   /** No frenan el build: `content:check` los muestra (media que falta, `verificado` viejo…). */
@@ -101,10 +103,40 @@ export function cargarRutas(dir = dirContenido()): { rutas: Ruta[]; errores: Err
   return { rutas: r.datos, errores: r.errores };
 }
 
+/** `content/plan.yml`: ideas y rutas por desarrollar. Las reglas entre archivos van en `cargarContenido`. */
+export function cargarPlan(dir = dirContenido()): { plan: Plan; errores: ErrorContenido[] } {
+  const vacio: Plan = { rutasPlaneadas: [], ideas: [] };
+  const r = leerYaml<Plan>(
+    path.join(dir, "plan.yml"),
+    "plan.yml",
+    (crudo) => {
+      const p = planSchema.safeParse(crudo);
+      return p.success
+        ? {
+            ok: true,
+            datos: {
+              rutasPlaneadas: Object.entries(p.data.rutas_planeadas).map(([id, v]) => ({
+                id,
+                titulo: v.titulo,
+                paraQuien: v.para_quien,
+                areas: v.areas,
+              })),
+              ideas: p.data.ideas,
+            },
+          }
+        : { ok: false, errores: p.error.issues.map((i) => `${i.path.join(".") || "(raíz)"}: ${i.message}`) };
+    },
+    vacio,
+  );
+  return { plan: r.datos, errores: r.errores };
+}
+
 export function cargarContenido(dir = dirContenido(), publico = dirPublic()): ResultadoCarga {
   const { glosario, errores } = cargarGlosario(dir);
   const { rutas, errores: erroresRutas } = cargarRutas(dir);
   errores.push(...erroresRutas);
+  const { plan, errores: erroresPlan } = cargarPlan(dir);
+  errores.push(...erroresPlan);
   const avisos: AvisoContenido[] = [];
   const dirRetos = path.join(dir, "retos");
   const archivos = existsSync(dirRetos)
@@ -175,6 +207,35 @@ export function cargarContenido(dir = dirContenido(), publico = dirPublic()): Re
     porId.set(atajo.id, `atajos/${atajo.slug}.mdx`);
   }
 
+  // plan.yml contra el resto: rutas que existen o están planeadas, ids sin repetir y una idea que ya es reto.
+  const rutasReales = new Set(rutas.map((r) => r.id));
+  const rutasPlaneadas = new Set(plan.rutasPlaneadas.map((r) => r.id));
+  for (const id of rutasPlaneadas) {
+    if (rutasReales.has(id)) {
+      errores.push({ archivo: "plan.yml", tipo: "schema", mensaje: `La ruta planeada «${id}» ya existe en rutas.yml: quítala de rutas_planeadas.` });
+    }
+  }
+  const idsIdeas = new Set<string>();
+  for (const idea of plan.ideas) {
+    if (idsIdeas.has(idea.id)) {
+      errores.push({ archivo: "plan.yml", tipo: "schema", mensaje: `El id de idea «${idea.id}» está repetido.` });
+    }
+    idsIdeas.add(idea.id);
+    if (idea.ruta !== RUTA_ATAJOS && !rutasReales.has(idea.ruta) && !rutasPlaneadas.has(idea.ruta)) {
+      errores.push({
+        archivo: "plan.yml",
+        tipo: "schema",
+        mensaje: `La idea «${idea.id}» usa la ruta «${idea.ruta}», que no está en rutas.yml ni en rutas_planeadas (ni es «atajos»).`,
+      });
+    }
+    if (porId.has(idea.id)) {
+      avisos.push({
+        archivo: "plan.yml",
+        mensaje: `la idea «${idea.id}» ya existe como reto (${porId.get(idea.id)}): cuando esté verificado puedes quitarla de plan.yml.`,
+      });
+    }
+  }
+
   const ordenRuta = (id?: string) => (id ? rutas.findIndex((r) => r.id === id) : -1);
   retos.sort(
     (a, b) =>
@@ -182,7 +243,7 @@ export function cargarContenido(dir = dirContenido(), publico = dirPublic()): Re
       ordenRuta(a.ruta) - ordenRuta(b.ruta) ||
       a.orden - b.orden,
   );
-  return { retos, atajos, rutas, glosario, errores, avisos, enlacesExternos };
+  return { retos, atajos, rutas, plan, glosario, errores, avisos, enlacesExternos };
 }
 
 export function formatearErrores(errores: ErrorContenido[]): string {

@@ -1,5 +1,5 @@
 import { cargarContenido, formatearErrores, type ResultadoCarga } from "./cargar.ts";
-import type { Atajo, Glosario, Reto, Ruta } from "./tipos.ts";
+import type { Atajo, Glosario, Plan, Reto, Ruta } from "./tipos.ts";
 
 /**
  * Acceso al contenido desde las pantallas (servidor). Si algo no valida, **lanza**: así
@@ -34,6 +34,11 @@ export function getRutas(): Ruta[] {
 /** Atajos cargados (S2b: solo schema y loader; sin pantalla todavía). */
 export function getAtajos(): Atajo[] {
   return cargar().atajos;
+}
+
+/** Ideas y rutas planeadas (`content/plan.yml`): solo las ve el superadmin en `/admin/plan`. */
+export function getPlan(): Plan {
+  return cargar().plan;
 }
 
 export function getGlosario(): Glosario {

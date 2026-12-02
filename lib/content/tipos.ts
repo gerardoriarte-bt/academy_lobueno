@@ -132,3 +132,20 @@ export function aMeta(reto: Reto): RetoMeta {
     pasos: reto.pasos.map(({ id, titulo, camino }) => (camino ? { id, titulo, camino } : { id, titulo })),
   };
 }
+
+/** Ruta que todavía no tiene retos reales (`content/plan.yml`): no se publica en el catálogo ni en `/mapa`. */
+export type RutaPlaneada = { id: string; titulo: string; paraQuien: string; areas: Area[] };
+
+/** Idea o hueco por desarrollar (`content/plan.yml`). `ruta: atajos` = atajo (sin nivel). */
+export type IdeaPlan = {
+  id: string;
+  titulo: string;
+  ruta: string;
+  nivel?: Nivel;
+  areas: AreaOTodas[];
+  estado: "idea" | "en-escritura";
+  prioridad: number;
+  nota?: string;
+};
+
+export type Plan = { rutasPlaneadas: RutaPlaneada[]; ideas: IdeaPlan[] };

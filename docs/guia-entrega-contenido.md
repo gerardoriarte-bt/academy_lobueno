@@ -67,6 +67,12 @@ que la persona logra (no por área: una ruta puede servir a varias áreas).
 | `gestion-proyectos` · Proyectos con IA | Seguimiento, estimación y riesgo | Tracker legible para la IA → Estimador con histórico → Radar de portafolio | 2 → 3 |
 | *Sugeridas:* `documentos`, `datos`, `comunicacion` | | | |
 
+**¿Dónde quedan las ideas?** En `content/plan.yml` (no en `content/retos/`): ideas, huecos y rutas
+planeadas, con prioridad. No se publican; las ve el superadmin en `/admin/plan`. Cuando escribas el reto de
+una idea, usa **el mismo `id`**: el checklist se marca solo al quedar `verificado`. Cómo se mantiene el
+archivo: `docs/mapa-de-retos.md` §6. Una ruta nueva pasa de `rutas_planeadas` a `content/rutas.yml` con su
+primer reto.
+
 Reglas:
 1. Cada ruta tiene **3 a 6 retos** y sube de nivel (empieza en 2 si se puede, termina en 3).
 2. **Todas las rutas se abren juntas** al terminar el tronco común. Dentro de una ruta, en orden.

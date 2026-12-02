@@ -138,3 +138,48 @@ Cuando el dueño manda una idea, Claude responde con una línea por reto:
 - La ruta `agentes` pasa a recomendarse para **todas** las áreas, porque es transversal.
 - Las rutas nuevas (`datos`, `documentos`, `comunicacion`) **no se publican** hasta tener 3 retos. No
   se muestran rutas vacías.
+
+---
+
+## 6. Cómo se mantiene `content/plan.yml` (lo que falta escribir)
+
+`content/plan.yml` es la lista viva de ideas, huecos y rutas planeadas. La lee `/admin/plan` (solo
+superadmin) y la valida `pnpm content:check`. **No publica nada**: ni el catálogo ni `/mapa` muestran
+una idea o una ruta planeada.
+
+**Cómo se suma una idea.** El dueño se la pasa a Claude; Claude la ubica con las reglas de la sección 3
+y agrega una entrada:
+
+```yaml
+ideas:
+  - id: comparar-versiones-de-un-contrato   # el id que tendrá como reto (kebab-case, único)
+    titulo: Compara versiones de un contrato  # tentativo
+    ruta: documentos        # id de rutas.yml, de rutas_planeadas, o `atajos`
+    nivel: 2                # 1, 2 o 3; un atajo NO lleva nivel
+    areas: [legal, pm]      # o [todas]
+    estado: idea            # idea | en-escritura
+    prioridad: 1            # 1 (primero) a 5; sale de la sección 4
+    nota: Texto opcional.
+```
+
+**Atajos.** Se declaran con `ruta: atajos` y sin `nivel` (decisión 2026-12-02): no tienen nivel, no
+cuentan para desbloquear y `/admin/plan` los muestra en una fila propia con una sola celda.
+
+**Rutas planeadas.** Las rutas que todavía no tienen retos (`datos`, `documentos`, `comunicacion`) viven
+en `rutas_planeadas` con título, para quién y áreas. Cuando se escribe su primer reto, la ruta se pasa a
+`content/rutas.yml` y se quita de `rutas_planeadas` (el check falla si queda en los dos lados). Una ruta
+nueva se publica cuando tiene 3 retos.
+
+**Cómo se cierra una idea.**
+1. Al escribir el reto, se usa **el mismo `id`** de la idea. `content:check` avisa que «ya existe como
+   reto» (no frena): es la señal de que la idea ya cumplió su papel.
+2. Mientras el reto sea `verificado: pendiente`, el checklist dice «Ya es reto, falta verificarlo».
+3. Al pasar a una fecha de verificación, la casilla se marca sola. Después se puede quitar la idea del
+   archivo.
+
+**Reglas que calcula `/admin/plan`** (funciones puras en `lib/admin/plan-calculo.ts`):
+- *Hueco:* una celda ruta × nivel donde el mapa espera un reto (tronco común: n1; cada ruta: n2 y n3) y no
+  hay ninguno real. Una idea no tapa un hueco; solo lo hace un reto escrito.
+- *Cobertura por área:* se mira la **ruta propia** del área (publicada, recomendada para el área y no
+  recomendada a todas las áreas, como `agentes`). Sin ninguna → «sin ruta propia»; con ruta pero sin reto
+  de nivel 2 → «falta entrada n2»; si no → «cubierta». Es la regla de la sección 2.3.

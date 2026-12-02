@@ -1,0 +1,116 @@
+# Plan de contenido: lo que falta desarrollar. Lo lee /admin/plan (solo superadmin). No se publica en
+# el catálogo ni en /mapa. Se mantiene con Claude: «para sumar una idea, pásasela a Claude; él la ubica con
+# las reglas de docs/mapa-de-retos.md y actualiza este archivo». Cómo se mantiene: docs/mapa-de-retos.md §6.
+#
+# rutas_planeadas: rutas que todavía no tienen retos reales (se publican al tener 3). Al crear el primer reto
+#   de una, pásala a content/rutas.yml y quítala de aquí.
+# ideas: cada idea tiene id (el que tendrá como reto), titulo tentativo, ruta (de rutas.yml, de rutas_planeadas,
+#   `tronco-comun` o `atajos`), nivel (1-3; un atajo NO lleva nivel), areas, estado (idea | en-escritura),
+#   prioridad (1 = primero … 5) y nota opcional.
+#   Atajos: se usa `ruta: atajos` (sin nivel). Cuando el atajo exista en content/atajos/ con el mismo id, deja de ser idea.
+#   Cuando una idea se vuelve reto, el reto usa ESE mismo id: el checklist se marca solo al quedar verificado.
+
+rutas_planeadas:
+  documentos:
+    titulo: Documentos y contratos
+    para_quien: Quien redacta, revisa o compara documentos largos.
+    areas: [legal, pm, comunicaciones]
+  datos:
+    titulo: Datos y reportes con IA
+    para_quien: Quien arma reportes o decide con números.
+    areas: [marketing, pm]
+  comunicacion:
+    titulo: Contenido y comunicación
+    para_quien: Quien escribe para públicos internos o externos.
+    areas: [comunicaciones, marketing]
+
+ideas:
+  # Prioridad 1 · ruta documentos (Legal no tiene ruta propia)
+  - id: comparar-versiones-de-un-contrato
+    titulo: Compara versiones de un contrato
+    ruta: documentos
+    nivel: 2
+    areas: [legal, pm, comunicaciones]
+    estado: idea
+    prioridad: 1
+    nota: Entrada de la ruta. Dos versiones de un documento de muestra, sin datos reales.
+  - id: cuaderno-de-normas-que-se-sincroniza
+    titulo: Un cuaderno de normas que se sincroniza
+    ruta: documentos
+    nivel: 2
+    areas: [legal, pm, comunicaciones]
+    estado: idea
+    prioridad: 1
+    nota: NotebookLM con fuentes de Drive que se actualizan solas.
+  - id: revisor-de-clausulas-con-una-skill
+    titulo: Revisor de cláusulas con una skill
+    ruta: documentos
+    nivel: 3
+    areas: [legal, pm, comunicaciones]
+    estado: idea
+    prioridad: 1
+
+  # Prioridad 2 · entrada de nivel 2 de creativa
+  - id: piezas-de-marca-con-gemini-y-una-skill-de-tono
+    titulo: Piezas de marca con Gemini y una skill de tono
+    ruta: creativa
+    nivel: 2
+    areas: [creativos, comunicaciones, marketing]
+    estado: idea
+    prioridad: 2
+    nota: Va primero en la ruta (insertar no re-bloquea a nadie, D15).
+
+  # Prioridad 3 · ruta datos
+  - id: analiza-una-hoja-con-gemini-en-sheets
+    titulo: Analiza una hoja con Gemini en Sheets
+    ruta: datos
+    nivel: 2
+    areas: [marketing, pm]
+    estado: idea
+    prioridad: 3
+  - id: reporte-semanal-que-se-arma-solo
+    titulo: Un reporte semanal que se arma solo
+    ruta: datos
+    nivel: 2
+    areas: [marketing, pm]
+    estado: idea
+    prioridad: 3
+  - id: tablero-con-ia
+    titulo: Un tablero con IA
+    ruta: datos
+    nivel: 3
+    areas: [marketing, pm]
+    estado: idea
+    prioridad: 3
+
+  # Prioridad 4 · atajos: uno por función nativa de Workspace (10-15 min, no cuentan para desbloquear)
+  - id: atajo-resume-un-hilo-en-gmail
+    titulo: Resume un hilo largo en Gmail
+    ruta: atajos
+    areas: [todas]
+    estado: idea
+    prioridad: 4
+  - id: atajo-notas-de-meet
+    titulo: Notas y acuerdos de una reunión en Meet
+    ruta: atajos
+    areas: [todas]
+    estado: idea
+    prioridad: 4
+  - id: atajo-gemini-en-docs
+    titulo: Gemini en Docs para pulir un borrador
+    ruta: atajos
+    areas: [todas]
+    estado: idea
+    prioridad: 4
+  - id: atajo-gemini-en-sheets
+    titulo: Gemini en Sheets para entender una hoja
+    ruta: atajos
+    areas: [todas]
+    estado: idea
+    prioridad: 4
+  - id: atajo-busca-en-drive
+    titulo: Busca en Drive con lenguaje natural
+    ruta: atajos
+    areas: [todas]
+    estado: idea
+    prioridad: 4

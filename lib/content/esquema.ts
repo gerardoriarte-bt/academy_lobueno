@@ -220,3 +220,52 @@ export const glosarioSchema = z.record(
     })
     .strict(),
 );
+
+/**
+ * `content/plan.yml`: lo que falta desarrollar (docs/mapa-de-retos.md §6). Ideas y rutas planeadas;
+ * nada de esto se publica en el catálogo ni en `/mapa`. `ruta: atajos` es el tipo «atajo»: no tiene nivel.
+ */
+export const RUTA_ATAJOS = "atajos";
+export const ESTADOS_IDEA = ["idea", "en-escritura"] as const;
+export type EstadoIdea = (typeof ESTADOS_IDEA)[number];
+
+export const planSchema = z
+  .object({
+    rutas_planeadas: z
+      .record(
+        idKebab,
+        z
+          .object({
+            titulo: textoNoVacio,
+            para_quien: textoNoVacio,
+            areas: z.array(z.enum(AREAS)).default([]),
+          })
+          .strict(),
+      )
+      .default({}),
+    ideas: z
+      .array(
+        z
+          .object({
+            id: idKebab,
+            titulo: textoNoVacio,
+            ruta: z.union([z.literal(RUTA_ATAJOS), idKebab]),
+            nivel: z.union([z.literal(1), z.literal(2), z.literal(3)]).optional(),
+            areas: z.array(z.enum([...AREAS, "todas"])).min(1, "al menos un área (o `todas`)"),
+            estado: z.enum(ESTADOS_IDEA),
+            prioridad: z.number().int().min(1).max(5),
+            nota: textoNoVacio.optional(),
+          })
+          .strict()
+          .superRefine((i, ctx) => {
+            if (i.ruta === RUTA_ATAJOS && i.nivel !== undefined) {
+              ctx.addIssue({ code: "custom", path: ["nivel"], message: "un atajo no tiene nivel" });
+            }
+            if (i.ruta !== RUTA_ATAJOS && i.nivel === undefined) {
+              ctx.addIssue({ code: "custom", path: ["nivel"], message: "falta el nivel (1, 2 o 3)" });
+            }
+          }),
+      )
+      .default([]),
+  })
+  .strict();

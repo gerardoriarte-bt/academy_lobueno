@@ -24,13 +24,13 @@ const tomasDe = (email: string) =>
 
 test("I18 · sin la toma 1 no se ve el inicio, el catálogo ni los retos (por URL), y la API responde 403", async ({ context, page }) => {
   await personaSinNivelar(context);
-  for (const ruta of ["/", "/catalogo", "/reto/prompts-que-sirven", "/reto/tu-primer-bot"]) {
+  for (const ruta of ["/", "/catalogo", "/mapa", "/reto/prompts-que-sirven", "/reto/tu-primer-bot"]) {
     await page.goto(ruta);
     await page.waitForURL("**/nivelacion");
     await expect(page.getByText("Pregunta 1 de 18")).toBeVisible();
   }
   // y el servidor responde con un redirect REAL (307), no solo el cliente
-  for (const ruta of ["/", "/catalogo", "/reto/tu-primer-bot"]) {
+  for (const ruta of ["/", "/catalogo", "/mapa", "/reto/tu-primer-bot"]) {
     const r = await context.request.get(ruta, { maxRedirects: 0 });
     expect(r.status(), ruta).toBe(307);
     expect(new URL(r.headers()["location"], "http://x").pathname).toBe("/nivelacion");
@@ -44,7 +44,7 @@ test("I18 · sin la toma 1 no se ve el inicio, el catálogo ni los retos (por UR
 
 test("D7 · el superadmin entra directo al inicio, al catálogo, a los retos y a /admin sin hacer la nivelación", async ({ context, page }) => {
   await entrarComo(context, SUPERADMIN, { nivelar: "0" });
-  for (const ruta of ["/", "/catalogo", "/reto/tu-primer-bot", "/admin/personas"]) {
+  for (const ruta of ["/", "/catalogo", "/mapa", "/reto/tu-primer-bot", "/admin/personas", "/admin/plan"]) {
     await page.goto(ruta);
     expect(new URL(page.url()).pathname, ruta).toBe(ruta);
   }

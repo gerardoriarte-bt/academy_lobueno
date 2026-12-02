@@ -6,6 +6,7 @@ import { requireUsuario } from "@/lib/auth/dal";
 const ITEMS = [
   { href: "/", etiqueta: "Inicio" },
   { href: "/catalogo", etiqueta: "Catálogo" },
+  { href: "/mapa", etiqueta: "Mapa" },
   { href: "/nivelacion", etiqueta: "Nivelación" },
 ];
 

@@ -75,8 +75,8 @@ Si un comando todavía no existe, crealo en el slice que lo necesita y actualiz�
 
 ```
 app/
-  (participante)/       inicio, catálogo, reto/[slug], nivelación, perfil
-  admin/                panel del superadmin (resumen, personas, retos, entregas, feedback)
+  (participante)/       inicio, catálogo, mapa, reto/[slug], nivelación, perfil
+  admin/                panel del superadmin (resumen, personas, retos, plan, entregas, feedback)
   api/                  endpoints (todos con auth + authz en el servidor)
 content/
   retos/                <recorrido>-<orden>-<slug>.mdx
