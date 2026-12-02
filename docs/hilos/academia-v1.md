@@ -1,32 +1,37 @@
 # Hilo: academia-v1
-actualizado: 2026-12-01
+actualizado: 2026-12-02
 
 ## Dónde quedó
-- **Demo en línea: https://academy.lobueno.co** (2026-12-01). Demo mínima en AWS (`infra/aws/minimo/`):
-  una EC2 t4g.small en us-east-2 con docker compose (app demo + Postgres + MinIO + Caddy), detrás de
-  CloudFront con certificado de ACM en us-east-1 (validado por CNAME en GoDaddy). Contraseña de sitio
-  (HTTP Basic) en Secrets Manager; login de prueba con botones «Superadmin (demo)» y 8 participantes
-  ficticios; banda «Demo». ~20 USD/mes encendida, ~7,5 apagada (`apagar.sh` / `encender.sh`).
-  Superadmin real cargado en la allowlist (parámetro del despliegue, no en el repo).
-- **Despliegue completo preparado, sin desplegar** (`infra/aws/academia.yaml`): ECS Fargate + ALB + RDS +
-  S3 + Secrets Manager, ~60 USD/mes. Es el destino de producción con Google OAuth.
-  Guías: `docs/deploy-aws.md` y `docs/configurar-google-oauth.md` (para TI).
-- **Plataforma** (rama `claude/feature/academia-ia-v1`): S1, S3, S4 cerrados por checker; S5-mín, S2b, S5b
-  (evaluación inicial v3: empresa, «Otra» con texto, sin Arquitectura, resultado tipo póster) mergeados con
-  verificación proporcional (decisión del dueño). Sistema de diseño Lo Bueno aplicado. Admin · Retos para
-  revisar contenido. Materiales de texto en ventana. Última verificación: 526 tests, e2e 5 + 69.
-- **Contenido:** 17 retos, todos `verificado: pendiente` (en producción no se abre ninguno hasta verificarlos).
-  Tronco 02/03, parte del glosario y la plantilla de diseño de agentes son borradores de Claude.
+- **Demo en línea: https://academy.lobueno.co** (actualizada 2026-12-02, commit `4b4232c`). Demo mínima en
+  AWS (`infra/aws/minimo/`): una EC2 t4g.small en us-east-2 (app demo + Postgres + MinIO + Caddy) detrás de
+  CloudFront con certificado de ACM en us-east-1 (CNAMEs en GoDaddy). **Demo pública** (`--publica`, sin
+  contraseña): Acceso de solo lectura, sin subida de archivos, `noindex`. Login con botones «Superadmin
+  (demo)» y 8 participantes ficticios. ~20 USD/mes encendida, ~7,5 apagada (`apagar.sh` / `encender.sh`).
+  Actualizar: `infra/aws/minimo/desplegar.sh --superadmin <correo> --si` (conserva dominio y modo público).
+- **Producción preparada, sin desplegar** (`infra/aws/academia.yaml`): ECS Fargate + ALB + RDS + S3,
+  ~60 USD/mes. Guías: `docs/deploy-aws.md` y `docs/configurar-google-oauth.md` (para TI).
+- **Plataforma** (rama `claude/feature/academia-ia-v1`): acceso y roles, retos con caminos y rutas,
+  progreso, entregas con captura y revisión, «Me trabé», evaluación inicial v3 con reporte, Personas,
+  Admin · Retos (con «Qué verificar» por reto), Admin · Plan (matriz ruta × nivel, huecos, cobertura por área,
+  checklist), inicio con mapa animado «Tres pasos, a tu ritmo», enlace a Admin para el superadmin, sistema de
+  diseño Lo Bueno. Última verificación: 578 tests, e2e 5 + 80.
+- **Contenido:** 17 retos. **Tronco común 1–4 verificado por Ger (2026-12-02)**: publicado. Los 13 retos de
+  rutas siguen pendientes. Migración Gems → skills de Workspace / NotebookLM aplicada (entrega 02c).
+  Organización por nivel y área: `docs/mapa-de-retos.md`; ideas y huecos: `content/plan.yml`.
+  Videos de los retos 1 y 3 sin grabar (quedan como «MEDIA pendiente» en el MDX).
 
 ## Decisión pendiente
-1. **Verificar el tronco común (retos 1–4)** con la cuenta real (Admin · Retos) y marcar `verificado`.
-   Bloquea el piloto: sin eso, en producción nadie puede abrir un reto.
-2. **Google OAuth** (TI, `docs/configurar-google-oauth.md`) → desplegar producción en academy.lobueno.co
-   con `infra/aws/desplegar.sh --entorno prod` (certificado en us-east-2 para el ALB) y apagar la demo.
-3. **D9 backups de producción:** probar una restauración de RDS antes de abrir a todos.
-4. **Probar la evaluación** con 3–5 personas (< 7 min; si no, sacar E5).
-5. Deudas: atajos sin UI; pregunta de impacto no visible en Admin · Entregas; orientación EXIF;
-   `/eventos` sin límite; S6 completo (KPIs) y S7 (feedback) después del piloto; tomas 2 y 3.
+1. **Google OAuth** (TI, `docs/configurar-google-oauth.md`) → desplegar producción en academy.lobueno.co
+   (`infra/aws/desplegar.sh --entorno prod`, certificado en us-east-2 para el ALB), cambiar el CNAME y
+   apagar la demo. Antes: confirmar con TI que las skills de Workspace estén habilitadas (y en español).
+2. **D9 backups:** probar una restauración de RDS en producción antes de abrir a todos.
+3. **Lista de invitados del piloto** para Admin → Acceso.
+4. **Probar la evaluación inicial** con 3–5 personas (< 7 min; si no, sacar E5).
+5. **Contenido:** verificar las rutas (empezar por Arquitectura de agentes 1 y Proyectos con IA 1, que son
+   nivel 2); escribir la ruta `documentos` (legal sin ruta propia), la entrada n2 de `creativa`, la ruta
+   `datos` y los atajos (prioridades en Admin · Plan). Grabar los videos del tronco.
+6. Deudas: atajos sin pantalla; pregunta de impacto no visible en Admin · Entregas; orientación EXIF;
+   `/eventos` sin límite; S6 completo (KPIs) y S7 (feedback) después del piloto; tomas 2 y 3 de la evaluación.
 
 ## Por qué frené
 - Pedido del dueño ("documenta, seguimos luego") después de dejar la demo andando con la marca nueva.

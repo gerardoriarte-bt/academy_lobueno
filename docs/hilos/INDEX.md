@@ -5,4 +5,4 @@ abrir código**.
 
 | Hilo | Estado | Actualizado | Decisión pendiente |
 |---|---|---|---|
-| [academia-v1](academia-v1.md) | Demo en línea en academy.lobueno.co (AWS); plataforma con 17 retos, evaluación v3 y diseño Lo Bueno | 2026-12-01 | Verificar tronco común; Google OAuth → producción |
+| [academia-v1](academia-v1.md) | Demo pública en academy.lobueno.co; tronco común verificado; 13 retos de rutas pendientes | 2026-12-02 | Google OAuth → producción; contenido de rutas |
