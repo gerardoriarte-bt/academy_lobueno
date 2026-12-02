@@ -2,7 +2,7 @@
 id: estimador-con-historico
 tipo: reto
 titulo: Estimador con tu histórico
-resumen: Arma una hoja con tus proyectos cerrados y un Gem que, con un brief nuevo, busca los más parecidos y te da un rango de horas basado en lo que pasó de verdad.
+resumen: Arma una hoja con tus proyectos cerrados y un estimador que, con un brief nuevo, busca los más parecidos y te da un rango de horas basado en lo que pasó de verdad.
 para_que_sirve: Instalar el hábito de cerrar cada proyecto con sus horas reales, cotizar con esos datos en vez de a ojo y descubrir en qué tipo de proyecto sueles quedarte corto.
 categorias: [documentos-analisis]
 nivel: 2
@@ -11,13 +11,13 @@ recorrido: ruta
 ruta: gestion-proyectos
 orden: 2
 duracion_min: 60
-herramientas: [google-sheets, gems, claude]
+herramientas: [google-sheets, notebooklm, claude]
 version: 1
 verificado: pendiente      # probar ambos caminos con un histórico real de al menos 8 proyectos
 caminos:
   - id: google
-    titulo: Con un Gem
-    requisitos: [Gemini con tu cuenta de trabajo]
+    titulo: Con NotebookLM
+    requisitos: [NotebookLM con tu cuenta de trabajo]
   - id: claude
     titulo: Con un proyecto de Claude
     requisitos: [Un plan de Claude con tu cuenta de trabajo, Conector de Google Drive activo en Claude]
@@ -43,22 +43,23 @@ materiales:
   - titulo: Columnas del histórico de proyectos
     tipo: plantilla
     url: /recursos/plantillas/historico-proyectos.txt
-    para_que: La usas en el paso 1 para armar la hoja con las columnas que el Gem necesita.
-  - titulo: Instrucciones del Gem estimador
+    para_que: La usas en el paso 1 para armar la hoja con las columnas que el estimador necesita.
+  - titulo: Instrucciones del estimador
     tipo: plantilla
     url: /recursos/plantillas/instrucciones-estimador.txt
-    para_que: Las pegas en el paso 3 como instrucciones de tu Gem o de tu proyecto de Claude.
+    para_que: Las pegas en el paso 3 como instrucciones de tu cuaderno de NotebookLM o de tu proyecto de Claude.
 para_aprender_mas:
-  - titulo: Usar Gems en Gemini
+  - titulo: Cómo crear un cuaderno en NotebookLM
     tipo: guia
-    url: https://support.google.com/gemini/answer/15146780?hl=es
+    url: https://support.google.com/notebooklm/answer/16206563?hl=es
     duracion_min: 5
 ---
 
 {/* VERIFICAR, las etiquetas en español de «Insertar» > «Tabla dinámica» y del resumen por promedio. */}
 
-{/* VERIFICAR al grabar: que el Gem lea la hoja de Drive con la columna de desvío calculada
-    (y no solo los valores escritos a mano), el nombre en español de «Knowledge» al crear el Gem,
+{/* VERIFICAR al grabar: que NotebookLM lea la hoja de Drive con la columna de desvío calculada
+    (y no solo los valores escritos a mano), cómo se sincroniza esa fuente y el nombre en español
+    de la configuración del chat donde van las instrucciones,
     y que el proyecto de Claude lea la hoja con el conector de Drive. */}
 
 <Paso id="armar-historico" titulo="Arma tu histórico de proyectos">
@@ -83,14 +84,14 @@ para_aprender_mas:
 
 <Camino id="google">
 
-<Paso id="crear-gem" titulo="Crea el Gem estimador">
-  En Gemini, crea un [[gem]] nuevo llamado «Estimador». Pega las instrucciones de la plantilla
-  y completa los corchetes. En la sección de [[conocimiento]], agrega desde Drive tu hoja
-  «Histórico de proyectos».
+<Paso id="g-cuaderno" titulo="Crea el cuaderno estimador en NotebookLM">
+  En NotebookLM, crea un cuaderno llamado «Estimador» y agrega desde Drive tu hoja «Histórico de
+  proyectos» como fuente. Después abre la configuración del chat, elige un estilo personalizado y
+  pega las instrucciones de la plantilla con los corchetes completos.
 
-  <Recurso titulo="Instrucciones del Gem estimador" tipo="plantilla" url="/recursos/plantillas/instrucciones-estimador.txt" />
-  <Ojo>Agrega la hoja desde Drive, no la descargues para subirla. Desde Drive, el Gem lee siempre la última versión cuando sumes proyectos.</Ojo>
-  <DeberiasVer>Un Gem «Estimador» con las instrucciones completas y tu histórico como conocimiento.</DeberiasVer>
+  <Recurso titulo="Instrucciones del estimador" tipo="plantilla" url="/recursos/plantillas/instrucciones-estimador.txt" />
+  <Ojo>NotebookLM no actualiza sola la hoja. Cuando sumes proyectos al histórico, abre la fuente en el cuaderno y sincronízala.</Ojo>
+  <DeberiasVer>Un cuaderno con tu histórico como fuente y las instrucciones en la configuración del chat. Si preguntas «¿Qué proyectos tiene mi histórico?», los nombra con citas.</DeberiasVer>
 </Paso>
 
 </Camino>
@@ -103,7 +104,7 @@ para_aprender_mas:
   Histórico de proyectos de mi Google Drive». Activa el conector de Google Drive con el botón
   «+» > «Conectores».
 
-  <Recurso titulo="Instrucciones del Gem estimador" tipo="plantilla" url="/recursos/plantillas/instrucciones-estimador.txt" />
+  <Recurso titulo="Instrucciones del estimador" tipo="plantilla" url="/recursos/plantillas/instrucciones-estimador.txt" />
   <Ojo>No subas la hoja como archivo descargado: con el conector, Claude lee la última versión cada vez que sumas proyectos.</Ojo>
   <DeberiasVer>Un proyecto «Estimador» con las instrucciones completas, y si le preguntas «¿Qué proyectos tiene mi histórico?», los nombra.</DeberiasVer>
 </Paso>
@@ -126,7 +127,7 @@ para_aprender_mas:
 <SiAlgoFalla>
   - **El estimador da un solo número o un rango muy estrecho:** las instrucciones no lo están frenando. Agrega al final: «Si das un solo número, la respuesta está mal».
   - **Elige proyectos parecidos solo por el nombre:** las columnas tipo y entregables están vacías o son muy generales. Complétalas en el histórico.
-  - **Estima sin nombrar proyectos del histórico:** no está leyendo la hoja. Pregúntale «¿Qué proyectos del histórico usaste?» y, si no puede nombrarlos, vuelve a agregar la hoja en el conocimiento del Gem o revisa que el conector de Drive esté activo en Claude.
+  - **Estima sin nombrar proyectos del histórico:** no está leyendo la hoja. Pregúntale «¿Qué proyectos del histórico usaste?» y, si no puede nombrarlos, sincroniza la fuente en NotebookLM o revisa que el conector de Drive esté activo en Claude.
 </SiAlgoFalla>
 
 <ParaIrMasAlla>

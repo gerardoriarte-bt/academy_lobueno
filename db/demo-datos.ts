@@ -327,12 +327,12 @@ export const DEMO_EMAILS: string[] = [DEMO_SUPERADMIN.email, ...DEMO_PARTICIPANT
 /** Pasos del tronco común (ids estables del MDX). */
 const T1 = ["abrir-gemini", "pedido-como-siempre", "formula-5-partes", "comparar", "ajustar", "plantilla"];
 const T2 = ["elegir-documentos", "crear-cuaderno", "agregar-fuentes", "primera-pregunta", "verificar-cita", "cruzar-documentos", "pregunta-trampa", "guardar-nota"];
-const T3 = ["elegir-tarea", "llenar-plantilla", "crear-gem", "pegar-instrucciones", "cargar-conocimiento", "guardar-gem", "caso-normal", "caso-incompleto", "caso-trampa", "ajustar-instrucciones"];
+const T3 = ["elegir-tarea", "nueva-skill", "instrucciones", "archivos-de-referencia", "probar", "ajustar-y-guardar"];
 
 export const RETOS_DEMO = {
   t1: { slug: "prompts-que-sirven", id: "prompts-que-sirven", version: 1 },
   t2: { slug: "tu-cuaderno-de-consulta", id: "tu-cuaderno-de-consulta", version: 1 },
-  t3: { slug: "tu-primer-asistente", id: "tu-primer-asistente", version: 1 },
+  t3: { slug: "tu-primer-asistente", id: "tu-primer-asistente", version: 2 },
 } as const;
 
 /** Avance por persona: reto → ids de los pasos hechos. */

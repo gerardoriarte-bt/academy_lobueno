@@ -4,7 +4,7 @@ La Academia tiene dos tipos de contenido:
 
 | Tipo | Qué es | Duración | ¿Bloquea? | Dónde vive |
 |---|---|---|---|---|
-| **Reto** | Construir algo propio que la persona aplica en su trabajo: un Gem, un cuaderno, un agente | 30 a 60 min | Sí, sigue el orden de su recorrido | `content/retos/` |
+| **Reto** | Construir algo propio que la persona aplica en su trabajo: una skill, un cuaderno, un agente | 30 a 60 min | Sí, sigue el orden de su recorrido | `content/retos/` |
 | **Atajo** | Usar algo que **ya viene hecho** en las herramientas (Gmail, Meet, Sheets) | 10 a 15 min | No: siempre abierto | `content/atajos/` |
 
 Los dos se escriben en MDX y se validan en build (invariante I8).
@@ -14,7 +14,7 @@ Los dos se escriben en MDX y se validan en build (invariante I8).
 Las plataformas suman funciones de IA todos los meses. Antes de escribir cualquier reto:
 
 1. **¿Workspace ya lo hace solo?** → es un **atajo**, no un reto.
-2. **¿Se arma sin código con Gems, NotebookLM o Workspace Studio?** → reto de nivel 1 o 2.
+2. **¿Se arma sin código con skills de Workspace, NotebookLM o Workspace Studio?** → reto de nivel 1 o 2.
 3. **¿Solo se puede con n8n** (WhatsApp, APIs externas, datos públicos, sistemas de clientes)? → reto de nivel 3.
 
 Además:
@@ -40,8 +40,8 @@ Zod y los filtros del catálogo leen de ahí. Agregar una categoría = editar es
 
 | Nivel | La persona… | Ejemplo |
 |---|---|---|
-| 1 · Inicial | Sigue instrucciones exactas; no necesita entender cómo funciona por dentro | Una plantilla de prompt, un cuaderno de NotebookLM, un Gem |
-| 2 · Intermedio | Conecta piezas de Workspace y resuelve errores comunes | Un agente en Workspace Studio que usa un Gem |
+| 1 · Inicial | Sigue instrucciones exactas; no necesita entender cómo funciona por dentro | Una plantilla de prompt, un cuaderno de NotebookLM, una skill de Workspace |
+| 2 · Intermedio | Conecta piezas de Workspace y resuelve errores comunes | Un agente en Workspace Studio que usa una skill |
 | 3 · Avanzado | Integra herramientas externas y evalúa si funciona bien | Un flujo en n8n conectado a WhatsApp o a datos públicos |
 
 ### Recorridos y desbloqueo
@@ -60,8 +60,8 @@ Zod y los filtros del catálogo leen de ahí. Agregar una categoría = editar es
 Los retos se diseñan con lo que el grupo tiene de verdad:
 
 - **Google Workspace Enterprise** (incluido en el plan, sin API):
-  - **Gemini**, **Gems** y **NotebookLM** → nivel 1.
-  - **Workspace Studio** (agentes sin código que usan Gems, Gmail, Forms, Sheets, Chat,
+  - **Gemini**, **skills de Workspace** y **NotebookLM** → nivel 1.
+  - **Workspace Studio** (agentes sin código que usan skills, Gmail, Forms, Sheets, Chat,
     Drive, Calendar y Tasks) → nivel 2. Límite típico: 400 ejecuciones de flujos por persona
     por mes; los retos no deberían acercarse.
   - Gemini dentro de Gmail, Meet, Docs y Sheets → **atajos**.
@@ -72,8 +72,15 @@ Los retos se diseñan con lo que el grupo tiene de verdad:
   del nivel 3 para quien tenga acceso. No se usa OpenAI Agent Builder: se da de baja el
   30 de noviembre de 2026.
 
-Un Gem que se va a usar en Workspace Studio tiene que tener su conocimiento en archivos de
-Google Drive (los Gems con otros tipos de archivo no aparecen en Studio).
+**Gems → skills (entrega 2026-12-02c).** Google reemplaza los Gems por skills: en Workspace Studio
+ya no se puede agregar «Ask a Gem» a flujos nuevos y, no antes del 1-mar-2027, los Gems dejan de
+funcionar en cuentas de empresa. Se enseñan las **skills de Workspace** (se crean en Workspace Studio,
+se llaman con @ en el panel de Gemini de Gmail, Docs, Slides y Drive, y en el paso «Ask Gemini» de
+los flujos), no las de la app de Gemini, que no se sincronizan. Donde la IA tiene que leer hojas que
+cambian, se usa **NotebookLM** con la hoja de Drive como fuente sincronizada (las skills todavía no
+funcionan en Sheets). La herramienta `gems` ya no se usa en `herramientas`.
+
+El orden y la ubicación de cada reto por nivel y área están en `docs/mapa-de-retos.md`.
 
 Antes de publicar un reto, confirmar en la consola de admin de Workspace que la herramienta
 que usa está activa para todo el equipo.
@@ -298,7 +305,7 @@ y no un dato exacto. La revisión de la entrega pesa más que en un reto con res
 
 | Orden | Reto | Categoría | Nivel | Duración | Herramienta | Se queda con |
 |---|---|---|---|---|---|---|
-| 1 | Tu primer agente | `automatizacion` | 2 | 60 min | Workspace Studio + Gem + Forms + Sheets | Un agente que recibe, revisa, registra y responde las solicitudes de su área |
+| 1 | Tu primer agente | `automatizacion` | 2 | 60 min | Workspace Studio + skill + Forms + Sheets | Un agente que recibe, revisa, registra y responde las solicitudes de su área |
 
 Estado: escrito; falta verificar en la cuenta los nombres en español de inicios y pasos,
 grabar videos y probarlo.

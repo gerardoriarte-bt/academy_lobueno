@@ -77,8 +77,8 @@ node-js:
   larga: No lo abres ni lo usas directamente. Es como el motor que hace andar a otras herramientas, por ejemplo Remotion para hacer animaciones. Si una herramienta dice que le falta Node.js, hay que instalarlo una vez.
 skill:
   termino: Skill
-  corta: Un paquete de instrucciones que le enseña a un agente como Claude Code a hacer bien un tipo de tarea.
-  larga: Es como el manual que le das a alguien nuevo en el equipo. Por ejemplo, una skill de Remotion le explica a Claude Code cómo armar animaciones con esa herramienta, para que no tenga que adivinarlo.
+  corta: Un paquete de instrucciones, y si hace falta archivos de referencia, que le enseña a la IA a hacer bien un tipo de tarea.
+  larga: "La armas una vez y la IA la usa cada vez que haces esa tarea. Funciona en Gemini (en Workspace la creas en Workspace Studio y la llamas con @), en Claude y en Claude Code, porque todas usan el mismo formato abierto, SKILL.md. En Google reemplaza a los Gems."
 renderizar:
   termino: Renderizar
   corta: Convertir un proyecto de animación o de video en el archivo final que puedes ver y compartir, por ejemplo un MP4.

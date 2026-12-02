@@ -22,7 +22,7 @@ caminos:
     titulo: Con Claude (revisa las solicitudes nuevas varias veces al día)
     requisitos: [Un plan pago de Claude con tu cuenta de trabajo, Conectores de Google activos en Claude]
 antes_de_empezar:
-  - Terminé el tronco común (sé crear un Gem)
+  - Terminé el tronco común (sé crear una skill)
   - Elegí mi camino y tengo acceso
   - Sé qué solicitudes recibo seguido y qué datos suelen faltar
 entrega:
@@ -46,7 +46,7 @@ materiales:
   - titulo: Semáforo de datos de la Academia
     tipo: guia
     url: /recursos/semaforo-datos.txt
-    para_que: Para revisar qué datos puede pedir tu formulario y qué documentos puede usar el Gem.
+    para_que: Para revisar qué datos puede pedir tu formulario y qué documentos puede usar la skill.
 para_aprender_mas:
   - titulo: Guía de inicios y pasos en Workspace Studio
     tipo: guia
@@ -65,7 +65,7 @@ para_aprender_mas:
 {/* VERIFICAR, camino de Claude: el nombre en español de «Scheduled» en la barra lateral y que la tarea programada pueda agregar filas en Sheets y crear borradores en Gmail sin que alguien apruebe cada acción. */}
 
 {/* VERIFICAR al grabar los videos, con la interfaz de Workspace Studio en español, los
-    nombres exactos de: el inicio «When a form response comes in», los pasos «Ask a Gem»,
+    nombres exactos de: el inicio «When a form response comes in», los pasos «Ask Gemini» (con una skill),
     «Extract», agregar una fila en Sheets, «Send an email», «Notify me in Chat», y los
     botones para probar y activar el flujo. Versión de la ayuda en inglés: answer/16765661. */}
 
@@ -100,8 +100,9 @@ para_aprender_mas:
 
 <Camino id="google">
 
-<Paso id="crear-gem-revisor" titulo="Crea el Gem que revisa las solicitudes">
-  Igual que en el reto 3, crea un [[gem]] nuevo en Gemini y llámalo "Revisor de solicitudes".
+<Paso id="crear-skill-revisor" titulo="Crea la skill que revisa las solicitudes">
+  Igual que en «Tu primer asistente», crea una [[skill]] nueva en Workspace Studio y llámala
+  "Revisor de solicitudes". En la descripción escribe: «Úsala para revisar solicitudes de [tu área]».
   Copia estas instrucciones y reemplaza lo que está entre corchetes:
 
   ```text
@@ -116,21 +117,21 @@ para_aprender_mas:
   No inventes datos que no estén en la solicitud.
   ```
 
-  <Ojo>Si le sumas documentos de referencia, agrégalos desde Google Drive. Workspace Studio solo puede usar los Gems cuyo [[conocimiento]] son archivos de Drive.</Ojo>
-  <DeberiasVer>Tu Gem guardado. Si lo pruebas en la vista previa con una solicitud inventada, responde con las cuatro partes: ESTADO, FALTANTES, RESUMEN y CORREO.</DeberiasVer>
+  <Ojo>Deja la skill activada. Si está apagada, no aparece cuando la buscas desde el flujo.</Ojo>
+  <DeberiasVer>Tu skill activa. Si la pruebas con @ en un documento con una solicitud inventada, responde con las cuatro partes: ESTADO, FALTANTES, RESUMEN y CORREO.</DeberiasVer>
 </Paso>
 
 <Paso id="armar-inicio" titulo="Arma el inicio del flujo">
   Entra a studio.workspace.google.com con tu cuenta de trabajo y crea un [[flujo]] nuevo.
 
   1. **Inicio:** elige «Cuando llega una respuesta del formulario» y selecciona tu formulario.
-  2. **Primer paso:** agrega «Preguntar a un Gem», elige "Revisor de solicitudes" y escribe
-     «Revisa esta solicitud:». Después inserta las respuestas del formulario: aparecen como
+  2. **Primer paso:** agrega «Preguntar a Gemini», suma tu skill "Revisor de solicitudes" y
+     escribe «Revisa esta solicitud:». Después inserta las respuestas del formulario: aparecen como
      botones con el nombre de cada pregunta. Cada botón es una [[variable]].
-  3. **Segundo paso:** agrega «Extraer» y pídele que saque de la respuesta del Gem cuatro
+  3. **Segundo paso:** agrega «Extraer» y pídele que saque de la respuesta de Gemini cuatro
      datos: estado, faltantes, resumen y correo.
 
-  {/* MEDIA pendiente: <Media src="/media/tu-primer-agente/armar-inicio.mp4" descripcion="Workspace Studio con el inicio de formulario, el paso del Gem con las variables insertadas y el paso de extraer" /> */}
+  {/* MEDIA pendiente: <Media src="/media/tu-primer-agente/armar-inicio.mp4" descripcion="Workspace Studio con el inicio de formulario, el paso Preguntar a Gemini con la skill y las variables insertadas, y el paso de extraer" /> */}
   <DeberiasVer>Un flujo con el inicio del formulario y dos pasos debajo, sin avisos en rojo.</DeberiasVer>
 </Paso>
 
@@ -141,12 +142,12 @@ para_aprender_mas:
      con su variable: la fecha, el correo del solicitante, y el resumen, el estado y los
      faltantes que sacó el paso anterior.
   2. **Enviar un correo:** para, la variable «Tu correo» del formulario. Asunto: "Recibimos tu
-     solicitud". Cuerpo: la variable del correo que escribió el Gem.
+     solicitud". Cuerpo: la variable del correo que escribió la skill.
   3. **Avisarme en Chat:** «Nueva solicitud:» seguido del resumen y el estado.
 
   {/* MEDIA pendiente: <Media src="/media/tu-primer-agente/acciones.mp4" descripcion="Los tres pasos de acción configurados con sus variables" /> */}
-  <Ojo>En el cuerpo del correo usa la variable del correo que sacó el paso «Extraer», no la respuesta completa del Gem. Si no, el solicitante recibe también el ESTADO y los FALTANTES.</Ojo>
-  <DeberiasVer>Un flujo con un inicio y cinco pasos, en este orden: Gem, extraer, fila en Sheets, correo y aviso en Chat.</DeberiasVer>
+  <Ojo>En el cuerpo del correo usa la variable del correo que sacó el paso «Extraer», no la respuesta completa de Gemini. Si no, el solicitante recibe también el ESTADO y los FALTANTES.</Ojo>
+  <DeberiasVer>Un flujo con un inicio y cinco pasos, en este orden: Gemini con tu skill, extraer, fila en Sheets, correo y aviso en Chat.</DeberiasVer>
 </Paso>
 
 </Camino>
@@ -200,14 +201,14 @@ para_aprender_mas:
 </Paso>
 
 <SiAlgoFalla>
-  - **No aparece mi Gem en «Preguntar a un Gem» (Workspace Studio):** si le subiste archivos desde el computador, reemplázalos por archivos de Google Drive, o déjalo sin documentos.
+  - **No aparece mi skill en «Preguntar a Gemini» (Workspace Studio):** revisa que esté activada en la sección de skills.
   - **La hoja no recibe datos o los pone en otra columna:** revisa que la primera fila tenga los cinco encabezados, cada uno con un nombre distinto.
   - **El correo sale con todo el texto del revisor:** con Workspace Studio, el cuerpo tiene que tener solo la variable del correo que sacó «Extraer». Con Claude, agrega a las instrucciones «El borrador lleva solo el mensaje para el solicitante».
 </SiAlgoFalla>
 
 <ParaIrMasAlla>
   Crea el mismo agente con la opción de armar un flujo con Gemini: descríbelo en una frase,
-  como «Cuando alguien llene mi formulario de solicitudes, revisa si está completa con mi Gem,
+  como «Cuando alguien llene mi formulario de solicitudes, revisa si está completa con mi skill,
   regístrala en mi hoja y respóndele por correo». Revisa paso por paso lo que armó y
   compáralo con el tuyo. ¿Qué hizo distinto? ¿Qué corregirías?
 </ParaIrMasAlla>

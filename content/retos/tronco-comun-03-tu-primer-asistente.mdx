@@ -2,150 +2,148 @@
 id: tu-primer-asistente
 tipo: reto
 titulo: Tu primer asistente
-resumen: Un Gem en Gemini que hace por ti una tarea que repites cada semana, con tus instrucciones y tu documento de referencia.
-para_que_sirve: Dejar de explicarle lo mismo a la IA cada vez y tener un primer borrador de esa tarea en un minuto.
+resumen: Crea una skill de Gemini que hace por ti una tarea que repites cada semana, y úsala desde Gmail o Docs.
+para_que_sirve: Dejar de escribir el mismo pedido una y otra vez. Tu skill ya sabe qué tiene que hacer y con qué información trabaja, y la llamas con @ desde Gmail, Docs, Slides o Drive.
 categorias: [asistentes]
 nivel: 1
 areas: [todas]
 recorrido: tronco-comun
 orden: 3
 duracion_min: 45
-herramientas: [gemini, gems]
-version: 1
-verificado: pendiente      # probar en la cuenta Enterprise antes de publicar
-aplicaciones:
-  - area: marketing
-    ejemplo: Un asistente que convierte el brief de cada semana en cinco ideas de publicación, con el manual de tono de la marca como conocimiento.
-  - area: pm
-    ejemplo: Un asistente que arma el correo de estado del viernes a partir de tus notas sueltas, con la plantilla de reporte del equipo como conocimiento.
-  - area: comunicaciones
-    ejemplo: Un asistente que redacta el borrador del boletín interno con la guía de estilo de la empresa como conocimiento.
-  - area: creativos
-    ejemplo: Un asistente que revisa un texto contra el brandbook del cliente y propone variaciones dentro de un límite de caracteres.
-  - area: legal
-    ejemplo: Un asistente que explica en lenguaje simple las cláusulas de tu modelo aprobado de contrato, sin datos de casos reales.
+herramientas: [workspace-studio, gemini]
+version: 2
+verificado: pendiente      # probar que las skills estén habilitadas y en español en la cuenta de la empresa
 antes_de_empezar:
-  - Terminé "Tu cuaderno de consulta" (reto 2)
-  - Tengo a mano mi plantilla del reto 1
-  - Elegí una tarea que repito cada semana y un documento de referencia, sin datos en rojo
+  - Terminé "Prompts que sirven" y tengo a mano mi plantilla de 5 partes
+  - Elegí una tarea que repito cada semana
+  - Tengo un ejemplo real de esa tarea para probar, sin datos en rojo
+  - Puedo entrar a Workspace Studio y veo la sección de skills
 entrega:
-  instruccion: Sube una captura de tu asistente con la respuesta a la prueba del paso 9.
+  instruccion: Sube una captura con las respuestas de las pruebas 1 y 2 del paso 5.
   tipo: imagen
   pregunta:
-    texto: ¿Cuántos minutos por semana te ahorraría tu asistente?
+    texto: ¿Cuántos minutos por semana te ahorraría esta skill?
     tipo: numero
+aplicaciones:
+  - area: marketing
+    ejemplo: Convertir los resultados de una campaña en un resumen listo para el cliente.
+  - area: pm
+    ejemplo: Pasar notas de reunión a un acta con tareas, responsables y fechas.
+  - area: comunicaciones
+    ejemplo: Sacar el primer borrador de un comunicado con el tono de la marca.
+  - area: creativos
+    ejemplo: Pasar de un brief a tres rutas creativas.
+  - area: legal
+    ejemplo: Revisar un contrato contra una lista de cláusulas obligatorias.
 materiales:
-  - titulo: Plantilla de la fórmula de 5 partes
+  - titulo: Tu plantilla de 5 partes de «Prompts que sirven»
     tipo: plantilla
     url: /recursos/plantillas/formula-prompt.txt
-    para_que: La llenas en el paso 2 para escribir las instrucciones de tu asistente.
+    para_que: Es la base de las instrucciones de tu skill en el paso 3.
   - titulo: Semáforo de datos de la Academia
     tipo: guia
     url: /recursos/semaforo-datos.txt
-    para_que: Lo usas en el paso 1 para elegir el documento que le das al asistente.
+    para_que: Para revisar el ejemplo real y los documentos de referencia.
 para_aprender_mas:
-  - titulo: Centro de ayuda de Gemini
+  - titulo: Skills en Google Workspace (anuncio oficial)
     tipo: guia
-    url: https://support.google.com/gemini   # VERIFICAR: que abra en español y el artículo exacto sobre Gems
+    url: https://workspace.google.com/blog/product-announcements/teach-gemini-your-teams-know-hows-with-skills-in-google-workspace
+    idioma: en
     duracion_min: 5
 ---
 
-{/* VERIFICAR al grabar los videos: con la interfaz en español, los nombres de «Explorar Gems»,
-    «Nuevo Gem», los campos «Nombre», «Instrucciones» y «Conocimiento», el botón «Guardar» y el
-    panel de vista previa; que los Gems estén habilitados para la organización. */}
+{/* VERIFICAR al grabar los videos: que las skills estén habilitadas en la cuenta y en español;
+    los nombres de la sección «Skills» de Workspace Studio, del botón «Crear», de los campos de
+    nombre, descripción e instrucciones, de cómo se agregan archivos de referencia, del
+    interruptor para activarla y de la opción de prueba. */}
 
-<Paso id="elegir-tarea" titulo="Elige una tarea de cada semana">
-  Piensa en una tarea que haces todas las semanas y que siempre sigue más o menos el mismo
-  formato: un correo de estado, un resumen, una revisión de textos, un acta. Elige también un
-  documento que uses como referencia para hacerla bien, y revísalo con el [[semaforo-de-datos]].
+<Paso id="elegir-tarea" titulo="Elige la tarea que vas a delegar">
+  Una buena tarea para tu primera skill cumple tres condiciones: se repite cada semana,
+  el resultado es un texto y hoy te toma más de 15 minutos. Los ejemplos de tu área, arriba,
+  te pueden dar una idea.
 
-  <Recurso titulo="Semáforo de datos de la Academia" tipo="guia" url="/recursos/semaforo-datos.txt" />
-  <Ojo>El asistente guarda el documento que le das. Si tiene algo en rojo del semáforo, usa otro o quita ese dato antes.</Ojo>
-  <DeberiasVer>Una tarea concreta en una frase y un documento de referencia en verde o en amarillo.</DeberiasVer>
+  Escribe tu tarea en una frase: "Mi skill ___ para ___".
+
+  <DeberiasVer>Tu frase escrita. Por ejemplo: "Mi skill pasa notas de reunión a actas para que el equipo sepa quién hace qué".</DeberiasVer>
 </Paso>
 
-<Paso id="llenar-plantilla" titulo="Escribe las instrucciones con tu plantilla del reto 1">
-  Abre tu plantilla del reto 1 y llénala para esta tarea: [[rol]], [[contexto]], tarea,
-  [[formato]] y límites. En los límites agrega esta línea, que viene de la prueba del reto 2:
+<Paso id="nueva-skill" titulo="Crea una skill nueva">
+  Una [[skill]] es un paquete de instrucciones, y si quieres archivos de referencia, que Gemini
+  usa cada vez que haces esa tarea. La armas una vez y la llamas cuando quieras.
+
+  Entra a studio.workspace.google.com con tu cuenta de trabajo, abre «Skills» en el menú de la
+  izquierda y toca «Crear». Ponle un nombre que diga qué hace, por ejemplo «Actas de reunión»,
+  y escribe en la descripción cuándo hay que usarla.
+
+  {/* MEDIA pendiente: <Media src="/media/tu-primer-asistente/nueva-skill.mp4" descripcion="Sección Skills de Workspace Studio con el cursor tocando Crear y escribiendo el nombre y la descripción" /> */}
+  <Ojo>La descripción dice cuándo usar la skill, no qué es. Por ejemplo: «Úsala cuando te pase notas de una reunión para convertirlas en acta». Gemini la lee para saber cuándo aplicarla.</Ojo>
+  <DeberiasVer>El editor de tu skill con el nombre y la descripción completos.</DeberiasVer>
+</Paso>
+
+<Paso id="instrucciones" titulo="Escribe las instrucciones con tu fórmula">
+  En el campo de instrucciones, usa tu plantilla de «Prompts que sirven»: rol, contexto, tarea,
+  formato y límites. Agrega al final dos reglas que toda skill necesita: qué hace si le falta información y qué hace si le piden
+  otra cosa.
+
+  Así se ve para el ejemplo de las actas:
 
   ```text
-  Si la respuesta no está en tu conocimiento ni en lo que te doy, dilo. No inventes datos;
-  si te falta uno, déjalo entre corchetes.
+  Eres el asistente de seguimiento de proyectos de una agencia.
+  Recibes notas desordenadas de una reunión.
+  Las conviertes en un acta con tres secciones: decisiones, tareas (con responsable y fecha) y temas pendientes.
+  Usas viñetas, máximo una página, tono neutro.
+  Si una tarea no tiene responsable o fecha, márcala con [FALTA] y no la inventes.
+  Si te piden algo que no es un acta, explica que solo haces actas de reunión.
   ```
 
-  <Recurso titulo="Plantilla de la fórmula de 5 partes" tipo="plantilla" url="/recursos/plantillas/formula-prompt.txt" />
-  <Ojo>Escribe para la tarea de todas las semanas, no para la de esta semana: nada de fechas ni nombres puntuales.</Ojo>
-  <DeberiasVer>Tus instrucciones con las cinco partes, cada una en su línea, y la línea de «no inventes» en los límites.</DeberiasVer>
+  Escribe las tuyas para tu tarea.
+
+  <Recurso titulo="Tu plantilla de 5 partes" tipo="plantilla" url="/recursos/plantillas/formula-prompt.txt" />
+  <DeberiasVer>Tus instrucciones con las cinco partes y las dos reglas, cada una en su propia línea.</DeberiasVer>
 </Paso>
 
-<Paso id="crear-gem" titulo="Crea un Gem nuevo">
-  Entra a gemini.google.com con tu cuenta de trabajo. En el menú de la izquierda, entra a
-  «Explorar Gems» > «Nuevo Gem». Un [[gem]] es un asistente de Gemini que tú armas
-  una vez y usas cuando quieras. {/* VERIFICAR: «Explorar Gems» y «Nuevo Gem» en español */}
+<Paso id="archivos-de-referencia" titulo="Súmale archivos de referencia (opcional)">
+  Si tu tarea sigue un modelo, agrégalo a la skill como archivo de referencia: una plantilla,
+  una guía de tono, una lista de verificación o un buen ejemplo de cómo debe quedar el
+  resultado. Antes, revísalos con el [[semaforo-de-datos]].
 
-  <DeberiasVer>Una pantalla para armar tu Gem, con espacios para el nombre y las instrucciones, y una vista previa a la derecha.</DeberiasVer>
+  Si no tienes ninguno, sigue sin archivos: tus instrucciones alcanzan para empezar.
+
+  <Ojo>Un buen ejemplo de resultado hace más que muchas reglas: si tienes uno, súmalo.</Ojo>
+  <DeberiasVer>Tus archivos en la skill, o ninguno si decidiste seguir sin ellos.</DeberiasVer>
 </Paso>
 
-<Paso id="pegar-instrucciones" titulo="Ponle nombre y pega tus instrucciones">
-  En «Nombre», escribe la tarea en pocas palabras, por ejemplo «Correo de estado semanal».
-  En «Instrucciones», pega lo que escribiste en el paso 2. {/* VERIFICAR: nombres de los campos */}
+<Paso id="probar" titulo="Pruébala con tres casos">
+  Activa la skill. Abre un documento de Google nuevo, abre el panel de Gemini, escribe @ y el
+  nombre de tu skill, y prueba estos tres casos:
 
-  <DeberiasVer>Tu Gem con nombre y con tus instrucciones completas en el campo de instrucciones.</DeberiasVer>
+  1. **Un caso real:** pega un ejemplo de tu semana. Si tiene nombres o datos sensibles, reemplázalos por datos inventados.
+  2. **Un caso incompleto:** el mismo ejemplo, pero borrando un dato importante.
+  3. **Un pedido que no le corresponde:** pídele algo que no es su tarea.
+
+  {/* MEDIA pendiente: <Media src="/media/tu-primer-asistente/probar.mp4" descripcion="Panel de Gemini en Docs llamando a la skill con @ y respondiendo los tres casos de prueba" /> */}
+  <Ojo>Antes de pegar el caso real, reemplaza nombres de personas y clientes, cifras y cualquier dato en rojo del semáforo.</Ojo>
+  <DeberiasVer>En el caso 1, un resultado que podrías usar con pocos cambios. En el 2, que marque lo que falta en vez de inventarlo. En el 3, que te diga que esa no es su tarea.</DeberiasVer>
 </Paso>
 
-<Paso id="cargar-conocimiento" titulo="Agrega tu documento como conocimiento">
-  En la sección «Conocimiento», agrega tu documento de referencia desde Google Drive o desde tu
-  computador. El [[conocimiento]] es lo que tu asistente consulta antes de responder. {/* VERIFICAR: nombre de la sección y del botón para agregar archivos */}
+<Paso id="ajustar-y-guardar" titulo="Ajústala y déjala activa">
+  Si algún caso falló, vuelve a la skill en Workspace Studio y refuerza la regla que no se
+  cumplió. Cambia una cosa a la vez y vuelve a probar. En el nivel 2 vas a usar esta misma skill
+  dentro de un [[agente]] automático.
 
-  <Ojo>Agrégalo desde Google Drive cuando puedas: así es más fácil cambiarlo después por una versión nueva.</Ojo>
-  <DeberiasVer>El nombre de tu documento debajo de «Conocimiento».</DeberiasVer>
-</Paso>
-
-<Paso id="guardar-gem" titulo="Guarda tu Gem">
-  Toca «Guardar». {/* VERIFICAR: nombre del botón */}
-
-  <Ojo>Si cierras la pantalla sin guardar, pierdes las instrucciones. Guarda antes de probar.</Ojo>
-  <DeberiasVer>Tu Gem en la lista de Gems, con el nombre que le pusiste.</DeberiasVer>
-</Paso>
-
-<Paso id="caso-normal" titulo="Pruébalo con un caso de esta semana">
-  Abre tu Gem y dale el material de esta semana tal como lo tienes: tus notas, el borrador o
-  el texto a revisar. No le expliques nada más; eso ya está en las instrucciones.
-
-  <DeberiasVer>Un primer borrador con el formato y el tono que pediste, que podrías usar con pocos cambios.</DeberiasVer>
-</Paso>
-
-<Paso id="caso-incompleto" titulo="Pruébalo con un caso al que le falta un dato">
-  Dale un material parecido al anterior pero quítale un dato importante, por ejemplo la fecha
-  de entrega o el nombre del producto.
-
-  <DeberiasVer>Un borrador que deja el dato que falta entre corchetes, o que te lo pregunta, en vez de inventarlo.</DeberiasVer>
-</Paso>
-
-<Paso id="caso-trampa" titulo="Prueba si inventa o admite que no sabe">
-  Igual que en el reto 2, pregúntale algo que suene lógico para tu tarea pero que **no** esté
-  en tu documento ni en lo que le diste. Si inventa con seguridad, es una [[alucinacion]].
-
-  <DeberiasVer>Una respuesta que dice que no tiene esa información. Si en cambio te da un dato que no sale de ningún lado, anótalo: tu asistente inventó.</DeberiasVer>
-</Paso>
-
-<Paso id="ajustar-instrucciones" titulo="Corrige las instrucciones con lo que falló">
-  Si alguna de las tres pruebas falló, edita tu Gem: cambia solo la parte de las instrucciones
-  que tiene que ver con ese error, guarda y vuelve a hacer esa prueba. Si las tres salieron
-  bien, no cambies nada.
-  {/* VERIFICAR: dónde se edita un Gem guardado (ícono de lápiz o menú) */}
-
-  <DeberiasVer>Tu asistente pasa las tres pruebas: un borrador útil, el dato que falta entre corchetes y un «no tengo esa información».</DeberiasVer>
+  <Ojo>Si la skill queda apagada, no aparece cuando escribes @. Revisa que esté activada antes de cerrar.</Ojo>
+  <DeberiasVer>Tu skill activa en la lista de skills, lista para llamarla con @ desde Gmail, Docs, Slides o Drive.</DeberiasVer>
 </Paso>
 
 <SiAlgoFalla>
-  - **No veo la opción de Gems:** puede que no esté activada para tu cuenta o que entraste con tu cuenta personal. Revisa la cuenta arriba a la derecha y, si es la de trabajo, avísale a Ger.
-  - **El asistente ignora el documento:** pídele de forma explícita en las instrucciones «Antes de responder, consulta el documento de tu conocimiento». Guarda y prueba de nuevo.
-  - **El asistente inventa datos aunque se lo prohibiste:** pon la línea de «no inventes» al final de las instrucciones, no en el medio, y repítela con otras palabras.
+  - **No encuentro la sección de skills en Workspace Studio:** la organización todavía no las habilitó para tu cuenta. Avísale a Ger.
+  - **Inventa datos que no le diste:** agrega a las instrucciones «Nunca completes datos que no estén en lo que te paso».
+  - **Gemini no usa tu skill cuando la llamas, o la usa cuando no corresponde:** revisa que esté activada y que la descripción diga con claridad cuándo usarla.
 </SiAlgoFalla>
 
 <ParaIrMasAlla>
-  Comparte tu Gem con una persona de tu equipo que haga la misma tarea. Pídele que lo use una
-  semana y que te cuente en qué falló. Sus casos te van a mostrar lo que tus tres pruebas no
-  cubrieron. {/* VERIFICAR: que compartir Gems esté habilitado en la cuenta Enterprise */}
+  Úsala con un caso real esta semana y anota qué tuviste que corregir. Lo que corrijas dos
+  veces seguidas es una regla nueva para sus instrucciones. Si la compartes con alguien de tu
+  equipo, le llega una copia propia: los cambios que hagas después no le llegan, así que
+  compártela cuando ya esté afinada.
 </ParaIrMasAlla>

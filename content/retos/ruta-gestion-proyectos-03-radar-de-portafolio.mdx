@@ -11,7 +11,7 @@ recorrido: ruta
 ruta: gestion-proyectos
 orden: 3
 duracion_min: 60
-herramientas: [google-sheets, gems, n8n, claude]
+herramientas: [google-sheets, notebooklm, n8n, claude]
 version: 1
 verificado: pendiente      # probar ambos caminos con al menos 3 trackers reales
 caminos:
@@ -19,8 +19,8 @@ caminos:
     titulo: Con n8n (corre solo cada lunes)
     requisitos: [Usuario en el n8n de la Academia, Plantilla «PM · Radar» que preparó Ger]
   - id: google
-    titulo: Con un Gem (lo corres tú cada lunes)
-    requisitos: [Gemini con tu cuenta de trabajo]
+    titulo: Con NotebookLM (lo corres tú cada lunes)
+    requisitos: [NotebookLM con tu cuenta de trabajo]
   - id: claude
     titulo: Con Claude (corre solo cada lunes)
     requisitos: [Un plan pago de Claude con tu cuenta de trabajo, Conectores de Google activos en Claude]
@@ -51,9 +51,9 @@ materiales:
     url: /recursos/plantillas/vista-ia-tracker.txt
     para_que: Para escribir reglas que usen columnas que existen en todos tus trackers.
 para_aprender_mas:
-  - titulo: Usar Gems en Gemini
+  - titulo: Cómo crear un cuaderno en NotebookLM
     tipo: guia
-    url: https://support.google.com/gemini/answer/15146780?hl=es
+    url: https://support.google.com/notebooklm/answer/16206563?hl=es
     duracion_min: 5
   - titulo: Revisión humana antes de que un agente actúe (n8n)
     tipo: guia
@@ -65,7 +65,7 @@ para_aprender_mas:
 {/* VERIFICAR, camino de Claude: que la tarea programada lea varias hojas compartidas con la cuenta de la persona y cree borradores en Gmail sin aprobación en cada acción. */}
 
 {/* VERIFICAR al probar: en n8n, que la plantilla «PM · Radar» lea pestañas llamadas «Vista IA»
-    de hojas compartidas con la cuenta de Google de la persona; en el Gem, que lea la pestaña
+    de hojas compartidas con la cuenta de Google de la persona; en NotebookLM, que lea la pestaña
     correcta cuando el tracker tiene varias. */}
 
 <Paso id="reglas-de-riesgo" titulo="Escribe tus reglas de riesgo">
@@ -81,7 +81,7 @@ para_aprender_mas:
 <Paso id="mis-proyectos" titulo="Haz la lista de tus proyectos">
   Crea una hoja llamada «Mis proyectos» con dos columnas: proyecto y link. En cada fila pega
   el link de un tracker que ya tiene la Vista IA. La usan los caminos de n8n y de Claude; con el
-  Gem, te sirve para saber qué trackers cargar.
+  cuaderno de NotebookLM, te sirve para saber qué trackers cargar.
 
   <DeberiasVer>Una fila por proyecto activo, cada una con el link de su tracker.</DeberiasVer>
 </Paso>
@@ -105,13 +105,14 @@ para_aprender_mas:
 
 <Camino id="google">
 
-<Paso id="g-crear-gem" titulo="Crea el Gem del radar">
-  Crea un [[gem]] llamado «Radar». En las instrucciones, pega tus reglas y el formato del radar,
-  y agrega: «Usa solo la pestaña Vista IA de cada archivo. Hoy es la fecha en que te escribo».
-  En [[conocimiento]], agrega desde Drive tus trackers (hasta 10).
+<Paso id="g-cuaderno" titulo="Crea el cuaderno del radar en NotebookLM">
+  Crea un cuaderno llamado «Radar» y agrega desde Drive tus trackers como fuentes. En la
+  configuración del chat, elige un estilo personalizado y pega tus reglas y el formato del radar,
+  con esta línea al final: «Usa solo la pestaña Vista IA de cada fuente. Hoy es la fecha en que
+  te escribo».
 
-  <Ojo>Agrégalos desde Drive y no como archivos descargados: así el Gem lee siempre la versión del día.</Ojo>
-  <DeberiasVer>Un Gem «Radar» con tus reglas y tus trackers como conocimiento.</DeberiasVer>
+  <Ojo>NotebookLM no actualiza solas las hojas. Cada lunes, antes de correr el radar, sincroniza las fuentes: si no, el radar lee los trackers de la semana pasada.</Ojo>
+  <DeberiasVer>Un cuaderno «Radar» con tus trackers como fuentes y tus reglas en la configuración del chat.</DeberiasVer>
 </Paso>
 
 </Camino>
@@ -138,8 +139,8 @@ para_aprender_mas:
 </Camino>
 
 <Paso id="primer-radar" titulo="Corre tu primer radar y revísalo">
-  En n8n, toca «Execute workflow» y abre el borrador del radar en tu Gmail. Con el Gem, escribe
-  «Corre el radar de hoy». Con Claude, abre la tarea programada y córrela ahora. Elige 3 alertas y compruébalas en los trackers.
+  En n8n, toca «Execute workflow» y abre el borrador del radar en tu Gmail. En NotebookLM, sincroniza
+  las fuentes y escribe «Corre el radar de hoy». Con Claude, abre la tarea programada y córrela ahora. Elige 3 alertas y compruébalas en los trackers.
 
   <Ojo>Si una alerta no es real, corrige la regla o el dato del tracker, no el resultado del radar. Si no, el próximo lunes se repite.</Ojo>
   <DeberiasVer>El radar con proyectos en riesgo, la regla que rompe cada uno y las 3 alertas que comprobaste.</DeberiasVer>

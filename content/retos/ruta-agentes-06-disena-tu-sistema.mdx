@@ -10,7 +10,7 @@ areas: [todas]
 recorrido: ruta
 ruta: agentes
 orden: 6
-duracion_min: 90
+duracion_min: 60
 herramientas: [workspace-studio, n8n, claude-code, chatgpt]
 version: 1
 verificado: pendiente      # revisar con la primera persona que lo haga
@@ -73,24 +73,24 @@ para_aprender_mas:
 ---
 
 <Paso id="problema-y-patron" titulo="Define el problema y elige el patrón">
-  Llena las secciones 1 a 4 de la plantilla de diseño: el problema, si conviene un flujo o un
-  agente, los roles y el patrón.
+  Llena las secciones 1 a 4 de la plantilla de diseño: el problema, si conviene un [[flujo]] o un
+  [[agente]], los roles y el [[patron]].
 
   <Recurso titulo="Plantilla de diseño de un sistema de agentes" tipo="plantilla" url="/recursos/plantillas/diseno-sistema-agentes.txt" />
   <Ojo>Si los pasos son siempre los mismos, elige un flujo. Un agente que hace siempre lo mismo es un flujo más caro y menos predecible.</Ojo>
-  <DeberiasVer>El problema en dos frases, tu elección de flujo o agente con su razón, hasta 4 roles y un patrón marcado.</DeberiasVer>
+  <DeberiasVer>El problema en dos frases, tu elección de flujo o agente con su razón, hasta 3 roles y un patrón marcado.</DeberiasVer>
 </Paso>
 
 <Paso id="contratos-y-frenos" titulo="Escribe los contratos y los frenos">
-  Llena las secciones 5 a 7: un contrato de contexto por rol, cuándo para el sistema y dónde
+  Llena las secciones 5 a 7: un [[contrato-de-contexto]] por rol, cuándo para el sistema y dónde
   aprueba una persona.
 
   <DeberiasVer>Un contrato por rol y las reglas de parada y aprobación. Con eso, otra persona podría construir tu sistema sin preguntarte.</DeberiasVer>
 </Paso>
 
 <Paso id="datos-costo-medicion" titulo="Revisa datos, costo y cómo vas a medir">
-  Llena las secciones 8 a 10: qué datos toca cada rol según el semáforo, cuántas llamadas al
-  modelo hace en el peor caso y tus 3 casos de prueba.
+  Llena las secciones 8 a 10: qué datos toca cada rol según el [[semaforo-de-datos]], cuántas llamadas al
+  [[modelo]] hace en el peor caso y tus 3 casos de prueba.
 
   Con el diseño completo, elige el camino donde lo vas a construir: el que mejor encaja con
   el patrón y las herramientas a las que tienes acceso.
@@ -102,9 +102,9 @@ para_aprender_mas:
 <Camino id="google">
 
 <Paso id="g-construir" titulo="Construye la versión mínima en Workspace Studio">
-  Si tu patrón es una cadena o un enrutador, constrúyelo como en "Cadena de especialistas":
-  un paso de IA por rol, con «Repetir para cada» o condiciones donde haga falta, y Gems con
-  las instrucciones de cada contrato.
+  Si tu patrón es una cadena o un [[enrutador]], constrúyelo como en "Cadena de especialistas":
+  un paso de IA por rol, con «Repetir para cada» o condiciones donde haga falta, y una [[skill]]
+  con las instrucciones de cada contrato.
 
   <DeberiasVer>El flujo corriendo con tu primer caso de prueba.</DeberiasVer>
 </Paso>
@@ -114,10 +114,10 @@ para_aprender_mas:
 <Camino id="n8n">
 
 <Paso id="n-construir" titulo="Construye la versión mínima en n8n">
-  Parte de la plantilla del reto que más se parece a tu patrón: A1 para cadenas, A3 para
-  orquestador con subagentes y A4 para evaluador y optimizador. Ajusta los roles a tu diseño.
+  Parte de la plantilla del reto que más se parece a tu patrón: A1 para cadenas, A3 para un
+  [[orquestador]] que delega en cada [[subagente]] y A4 para evaluador y optimizador. Ajusta los roles a tu diseño.
 
-  <DeberiasVer>El flujo corriendo con tu primer caso de prueba y los pasos intermedios visibles.</DeberiasVer>
+  <DeberiasVer>El flujo corriendo con tu primer caso de prueba y los [[pasos-intermedios]] visibles.</DeberiasVer>
 </Paso>
 
 </Camino>
