@@ -1,26 +1,12 @@
 import Link from "next/link";
 import {
   ArrowRight,
-  Bot,
-  Check,
-  Clapperboard,
   Clock,
-  FolderKanban,
   Gauge,
-  LifeBuoy,
-  ListChecks,
-  Lock,
-  Send,
-  ShieldCheck,
-  Star,
-  Users,
-  type LucideIcon,
 } from "lucide-react";
 import { getRetos, getRutas } from "@/lib/content/retos";
-import { esRecomendada, rutasConConteo, textoNiveles } from "@/lib/content/rutas";
 import { aMeta, type RetoMeta } from "@/lib/content/tipos";
 import { NIVEL_LABEL } from "@/lib/content/taxonomia";
-import { EstadoBadge } from "@/components/retos/estado-badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { requireNivelado } from "@/lib/auth/dal";
@@ -29,37 +15,16 @@ import { areaDe } from "@/lib/nivelacion/toma";
 import { estadosDe, ordenCatalogo } from "@/lib/unlock";
 import type { EstadoReto } from "@/lib/unlock/tipos";
 import { cn } from "@/lib/utils";
+import { NIVELES_MAPA, construirMapa } from "@/lib/content/mapa";
+import { MapaAnimado } from "@/components/inicio/mapa-animado";
 
-const ICONO_RUTA: Record<string, LucideIcon> = {
-  agentes: Bot,
-  creativa: Clapperboard,
-  "gestion-proyectos": FolderKanban,
-};
 
-const COMO_FUNCIONA: { icono: LucideIcon; titulo: string; texto: string }[] = [
-  {
-    icono: ListChecks,
-    titulo: "Sigue los pasos",
-    texto: "Cada paso te dice qué hacer y qué deberías ver en tu pantalla. Sin teoría de más.",
-  },
-  {
-    icono: LifeBuoy,
-    titulo: "Si te trabas, avisa",
-    texto: "«Me trabé» le llega a Ger con el paso exacto. Nadie se queda atascado solo.",
-  },
-  {
-    icono: Send,
-    titulo: "Entrega y avanza",
-    texto: "Subes una captura o un link de lo que hiciste y se abre el siguiente reto.",
-  },
-];
 
 export default async function InicioPage() {
   // I18: sin la toma 1 de la nivelación no hay inicio (servidor + base). D12: el área recomienda, no limita.
   const usuario = await requireNivelado();
   const retos = getRetos().map(aMeta);
   const area = await areaDe(usuario.id);
-  const rutas = rutasConConteo(getRutas(), retos);
   const { estados, datos } = await estadosDe(usuario.id, retos);
   const estadoDe = (id: string) => estados.get(id)!.estado;
 
@@ -78,6 +43,7 @@ export default async function InicioPage() {
   const troncoTerminado =
     troncoQueBloquea.length > 0 && troncoQueBloquea.every((r) => estadoDe(r.id) === "completado");
   const nombre = usuario.nombre?.trim().split(/\s+/)[0] || usuario.email.split("@")[0];
+  const mapa = construirMapa({ retos, rutas: getRutas(), estados, area, esSuperadmin: usuario.rol === "superadmin" });
   const pct = troncoComun.length === 0 ? 0 : Math.round((completados / troncoComun.length) * 100);
 
   return (
@@ -154,12 +120,6 @@ export default async function InicioPage() {
                   Ver todos los retos
                 </Link>
               )}
-              <Link
-                href="/mapa"
-                className="inline-flex min-h-11 items-center font-medium text-neutral-0 underline underline-offset-4 hover:text-neutral-300"
-              >
-                Ver el mapa de aprendizaje
-              </Link>
             </div>
           </div>
 
@@ -172,109 +132,12 @@ export default async function InicioPage() {
         </div>
       </section>
 
-      {/* ── Tu camino ── */}
-      {troncoComun.length > 0 && (
-        <section aria-labelledby="camino-titulo">
-          <div className="max-w-[70ch]">
-            <h2 id="camino-titulo" className="font-display text-3xl font-bold">
-              Tu camino en el tronco común
-            </h2>
-            <p className="mt-2 text-lg text-neutral-700">
-              {troncoComun.length} retos cortos, en orden. Cada uno se abre cuando entregas el anterior.
-            </p>
-          </div>
-          <ol className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-            {troncoComun.map((r, i) => (
-              <EtapaCamino
-                key={r.id}
-                reto={r}
-                numero={i + 1}
-                estado={estadoDe(r.id)}
-                actual={proximo?.id === r.id}
-              />
-            ))}
-          </ol>
-          <p className="mt-4 inline-flex items-center gap-2 text-sm text-neutral-700">
-            <Icon as={ShieldCheck} size={16} />
-            Tu avance es privado: solo tú y Ger lo ven. Aquí no hay rankings.
-          </p>
-        </section>
-      )}
-
-      {/* ── Cómo funciona ── */}
-      <section aria-labelledby="como-titulo" className="rounded-block border border-neutral-200 bg-neutral-0 p-6 sm:p-10">
-        <h2 id="como-titulo" className="font-display text-3xl font-bold">
-          Cómo funciona un reto
-        </h2>
-        <ol className="mt-8 grid gap-8 md:grid-cols-3">
-          {COMO_FUNCIONA.map((p, i) => (
-            <li key={p.titulo} className="flex gap-4">
-              <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-neutral-900">
-                <Icon as={p.icono} />
-              </span>
-              <div>
-                <h3 className="text-xl font-bold">
-                  <span className="tabular text-neutral-500">{i + 1}. </span>
-                  {p.titulo}
-                </h3>
-                <p className="mt-1 text-neutral-700">{p.texto}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      {/* ── Lo que viene después ── */}
-      <section aria-labelledby="rutas-titulo">
-        <div className="max-w-[70ch]">
-          <h2 id="rutas-titulo" className="font-display text-3xl font-bold">
-            Lo que viene después
-          </h2>
-          <p className="mt-2 text-lg text-neutral-700">
-            Al terminar el tronco común se abren estas rutas. Elige la que más te sirva para tu trabajo; puedes
-            hacer varias.{" "}
-            <Link href="/mapa" className="font-medium text-neutral-900 underline underline-offset-4 hover:text-accent-800">
-              Ver el mapa completo
-            </Link>
-          </p>
-        </div>
-        <ul className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {rutas.map((ruta) => (
-            <li key={ruta.id}>
-              <article className="flex h-full flex-col gap-4 rounded-card border border-neutral-200 bg-neutral-0 p-6">
-                <span className="inline-flex size-12 items-center justify-center rounded-card bg-neutral-950 text-neutral-0">
-                  <Icon as={ICONO_RUTA[ruta.id] ?? Bot} />
-                </span>
-                <div>
-                  <h3 className="text-xl font-bold">{ruta.titulo}</h3>
-                  <p className="mt-1 text-neutral-700">{ruta.descripcion}</p>
-                </div>
-                <p className="flex items-start gap-2 text-sm text-neutral-900">
-                  <Icon as={Users} size={16} className="mt-0.5 shrink-0" />
-                  {ruta.paraQuien}
-                </p>
-                {esRecomendada(ruta, area) && (
-                  <p className="inline-flex w-fit items-center gap-1.5 rounded-pill bg-neutral-950 px-3 py-1 text-sm font-semibold text-neutral-0">
-                    <Icon as={Star} size={14} />
-                    Recomendada para tu área
-                  </p>
-                )}
-                <p className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-neutral-200 pt-4 text-sm text-neutral-700">
-                  <span>
-                    {ruta.retos} {ruta.retos === 1 ? "reto" : "retos"} · {textoNiveles(ruta)}
-                  </span>
-                  {!troncoTerminado && (
-                    <span className="inline-flex items-center gap-1.5">
-                      <Icon as={Lock} size={16} />
-                      Se abre al terminar el tronco común
-                    </span>
-                  )}
-                </p>
-              </article>
-            </li>
-          ))}
-        </ul>
-      </section>
+      {/* ── Cómo aprovechar la academia: tronco → ruta → nivel, animado ── */}
+      <MapaAnimado
+        mapa={mapa}
+        niveles={NIVELES_MAPA.map(({ nivel, titulo }) => ({ nivel, titulo }))}
+        troncoTerminado={troncoTerminado}
+      />
     </div>
   );
 }
@@ -344,58 +207,3 @@ function TarjetaProximo({
   );
 }
 
-function EtapaCamino({
-  reto,
-  numero,
-  estado,
-  actual,
-}: {
-  reto: RetoMeta;
-  numero: number;
-  estado: EstadoReto;
-  actual: boolean;
-}) {
-  const abierto = estado === "completado" || estado === "en-curso" || estado === "disponible";
-  return (
-    <li
-      aria-current={actual ? "step" : undefined}
-      className={cn(
-        "relative flex flex-col gap-3 rounded-card p-5",
-        actual && "border-2 border-neutral-900 bg-neutral-0",
-        !actual && abierto && "border border-neutral-200 bg-neutral-0",
-        !abierto && "border border-dashed border-neutral-300 bg-neutral-50",
-      )}
-    >
-      <div className="flex items-center justify-between gap-3">
-        <span
-          className={cn(
-            "tabular inline-flex size-9 items-center justify-center rounded-full font-display text-lg font-bold",
-            estado === "completado" ? "bg-neutral-900 text-neutral-0" : "bg-neutral-100 text-neutral-900",
-          )}
-          aria-hidden="true"
-        >
-          {estado === "completado" ? <Icon as={Check} size={18} /> : numero}
-        </span>
-        <EstadoBadge estado={estado} acento={false} />
-      </div>
-      <h3 className="text-xl font-bold">
-        <span className="sr-only">Reto {numero}: </span>
-        {reto.titulo}
-      </h3>
-      <p className="text-sm text-neutral-700">{reto.paraQueSirve}</p>
-      <p className="mt-auto inline-flex items-center gap-1.5 text-sm text-neutral-700">
-        <Icon as={Clock} size={16} />
-        {reto.duracionMin} min
-      </p>
-      {abierto && (
-        <Link
-          href={`/reto/${reto.slug}`}
-          className="font-medium text-neutral-900 underline underline-offset-2 after:absolute after:inset-0 after:rounded-card hover:text-accent-800"
-        >
-          {estado === "completado" ? "Repasar" : estado === "en-curso" ? "Continuar" : "Empezar"}
-          <span className="sr-only"> reto {numero}: {reto.titulo}</span>
-        </Link>
-      )}
-    </li>
-  );
-}

@@ -37,7 +37,7 @@ export type ContextoValidacion = {
 export const DIAS_VERIFICADO_VIEJO = 120;
 
 /** Rutas de la app a las que un reto puede enlazar. */
-export const RUTAS_APP: readonly string[] = ["/", "/catalogo", "/mapa", "/nivelacion", "/perfil"];
+export const RUTAS_APP: readonly string[] = ["/", "/catalogo", "/nivelacion", "/perfil"];
 
 export const COMPONENTES_MDX = [
   "Paso",
