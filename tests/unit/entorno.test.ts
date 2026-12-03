@@ -14,7 +14,7 @@ const PROD_OK = {
   AUTH_GOOGLE_ID: "id-falso",
   AUTH_GOOGLE_SECRET: "secreto-falso",
   SUPERADMIN_EMAIL: "ger@example.com",
-  CONTACTO_ACCESO_EMAIL: "ger@example.com",
+  CONTACTOS_SOPORTE: "Persona Uno <uno@example.com>",
   S3_BUCKET: "academia-capturas",
 };
 const DEMO_OK = { ...PROD_OK, MODO_DEMO: "1", DEMO_PASSWORD: "clave-de-demo-1234", AUTH_TEST_PROVIDER: "1" };
@@ -94,7 +94,7 @@ describe("normalización y cookie", () => {
 describe("validación del entorno de producción (D16)", () => {
   const sin = (k: string) => ({ ...PROD_OK, [k]: undefined });
 
-  it.each(["DATABASE_URL", "NEXTAUTH_URL", "NEXTAUTH_SECRET", "AUTH_GOOGLE_ID", "AUTH_GOOGLE_SECRET", "SUPERADMIN_EMAIL", "CONTACTO_ACCESO_EMAIL", "S3_BUCKET"])(
+  it.each(["DATABASE_URL", "NEXTAUTH_URL", "NEXTAUTH_SECRET", "AUTH_GOOGLE_ID", "AUTH_GOOGLE_SECRET", "SUPERADMIN_EMAIL", "CONTACTOS_SOPORTE", "S3_BUCKET"])(
     "se niega a arrancar si falta %s y lo dice por su nombre",
     (k) => {
       expect(() => validarEntorno(sin(k))).toThrow(new RegExp(k));

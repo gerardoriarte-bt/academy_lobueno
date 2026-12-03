@@ -9,7 +9,7 @@
 # Qué hace: verifica prerrequisitos -> crea el repo de ECR si falta -> construye y sube la imagen demo
 # (tag demo-<sha>) -> crea o actualiza el stack academia-minimo -> en una ACTUALIZACIÓN, manda por SSM
 # "baja la imagen, migra, siembra y reinicia" a la instancia. Al crear, muestra la contraseña UNA vez.
-# --superadmin es obligatorio y su valor no se guarda en ningún archivo del repositorio.
+# --superadmin es obligatorio; --contactos "Nombre <correo>; Nombre <correo>" (soporte, al actualizar). Ninguno se guarda en el repo.
 set -euo pipefail
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -19,11 +19,12 @@ RAIZ="$(cd "$DIR/../../.." && pwd)"
 PLANTILLA="$DIR/academia-minimo.yaml"
 REPO_ECR="${REPO_ECR:-academia-lobueno}"
 
-SUPERADMIN=""; PUBLICA=""; DOMINIO="${DOMINIO:-}"; CERT_CF="${CERT_CF:-}"; TIPO=""; VPC_ID="${VPC_ID:-}"; SUBRED="${SUBRED:-}"; SOLO_PLAN=0; SI=0
+SUPERADMIN=""; CONTACTOS="${CONTACTOS_SOPORTE:-}"; PUBLICA=""; DOMINIO="${DOMINIO:-}"; CERT_CF="${CERT_CF:-}"; TIPO=""; VPC_ID="${VPC_ID:-}"; SUBRED="${SUBRED:-}"; SOLO_PLAN=0; SI=0
 uso() { sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
 while [ $# -gt 0 ]; do
   case "$1" in
     --superadmin) SUPERADMIN="${2:-}"; shift 2 ;;
+    --contactos) CONTACTOS="${2:-}"; shift 2 ;;
     --tipo) TIPO="${2:-}"; shift 2 ;;
     --dominio) DOMINIO="${2:-}"; shift 2 ;;
     --publica) PUBLICA=1; shift ;;
@@ -198,8 +199,14 @@ if [ "$EXISTE_STACK" = 1 ]; then
   CMD_PUBLICA="true"
   [ "$PUBLICA" = 1 ] && CMD_PUBLICA="grep -q '^DEMO_PUBLICA=' /opt/academia/.env && sed -i 's/^DEMO_PUBLICA=.*/DEMO_PUBLICA=1/' /opt/academia/.env || echo DEMO_PUBLICA=1 >> /opt/academia/.env"
   [ "$PUBLICA" = 0 ] && CMD_PUBLICA="sed -i '/^DEMO_PUBLICA=/d' /opt/academia/.env"
+  # Soporte que ve la gente (--contactos o CONTACTOS_SOPORTE): se escribe en el .env de la instancia, nunca en el repo.
+  CMD_CONTACTOS="true"
+  if [ -n "$CONTACTOS" ]; then
+    LINEA_B64="$(printf 'CONTACTOS_SOPORTE="%s"\n' "$CONTACTOS" | base64 | tr -d '\n')"
+    CMD_CONTACTOS="sed -i '/^CONTACTOS_SOPORTE=/d' /opt/academia/.env && echo $LINEA_B64 | base64 -d >> /opt/academia/.env"
+  fi
   ID_CMD="$(aws ssm send-command --instance-ids "$INSTANCIA" --document-name AWS-RunShellScript \
-    --parameters "$(printf '{"commands":[%s,%s,%s,"/opt/academia/actualizar.sh"]}' "$(printf '%s' "$CMD_URL" | jq -Rs .)" "$(printf '%s' "$CMD_COMPOSE" | jq -Rs .)" "$(printf '%s' "$CMD_PUBLICA" | jq -Rs .)")" --timeout-seconds 900 --query Command.CommandId --output text)"
+    --parameters "$(printf '{"commands":[%s,%s,%s,%s,"/opt/academia/actualizar.sh"]}' "$(printf '%s' "$CMD_URL" | jq -Rs .)" "$(printf '%s' "$CMD_COMPOSE" | jq -Rs .)" "$(printf '%s' "$CMD_PUBLICA" | jq -Rs .)" "$(printf '%s' "$CMD_CONTACTOS" | jq -Rs .)")" --timeout-seconds 900 --query Command.CommandId --output text)"
   ESTADO_CMD="InProgress"
   for _ in $(seq 1 180); do
     ESTADO_CMD="$(aws ssm get-command-invocation --command-id "$ID_CMD" --instance-id "$INSTANCIA" --query Status --output text 2>/dev/null || echo Pending)"

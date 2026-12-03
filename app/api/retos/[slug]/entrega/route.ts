@@ -1,3 +1,4 @@
+import { NOMBRE_CONTACTO } from "@/lib/contacto";
 import { cuerpoInvalido, exigirRetoAbierto, leerJson, respuesta } from "@/lib/api/reto";
 import { enviarEntrega, type MotivoEntregaRechazada } from "@/lib/entregas";
 import { MAX_BYTES_IMAGEN } from "@/lib/entregas/imagen";
@@ -14,7 +15,7 @@ const MENSAJES: Record<MotivoEntregaRechazada, string> = {
   formato_no_permitido: "Solo podemos recibir capturas en formato PNG, JPG o WebP. Guarda la imagen en uno de esos formatos.",
   archivo_danado: "No pudimos leer esa imagen. Toma la captura de nuevo e inténtalo otra vez.",
   impacto_invalido: "Revisa tu respuesta a la pregunta final: si pide un número, escribe solo el número (por ejemplo, 45).",
-  storage_no_disponible: "No pudimos guardar tu captura en este momento. Inténtalo de nuevo en unos minutos; si sigue igual, avísale a Ger.",
+  storage_no_disponible: `No pudimos guardar tu captura en este momento. Inténtalo de nuevo en unos minutos; si sigue igual, avísale a ${NOMBRE_CONTACTO}.`,
 };
 
 const ESTADOS: Record<MotivoEntregaRechazada, number> = {

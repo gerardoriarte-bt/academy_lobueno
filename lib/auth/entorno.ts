@@ -46,7 +46,7 @@ const OBLIGATORIAS: { nombre: string; alias?: string; soloSinDemo?: boolean }[] 
   { nombre: "AUTH_GOOGLE_ID", alias: "GOOGLE_CLIENT_ID", soloSinDemo: true },
   { nombre: "AUTH_GOOGLE_SECRET", alias: "GOOGLE_CLIENT_SECRET", soloSinDemo: true },
   { nombre: "SUPERADMIN_EMAIL" },
-  { nombre: "CONTACTO_ACCESO_EMAIL" },
+  { nombre: "CONTACTOS_SOPORTE", soloSinDemo: true },
   { nombre: "S3_BUCKET" },
 ];
 

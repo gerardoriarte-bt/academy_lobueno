@@ -336,7 +336,8 @@ si se elige, hay que escribir su propio script. Mientras tanto la decisión D16 
 | `NEXTAUTH_URL` | sí | `https://...` (solo `localhost` puede ser http). |
 | `NEXTAUTH_SECRET` (o `AUTH_SECRET`) | sí | Mínimo 32 caracteres. Lo genera Secrets Manager. |
 | `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | sí (no en la demo) | Del secreto de Google. |
-| `SUPERADMIN_EMAIL`, `CONTACTO_ACCESO_EMAIL` | sí | |
+| `SUPERADMIN_EMAIL` | sí | |
+| `CONTACTOS_SOPORTE` | sí (no en la demo) | `"Nombre <correo>; Nombre <correo>"`. Lo ve la gente en los mensajes de ayuda; sin la variable se muestran solo los nombres. Va por `--contactos` en `desplegar.sh` |
 | `S3_BUCKET`, `S3_REGION` | sí | Sin `S3_ACCESS_KEY`/`S3_SECRET_KEY`: usa el rol de la tarea. `S3_ENDPOINT` y `S3_FORCE_PATH_STYLE` son solo para MinIO local. |
 | `AUTH_TEST_PROVIDER`, `CONTENIDO_PENDIENTE_ABIERTO` | **prohibidas** (salvo demo) | La app sale con error. |
 | `CONTENT_DIR`, `CONTENT_PUBLIC_DIR` | **prohibidas** | Solo para tests. |

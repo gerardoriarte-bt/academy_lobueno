@@ -311,20 +311,27 @@ describe("I22 / I24 · la API de reto lee la sesión con la misma regla que el r
   });
 });
 
-describe("contacto · el correo del 403 sale de CONTACTO_ACCESO_EMAIL", () => {
+describe("contacto · los correos de soporte del 403 salen de CONTACTOS_SOPORTE", () => {
   it("lo incluye cuando la variable existe y lo omite cuando falta", async () => {
-    const antes = process.env.CONTACTO_ACCESO_EMAIL;
+    type Cuerpo = { contactos: { nombre: string; correo: string | null }[] };
+    const antes = process.env.CONTACTOS_SOPORTE;
     try {
       const p = await personaConSesion("ana@academia.test");
-      process.env.CONTACTO_ACCESO_EMAIL = "  contacto-prueba@academia.test ";
-      const con = (await (await marcar(p, R2, PASO_R2)).json()) as { contacto: string | null };
-      expect(con.contacto).toBe("contacto-prueba@academia.test");
-      delete process.env.CONTACTO_ACCESO_EMAIL;
-      const sin = (await (await marcar(p, R2, PASO_R2)).json()) as { contacto: string | null };
-      expect(sin.contacto).toBeNull();
+      process.env.CONTACTOS_SOPORTE = "  Soporte Uno <Uno@academia.test> ; Soporte Dos <dos@academia.test>  ";
+      const con = (await (await marcar(p, R2, PASO_R2)).json()) as Cuerpo;
+      expect(con.contactos).toEqual([
+        { nombre: "Soporte Uno", correo: "uno@academia.test" },
+        { nombre: "Soporte Dos", correo: "dos@academia.test" },
+      ]);
+      delete process.env.CONTACTOS_SOPORTE;
+      const sin = (await (await marcar(p, R2, PASO_R2)).json()) as Cuerpo;
+      expect(sin.contactos).toEqual([
+        { nombre: "Gerardo Riarte", correo: null },
+        { nombre: "Mauricio Pardo", correo: null },
+      ]);
     } finally {
-      if (antes === undefined) delete process.env.CONTACTO_ACCESO_EMAIL;
-      else process.env.CONTACTO_ACCESO_EMAIL = antes;
+      if (antes === undefined) delete process.env.CONTACTOS_SOPORTE;
+      else process.env.CONTACTOS_SOPORTE = antes;
     }
   });
 });

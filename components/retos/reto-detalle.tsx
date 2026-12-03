@@ -8,7 +8,8 @@ import { GlosarioProvider } from "@/components/ui/glosario";
 import { RichText } from "@/components/ui/rich-text";
 import { AREA_LABEL, CATEGORIA_LABEL, NIVEL_LABEL, type Area } from "@/lib/content/taxonomia";
 import type { Glosario, RetoMeta } from "@/lib/content/tipos";
-import { NOMBRE_CONTACTO } from "@/lib/contacto";
+import { NOMBRE_CONTACTO, type ContactoSoporte } from "@/lib/contacto";
+import { ContactosSoporte } from "@/components/ui/contactos-soporte";
 import { avanceDelReto, pasosEfectivos } from "@/lib/progress/avance";
 import { AvisoContext, enviarJson, type Aviso } from "./contexto-reto";
 import { EntregaPanel, type EntregaDelReto } from "./entrega-panel";
@@ -31,7 +32,7 @@ export function RetoDetalle({
   pasosHechosIniciales,
   entrega,
   siguiente,
-  correoContacto,
+  contactos,
   caminoInicial,
   areaPersona,
   aplicaciones,
@@ -42,8 +43,8 @@ export function RetoDetalle({
   areaPersona: Area | null;
   /** Ejemplos de «Cómo lo aplicas», con los del área de la persona primero. */
   aplicaciones: RetoMeta["aplicaciones"];
-  /** Correo de contacto (lo lee el servidor de CONTACTO_ACCESO_EMAIL); null si no está configurado. */
-  correoContacto: string | null;
+  /** Soporte con sus correos (los lee el servidor de CONTACTOS_SOPORTE; sin la variable, solo nombres). */
+  contactos: ContactoSoporte[];
   reto: RetoMeta;
   /** Su entrega más reciente de este reto (estado y comentario de Ger), o null. */
   entrega: EntregaDelReto | null;
@@ -231,7 +232,7 @@ export function RetoDetalle({
               <PasoDesplegable
                 key={paso.id}
                 retoSlug={reto.slug}
-                correoContacto={correoContacto}
+                contactos={contactos}
                 paso={paso}
                 numero={i + 1}
                 total={total}
@@ -303,19 +304,10 @@ export function RetoDetalle({
             Ayuda
           </h2>
           <p className="mt-2">
-            Si algo no sale, abre «Me trabé» en el paso o avísale a {NOMBRE_CONTACTO}
-            {correoContacto && (
-              <>
-                :{" "}
-                <a href={`mailto:${correoContacto}`} className="font-medium underline underline-offset-2">
-                  {correoContacto}
-                </a>
-              </>
-            )}
-            .
+            Si algo no sale, abre «Me trabé» en el paso o escríbele a <ContactosSoporte contactos={contactos} />.
           </p>
           <p className="mt-2 text-sm text-neutral-700">
-            <RichText texto="Si ves un error de [[credencial]], no la cambies: avísale a Ger." />
+            <RichText texto={`Si ves un error de [[credencial]], no la cambies: avísale a ${NOMBRE_CONTACTO}.`} />
           </p>
         </section>
       </aside>

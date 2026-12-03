@@ -93,7 +93,7 @@ test("la demo de punta a punta: reto 1 → marcar pasos → enviar → reto 2 ab
   }
 });
 
-test("I21 · «Me trabé» pide el motivo, avisa a Ger y aparece en Personas con persona, reto, paso y motivo", async ({
+test("I21 · «Me trabé» pide el motivo, avisa a soporte y aparece en Personas con persona, reto, paso y motivo", async ({
   page,
   browser,
   context,
@@ -103,13 +103,13 @@ test("I21 · «Me trabé» pide el motivo, avisa a Ger y aparece en Personas con
   const primerPaso = page.getByRole("button", { name: /Paso 1 de/ });
   await expect(primerPaso).toHaveAttribute("aria-expanded", "true");
   await page.getByRole("button", { name: "Me trabé" }).first().click();
-  const enviar = page.getByRole("button", { name: /Avisarle a Ger/ });
+  const enviar = page.getByRole("button", { name: "Avisar a soporte" });
   await expect(enviar).toBeDisabled();
   await page.getByLabel("Me aparece un error").check();
   await page.getByLabel("Cuéntanos más (opcional)").fill("No carga la página");
   await sinViolaciones(page);
   await enviar.click();
-  await expect(page.getByText("Le avisamos a Ger que te trabaste en este paso.")).toBeVisible();
+  await expect(page.getByText("Les avisamos a Gerardo Riarte y Mauricio Pardo que te trabaste en este paso.")).toBeVisible();
 
   const adminCtx = await browser.newContext();
   try {

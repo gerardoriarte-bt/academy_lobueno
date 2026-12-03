@@ -226,21 +226,24 @@ describe("I4 · la PÁGINA del reto niega el contenido a quien no lo tiene desbl
     expect(negado).not.toContain(R2.pasos[0].titulo);
   });
 
-  it("el correo de contacto de la página sale de CONTACTO_ACCESO_EMAIL; sin la variable no se escribe ningún correo", async () => {
-    const antes = process.env.CONTACTO_ACCESO_EMAIL;
+  it("los correos de soporte de la página salen de CONTACTOS_SOPORTE; sin la variable solo van los nombres", async () => {
+    const antes = process.env.CONTACTOS_SOPORTE;
     try {
       const ana = await personaConSesion("ana@academia.test");
       estado.token = ana.token;
       cookiesActuales.cookies = { "next-auth.session-token": ana.token };
-      process.env.CONTACTO_ACCESO_EMAIL = "contacto-prueba@academia.test";
-      expect(await html(R2.slug)).toContain("mailto:contacto-prueba@academia.test");
-      delete process.env.CONTACTO_ACCESO_EMAIL;
+      process.env.CONTACTOS_SOPORTE = "Soporte Uno <uno@academia.test>; Soporte Dos <dos@academia.test>";
+      const con = await html(R2.slug);
+      expect(con).toContain("mailto:uno@academia.test");
+      expect(con).toContain("mailto:dos@academia.test");
+      delete process.env.CONTACTOS_SOPORTE;
       const sin = await html(R2.slug);
       expect(sin).not.toContain("mailto:");
-      expect(sin).toContain("avísale a Ger");
+      expect(sin).toContain("Gerardo Riarte");
+      expect(sin).toContain("Mauricio Pardo");
     } finally {
-      if (antes === undefined) delete process.env.CONTACTO_ACCESO_EMAIL;
-      else process.env.CONTACTO_ACCESO_EMAIL = antes;
+      if (antes === undefined) delete process.env.CONTACTOS_SOPORTE;
+      else process.env.CONTACTOS_SOPORTE = antes;
     }
   });
 });

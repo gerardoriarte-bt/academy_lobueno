@@ -6,13 +6,13 @@ const usuariosDe = (email: string) =>
   conBase(async (sql) => (await sql`select count(*)::int as n from users where email = ${email}`)[0].n as number);
 
 test.describe("I1 · ingreso y allowlist (proveedor de pruebas, mismo gate)", () => {
-  test("un email fuera de la allowlist ve 'Pide acceso a Ger' y no se crea ningún usuario", async ({ page }) => {
+  test("un email fuera de la allowlist ve 'Pide acceso' con el soporte y no se crea ningún usuario", async ({ page }) => {
     const intruso = emailUnico("intruso");
     await page.goto("/ingresar");
     await page.getByLabel("Email de prueba").fill(intruso);
     await page.getByRole("button", { name: "Ingresar como prueba" }).click();
     await expect(page).toHaveURL(/\/pide-acceso$/);
-    await expect(page.getByRole("heading", { level: 1, name: "Pide acceso a Ger" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Pide acceso" })).toBeVisible();
     await expect(page.getByText("Qué pasó:")).toBeVisible();
     await expect(page.getByText("Qué hacer:")).toBeVisible();
     await expect(page.getByText("A quién escribir:")).toBeVisible();
@@ -111,7 +111,7 @@ test.describe("I2 · /admin solo para el superadmin, en el servidor", () => {
     for (const ruta of ["/admin/personas", "/admin/acceso", "/admin/entregas"]) {
       const r = await page.goto(ruta);
       expect(r?.status(), ruta).toBe(403);
-      await expect(page.getByRole("heading", { level: 1, name: "Esta sección es solo para Ger" })).toBeVisible();
+      await expect(page.getByRole("heading", { level: 1, name: "Esta sección es solo para administración" })).toBeVisible();
       await expect(page.getByText("Ana Gómez")).toHaveCount(0);
     }
     const api = await context.request.get("/api/admin/allowlist");

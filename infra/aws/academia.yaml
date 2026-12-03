@@ -52,9 +52,9 @@ Parameters:
   SuperadminEmail:
     Type: String
     Description: Correo del superadmin (queda en la allowlist con el seed).
-  ContactoAccesoEmail:
+  ContactosSoporte:
     Type: String
-    Description: Correo de contacto que ve quien no esta en la allowlist.
+    Description: 'Soporte que ve la gente en los mensajes de ayuda, con el formato "Nombre <correo>; Nombre <correo>".'
   CantidadTareas:
     Type: Number
     Default: 1
@@ -405,7 +405,7 @@ Resources:
             - { Name: NEXTAUTH_URL, Value: !If [TieneDominio, !Sub "https://${Dominio}", !Sub "https://${Distribucion.DomainName}"] }
             - { Name: AUTH_TRUST_HOST, Value: "true" }
             - { Name: SUPERADMIN_EMAIL, Value: !Ref SuperadminEmail }
-            - { Name: CONTACTO_ACCESO_EMAIL, Value: !Ref ContactoAccesoEmail }
+            - { Name: CONTACTOS_SOPORTE, Value: !Ref ContactosSoporte }
             - { Name: S3_BUCKET, Value: !Ref Bucket }
             - { Name: S3_REGION, Value: !Ref "AWS::Region" }
             - { Name: DB_HOST, Value: !GetAtt Db.Endpoint.Address }

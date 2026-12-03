@@ -31,7 +31,7 @@ export default defineConfig({
       AUTH_GOOGLE_ID: "id-falso-solo-e2e",
       AUTH_GOOGLE_SECRET: "secreto-falso-solo-e2e",
       SUPERADMIN_EMAIL: "ger-e2e@academia.test",
-      CONTACTO_ACCESO_EMAIL: "contacto-e2e@academia.test",
+      CONTACTOS_SOPORTE: "Soporte Uno <soporte-uno@academia.test>; Soporte Dos <soporte-dos@academia.test>",
       // Vacías a propósito: .env.local las trae y en producción la app se niega a arrancar con ellas.
       CONTENIDO_PENDIENTE_ABIERTO: "",
       MODO_DEMO: "",

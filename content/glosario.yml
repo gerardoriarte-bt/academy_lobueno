@@ -30,7 +30,7 @@ nodo:
 credencial:
   termino: credencial
   corta: La llave que permite a n8n usar un servicio por ti.
-  larga: Las credenciales las administra Ger. Nunca las cambies ni las copies; si algo falla con una, avísale.
+  larga: Las credenciales las administra soporte. Nunca las cambies ni las copies; si algo falla con una, avísale a Gerardo Riarte o Mauricio Pardo.
 agente:
   termino: Agente
   corta: Una IA que, además de responder, decide qué pasos dar y usa herramientas para cumplir un encargo.
@@ -110,7 +110,7 @@ pasos-intermedios:
 semaforo-de-datos:
   termino: Semáforo de datos
   corta: La guía de la Academia que dice qué documentos puedes usar con la IA, en verde, amarillo o rojo.
-  larga: Verde se usa sin problema, como un manual interno. Amarillo, solo con tu cuenta de trabajo, como un brief sin datos personales. Rojo, nunca, como un contrato firmado o datos de salud. Si dudas, trátalo como rojo y pregúntale a Ger.
+  larga: Verde se usa sin problema, como un manual interno. Amarillo, solo con tu cuenta de trabajo, como un brief sin datos personales. Rojo, nunca, como un contrato firmado o datos de salud. Si dudas, trátalo como rojo y pregúntale a Gerardo Riarte o Mauricio Pardo.
 fuente:
   termino: Fuente
   corta: Cada documento que le das a NotebookLM para que responda con él.

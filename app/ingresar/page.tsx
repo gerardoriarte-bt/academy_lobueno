@@ -10,6 +10,8 @@ import { allowlist } from "@/db/schema";
 import { DEMO_EMAILS, DEMO_PARTICIPANTES, DEMO_SUPERADMIN } from "@/db/demo-datos";
 import { modoDemoActivo, proveedorDePruebaActivo } from "@/lib/auth/entorno";
 import { AREA_LABEL, type Area } from "@/lib/content/taxonomia";
+import { contactosSoporte } from "@/lib/contacto";
+import { ContactosSoporte } from "@/components/ui/contactos-soporte";
 
 export const metadata: Metadata = { title: "Ingresar" };
 
@@ -17,7 +19,7 @@ export default function IngresarPage({ searchParams }: { searchParams: Promise<{
   return (
     <PantallaSimple
       titulo="Ingresa a Academy LoBueno"
-      descripcion="Usa la cuenta de Google de tu trabajo. Si es tu primera vez, Ger tiene que haberte invitado antes."
+      descripcion="Usa la cuenta de Google de tu trabajo. Si es tu primera vez, tienen que haberte invitado antes."
     >
       <Suspense fallback={null}>
         <AvisoDeError searchParams={searchParams} />
@@ -35,6 +37,7 @@ export default function IngresarPage({ searchParams }: { searchParams: Promise<{
 async function AvisoDeError({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const { error } = await searchParams;
   if (!error) return null;
+  const soporte = <ContactosSoporte contactos={contactosSoporte()} />;
   if (error === "SesionAbierta") {
     return (
       <p role="alert" className="rounded-card border border-error bg-neutral-0 p-4 text-neutral-900">
@@ -47,7 +50,7 @@ async function AvisoDeError({ searchParams }: { searchParams: Promise<{ error?: 
     return (
       <p role="alert" className="rounded-card border border-error bg-neutral-0 p-4 text-neutral-900">
         <span className="font-semibold text-error">Esa cuenta de Google no se puede usar aquí.</span> Entra con
-        la misma cuenta de Google con la que ingresaste antes. Si necesitas cambiarla, escríbele a Ger.
+        la misma cuenta de Google con la que ingresaste antes. Si necesitas cambiarla, escríbele a {soporte}.
       </p>
     );
   }
@@ -56,14 +59,14 @@ async function AvisoDeError({ searchParams }: { searchParams: Promise<{ error?: 
     return (
       <p role="alert" className="rounded-card border border-error bg-neutral-0 p-4 text-neutral-900">
         <span className="font-semibold text-error">No pudimos ingresar con esa cuenta de Google.</span> Usa la
-        misma cuenta de Google con la que entraste antes. Si necesitas cambiarla, escríbele a Ger.
+        misma cuenta de Google con la que entraste antes. Si necesitas cambiarla, escríbele a {soporte}.
       </p>
     );
   }
   return (
     <p role="alert" className="rounded-card border border-error bg-neutral-0 p-4 text-neutral-900">
       <span className="font-semibold text-error">No pudimos iniciar tu sesión.</span> Inténtalo de nuevo. Si
-      sigue igual, escríbele a Ger.
+      sigue igual, escríbele a {soporte}.
     </p>
   );
 }

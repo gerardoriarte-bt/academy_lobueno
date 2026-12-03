@@ -1,4 +1,4 @@
-import { correoContacto } from "../contacto.ts";
+import { contactosSoporte } from "../contacto.ts";
 import { puedeAbrirPara, textoQueFalta } from "../unlock/index.ts";
 import { retosDelCatalogo } from "../unlock/index.ts";
 import { tieneToma1 } from "../nivelacion/toma.ts";
@@ -49,7 +49,7 @@ export async function exigirRetoAbierto(
             ? "Este reto todavía no está listo."
             : `Este reto todavía está bloqueado. ${textoQueFalta(acceso.reto, previo)}`,
         motivo: acceso.motivo,
-        contacto: correoContacto(),
+        contactos: contactosSoporte(),
       },
       403,
     );

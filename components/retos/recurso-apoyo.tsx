@@ -1,5 +1,6 @@
 "use client";
 
+import { NOMBRE_CONTACTO } from "@/lib/contacto";
 import {
   BookOpen,
   Check,
@@ -106,7 +107,7 @@ function VisorTexto({
           </div>
           <div className="min-h-0 flex-1 overflow-auto bg-neutral-50 px-5 py-4">
             {error ? (
-              <p role="alert">No pudimos abrir el archivo. Prueba con «Descargar» o avísale a Ger.</p>
+              <p role="alert">No pudimos abrir el archivo. Prueba con «Descargar» o avísale a {NOMBRE_CONTACTO}.</p>
             ) : texto === null ? (
               <p role="status" className="text-neutral-700">Cargando…</p>
             ) : (

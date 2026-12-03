@@ -4,7 +4,8 @@ import { Check, ChevronDown, LifeBuoy } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
-import { NOMBRE_CONTACTO } from "@/lib/contacto";
+import { NOMBRE_CONTACTO, type ContactoSoporte } from "@/lib/contacto";
+import { ContactosSoporte } from "@/components/ui/contactos-soporte";
 import { MOTIVOS_ME_TRABE, MOTIVO_LABEL, MAX_TEXTO_ME_TRABE } from "@/lib/ayuda/motivos";
 import { cn } from "@/lib/utils";
 import { enviarJson } from "./contexto-reto";
@@ -15,7 +16,7 @@ import { enviarJson } from "./contexto-reto";
  */
 export function PasoDesplegable({
   retoSlug,
-  correoContacto,
+  contactos,
   paso,
   numero,
   total,
@@ -27,7 +28,8 @@ export function PasoDesplegable({
   onDesmarcar,
 }: {
   retoSlug: string;
-  correoContacto: string | null;
+  /** Soporte con sus correos (los lee el servidor de CONTACTOS_SOPORTE). */
+  contactos: ContactoSoporte[];
   /** `contenido` es el MDX del paso ya renderizado en el servidor. */
   paso: { id: string; titulo: string; contenido: React.ReactNode };
   numero: number;
@@ -128,7 +130,7 @@ export function PasoDesplegable({
           >
             {avisado ? (
               <p role="status" className="font-semibold">
-                Listo. Le avisamos a {NOMBRE_CONTACTO} que te trabaste en este paso.
+                Listo. Les avisamos a {NOMBRE_CONTACTO.replace(" o ", " y ")} que te trabaste en este paso.
               </p>
             ) : (
               <form onSubmit={enviarMeTrabe} className="space-y-3">
@@ -164,7 +166,7 @@ export function PasoDesplegable({
                   />
                 </div>
                 <Button type="submit" variant="secondary" disabled={!motivo || enviando}>
-                  Avisarle a {NOMBRE_CONTACTO}
+                  Avisar a soporte
                 </Button>
                 {errorAyuda && (
                   <p role="alert" className="text-sm font-medium text-error">
@@ -182,16 +184,8 @@ export function PasoDesplegable({
                 .
               </li>
               <li>
-                Si sigue igual, avísale a {NOMBRE_CONTACTO}
-                {correoContacto && (
-                  <>
-                    {" "}a{" "}
-                    <a href={`mailto:${correoContacto}`} className="font-medium underline underline-offset-2">
-                      {correoContacto}
-                    </a>
-                  </>
-                )}{" "}
-                y cuéntale en qué paso estás.
+                Si sigue igual, escríbele a <ContactosSoporte contactos={contactos} /> y cuéntale en qué paso
+                estás.
               </li>
             </ol>
           </div>

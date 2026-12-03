@@ -40,8 +40,9 @@ services:
       NEXTAUTH_SECRET: ${NEXTAUTH_SECRET:?falta NEXTAUTH_SECRET}
       AUTH_TRUST_HOST: "true"
       SUPERADMIN_EMAIL: ${SUPERADMIN_EMAIL:?falta SUPERADMIN_EMAIL}
-      # Esta pantalla la ven los stakeholders: no lleva el correo real, sino uno ficticio.
-      CONTACTO_ACCESO_EMAIL: contacto-demo@academia.test
+      # Soporte (nombres y correos) que ve la gente; lo escribe desplegar.sh --contactos en el .env.
+      # Vacío: los mensajes muestran solo los nombres.
+      CONTACTOS_SOPORTE: ${CONTACTOS_SOPORTE:-}
       DB_HOST: postgres
       DB_PORT: "5432"
       DB_NAME: academia

@@ -10,7 +10,8 @@ import { getGlosario, getReto, getRetos } from "@/lib/content/retos";
 import { aMeta } from "@/lib/content/tipos";
 import { requireNivelado } from "@/lib/auth/dal";
 import { areaDe } from "@/lib/nivelacion/toma";
-import { NOMBRE_CONTACTO, correoContacto } from "@/lib/contacto";
+import { contactosSoporte } from "@/lib/contacto";
+import { ContactosSoporte } from "@/components/ui/contactos-soporte";
 import { entregaVigente } from "@/lib/entregas";
 import { pasosHechos } from "@/lib/progress";
 import { caminoElegido } from "@/lib/progress/caminos";
@@ -34,7 +35,7 @@ export default async function RetoPage({ params }: PageProps<"/reto/[slug]">) {
 
   // I18: sin la toma 1 de la nivelación no se ve ningún reto (servidor + base).
   const usuario = await requireNivelado();
-  const correo = correoContacto();
+  const contactos = contactosSoporte();
   // D12: el área recomienda, no limita: todos ven todos los retos.
   const retos = getRetos().map(aMeta);
   const reto = aMeta(completo);
@@ -58,16 +59,7 @@ export default async function RetoPage({ params }: PageProps<"/reto/[slug]">) {
           queHacer="Sigue con el reto que tienes en curso. Cuando este se abra, lo verás en el catálogo."
           aQuien={
             <>
-              Si tienes dudas, avísale a {NOMBRE_CONTACTO}
-              {correo && (
-                <>
-                  :{" "}
-                  <a href={`mailto:${correo}`} className="font-medium underline underline-offset-2">
-                    {correo}
-                  </a>
-                </>
-              )}
-              .
+              Si tienes dudas, escríbele a <ContactosSoporte contactos={contactos} />.
             </>
           }
           accion={
@@ -92,16 +84,7 @@ export default async function RetoPage({ params }: PageProps<"/reto/[slug]">) {
           queHacer={textoQueFalta(reto, previo)}
           aQuien={
             <>
-              Si crees que es un error, avísale a {NOMBRE_CONTACTO}
-              {correo && (
-                <>
-                  :{" "}
-                  <a href={`mailto:${correo}`} className="font-medium underline underline-offset-2">
-                    {correo}
-                  </a>
-                </>
-              )}
-              .
+              Si crees que es un error, escríbele a <ContactosSoporte contactos={contactos} />.
             </>
           }
           accion={
@@ -141,7 +124,7 @@ export default async function RetoPage({ params }: PageProps<"/reto/[slug]">) {
         siAlgoFalla={completo.siAlgoFallaFuente && <Mdx fuente={completo.siAlgoFallaFuente} />}
         paraIrMasAlla={completo.paraIrMasAllaFuente && <Mdx fuente={completo.paraIrMasAllaFuente} />}
         glosario={getGlosario()}
-        correoContacto={correo}
+        contactos={contactos}
         pasosHechosIniciales={hechos}
         entrega={
           vigente && {

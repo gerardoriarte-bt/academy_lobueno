@@ -16,7 +16,7 @@ RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 PLANTILLA="$RAIZ/infra/aws/academia.yaml"
 REPO_ECR="${REPO_ECR:-academia-lobueno}"
 
-ENTORNO=""; DOMINIO=""; CERTIFICADO=""; SUPERADMIN="${SUPERADMIN_EMAIL:-}"; CONTACTO="${CONTACTO_ACCESO_EMAIL:-}"
+ENTORNO=""; DOMINIO=""; CERTIFICADO=""; SUPERADMIN="${SUPERADMIN_EMAIL:-}"; CONTACTOS="${CONTACTOS_SOPORTE:-}"
 REGION="${AWS_REGION:-${AWS_DEFAULT_REGION:-us-east-2}}"
 VPC_ID="${VPC_ID:-}"; SUBREDES="${SUBREDES:-}"
 SOLO_PLAN=0; SI=0
@@ -33,7 +33,7 @@ while [ $# -gt 0 ]; do
     --dominio) DOMINIO="${2:-}"; shift 2 ;;
     --certificado) CERTIFICADO="${2:-}"; shift 2 ;;
     --superadmin) SUPERADMIN="${2:-}"; shift 2 ;;
-    --contacto) CONTACTO="${2:-}"; shift 2 ;;
+    --contactos) CONTACTOS="${2:-}"; shift 2 ;;
     --region) REGION="${2:-}"; shift 2 ;;
     --vpc) VPC_ID="${2:-}"; shift 2 ;;
     --subredes) SUBREDES="${2:-}"; shift 2 ;;
@@ -57,7 +57,7 @@ docker info >/dev/null 2>&1 || error "Docker no está corriendo."
 CUENTA="$(aws sts get-caller-identity --query Account --output text 2>/dev/null)" \
   || error "No hay credenciales válidas para el perfil '$AWS_PROFILE'. Configúralo con 'aws configure --profile $AWS_PROFILE' (o 'aws sso login'); no pegues claves en chats."
 [ -n "$SUPERADMIN" ] || error "Falta --superadmin <correo> (o SUPERADMIN_EMAIL)."
-[ -n "$CONTACTO" ] || CONTACTO="$SUPERADMIN"
+[ -n "$CONTACTOS" ] || error 'Falta --contactos "Nombre <correo>; Nombre <correo>" (o CONTACTOS_SOPORTE): es el soporte que ve la gente.'
 
 if [ "$ENTORNO" != "demo" ] && [ -z "$DOMINIO" ]; then
   error "staging y prod necesitan --dominio y --certificado (solo la demo puede ir sin dominio, con CloudFront)."
@@ -101,7 +101,7 @@ aws cloudformation describe-stacks --stack-name "$STACK" >/dev/null 2>&1 && EXIS
 PARAMETROS=(
   "Entorno=$ENTORNO" "VpcId=$VPC_ID" "SubnetIds=$SUBREDES" "RepositorioEcr=$REPO_ECR" "ImagenTag=$TAG"
   "Dominio=$DOMINIO" "CertificadoAcmArn=$CERTIFICADO" "PrefijoCloudFrontId=$PREFIJO_CF"
-  "SuperadminEmail=$SUPERADMIN" "ContactoAccesoEmail=$CONTACTO"
+  "SuperadminEmail=$SUPERADMIN" "ContactosSoporte=$CONTACTOS"
 )
 
 # ---------------------------------------------------------------- plan (change set sin ejecutar)

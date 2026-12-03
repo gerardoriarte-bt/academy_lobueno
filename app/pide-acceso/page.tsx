@@ -4,20 +4,22 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { PantallaSimple } from "@/components/shell/pantalla-simple";
 import { buttonVariants } from "@/components/ui/button";
+import { ContactosSoporte } from "@/components/ui/contactos-soporte";
 import { ErrorMessage } from "@/components/ui/error-message";
+import { NOMBRE_CONTACTO, contactosSoporte } from "@/lib/contacto";
 
-export const metadata: Metadata = { title: "Pide acceso a Ger" };
+export const metadata: Metadata = { title: "Pide acceso" };
 
 export default function PideAccesoPage() {
   return (
-    <PantallaSimple titulo="Pide acceso a Ger">
+    <PantallaSimple titulo="Pide acceso">
       <ErrorMessage
         titulo="Todavía no puedes entrar"
         quePaso="Tu correo no está en la lista de personas con acceso a Academy LoBueno, o tu acceso está desactivado."
-        queHacer="Escríbele a Ger y pídele que agregue tu correo. Cuando te avise, vuelve a ingresar."
+        queHacer="Escríbele a soporte y pide que agreguen tu correo. Cuando te avisen, vuelve a ingresar."
         aQuien={
-          <Suspense fallback="Ger">
-            <ContactoGer />
+          <Suspense fallback={NOMBRE_CONTACTO}>
+            <Contactos />
           </Suspense>
         }
         accion={
@@ -30,13 +32,7 @@ export default function PideAccesoPage() {
   );
 }
 
-async function ContactoGer() {
+async function Contactos() {
   await connection();
-  const correo = process.env.CONTACTO_ACCESO_EMAIL?.trim();
-  if (!correo) return <>Ger</>;
-  return (
-    <a href={`mailto:${correo}`} className="underline underline-offset-2">
-      Ger ({correo})
-    </a>
-  );
+  return <ContactosSoporte contactos={contactosSoporte()} />;
 }
