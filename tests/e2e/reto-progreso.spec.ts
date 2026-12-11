@@ -165,6 +165,18 @@ test("I7 · Ger desbloquea el reto 2 desde Personas y la persona lo abre", async
   await expect(page.getByText("Este reto todavía está bloqueado")).toHaveCount(0);
 });
 
+test("a 375 px un prompt largo para copiar se parte en líneas y la página no se desplaza de lado", async ({ page, context }) => {
+  await nuevoParticipante(context, "desborde");
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto(`/reto/${R1}`);
+  await page.getByRole("button", { name: /Paso 2 de/ }).click();
+  const bloque = page.locator("pre").filter({ hasText: "Eres un ejecutivo de cuentas" });
+  await expect(bloque).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+  const caja = await bloque.boundingBox();
+  expect(caja!.x + caja!.width).toBeLessThanOrEqual(375);
+});
+
 test("I16 · el flujo del reto se completa con teclado a 375 px: marcar el último paso y entregar", async ({ page, context }) => {
   const email = await nuevoParticipante(context, "teclado");
   await sembrarAvance(email, { pasos: { [R1]: pasosDe(R1).slice(0, -1) } });

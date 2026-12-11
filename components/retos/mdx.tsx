@@ -107,10 +107,19 @@ const componentes: ComponentProps<typeof MDXRemote>["components"] = {
   ul: (props) => <ul className="space-y-3 text-neutral-700" {...props} />,
   ol: (props) => <ol className="list-decimal space-y-1 pl-5 text-neutral-700" {...props} />,
   strong: (props) => <strong className="font-semibold text-neutral-900" {...props} />,
+  // Prompts y scripts para copiar: las líneas se parten al ancho de la caja (sin scroll lateral a 375 px).
+  // Copiar sigue dando el texto original: el corte es solo visual.
+  pre: (props) => (
+    <pre
+      className="max-w-full rounded-card bg-neutral-100 p-4 font-mono text-sm leading-relaxed whitespace-pre-wrap text-neutral-900 [overflow-wrap:anywhere]"
+      {...props}
+    />
+  ),
+  code: (props) => <code className="font-mono text-[0.9em] [overflow-wrap:anywhere]" {...props} />,
   a: ({ href = "", ...props }) => (
     <a
       href={href}
-      className="font-medium text-neutral-900 underline underline-offset-2"
+      className="font-medium text-neutral-900 underline underline-offset-2 [overflow-wrap:anywhere]"
       {...(/^https?:/.test(href) ? { target: "_blank", rel: "noopener noreferrer" } : {})}
       {...props}
     />
