@@ -46,6 +46,8 @@ export type RetoMeta = {
   titulo: string;
   resumen: string;
   paraQueSirve: string;
+  /** «La idea detrás»: 150 a 700 caracteres; opcional. */
+  ideaClave?: string;
   /** La primera es la principal (D12). */
   categorias: Categoria[];
   nivel: Nivel;
@@ -95,6 +97,8 @@ export type Atajo = {
   titulo: string;
   resumen: string;
   paraQueSirve: string;
+  /** «La idea detrás»: 150 a 700 caracteres; opcional. */
+  ideaClave?: string;
   categorias: Categoria[];
   areas: AreaOTodas[];
   duracionMin: number;

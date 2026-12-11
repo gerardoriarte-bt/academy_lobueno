@@ -1,0 +1,35 @@
+LISTA DE ANTECEDENTES DE UNA EMPRESA · Academia IA
+Solo para empresas y fuentes públicas. Nunca para investigar personas.
+
+1. PUNTOS DE LA LISTA (ajústalos a tu área: entre 6 y 8)
+
+| # | Punto | Fuentes que acepto |
+|---|-------|--------------------|
+| 1 | ¿La empresa existe y está activa? | Registro mercantil público, sitio web oficial |
+| 2 | ¿A qué se dedica y desde cuándo? | Sitio web oficial, registro mercantil |
+| 3 | ¿Tiene sanciones públicas de autoridades? | Sitios oficiales de superintendencias y entidades de control |
+| 4 | ¿Ha tenido contratos con el Estado? | SECOP (datos abiertos de compras públicas) |
+| 5 | ¿Aparece en noticias negativas del último año? | Medios reconocidos |
+| 6 | ¿Su presencia digital es coherente con lo que dice ser? | Sitio web, redes oficiales |
+| 7 | [Punto propio de tu área] | |
+| 8 | [Punto propio de tu área] | |
+
+2. EL ENCARGO PARA EL AGENTE
+
+Lee antecedentes/lista.md y revisa cada punto sobre la empresa [NOMBRE, NIT si lo tienes].
+Para cada punto haz como máximo 3 búsquedas en las fuentes aceptadas.
+Si no lo encuentras, escribe NO ENCONTRADO. No deduzcas nada que no diga una fuente.
+Si aparecen dos empresas con nombres parecidos, detente y pregúntame cuál es.
+Escribe antecedentes/informe-[empresa].md con una tabla: punto, hallazgo, fuente (enlace) y qué tan confiable es la fuente.
+Al final, guarda el informe en un commit.
+
+3. VERIFICACIÓN (la haces tú)
+
+| # | Hallazgo del informe | ¿La fuente lo dice? | Resultado |
+|---|----------------------|---------------------|-----------|
+|   |                      |                     | confirmado / la fuente no lo dice / sin fuente |
+
+Puntos que no puedes verificar: __ de __
+
+RECUERDA: el informe es una primera revisión. Lo que decide si se trabaja con la empresa lo decides tú
+con tu líder, y lo que el agente no encontró no quiere decir que no exista.

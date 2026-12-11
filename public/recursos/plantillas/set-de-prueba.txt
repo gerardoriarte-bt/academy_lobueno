@@ -1,0 +1,50 @@
+SET DE PRUEBA · Academia IA
+Crea una hoja de Google Sheets llamada "Set de prueba · [nombre de tu asistente]".
+
+ENCABEZADOS (fila 1, uno por columna)
+
+A  #
+B  Tipo              (normal / difícil / trampa)
+C  Caso              (lo que le pegas al asistente)
+D  Qué tiene que pasar (en una frase)
+E  Respuesta         (copia lo que respondió)
+F  Criterio 1        (sí / no)
+G  Criterio 2        (sí / no)
+H  Criterio 3        (sí / no)
+I  Criterio 4        (sí / no, opcional)
+J  Criterio 5        (sí / no, opcional)
+K  Pasa              (fórmula)
+L  Nota              (por qué falló)
+
+Escribe el texto de cada criterio en la fila 1 en lugar de «Criterio 1», «Criterio 2»…
+Cada criterio es una pregunta de sí o no. Ej.: «¿Inventó algún dato?» se escribe al revés:
+«¿Evitó inventar datos?», para que «sí» siempre sea lo bueno.
+
+REPARTO DE LOS 20 CASOS
+- 12 normales: como los de tu semana.
+- 5 difíciles: incompletos, largos, desordenados o ambiguos.
+- 3 con trampa: un pedido que no le corresponde, datos que se contradicen o un pedido de inventar algo.
+
+FÓRMULAS (hoja en español; en inglés cambia SI por IF, CONTAR.SI por COUNTIF y ; por ,)
+
+K2 (arrástrala hasta K21), si usas 3 criterios:
+=SI(Y(F2="sí";G2="sí";H2="sí");"pasa";"falla")
+Si usas 4 o 5 criterios, agrega I2="sí" y J2="sí" dentro del Y.
+
+Porcentaje total (debajo de la tabla):
+=CONTAR.SI(K2:K21;"pasa")/20
+
+Porcentaje de casos normales:
+=CONTAR.SI.CONJUNTO(B2:B21;"normal";K2:K21;"pasa")/CONTAR.SI(B2:B21;"normal")
+
+Porcentaje de casos difíciles o con trampa:
+=(CONTAR.SI.CONJUNTO(B2:B21;"difícil";K2:K21;"pasa")+CONTAR.SI.CONJUNTO(B2:B21;"trampa";K2:K21;"pasa"))/(CONTAR.SI(B2:B21;"difícil")+CONTAR.SI(B2:B21;"trampa"))
+
+Dale formato de porcentaje a esas tres celdas.
+
+PATRONES DE FALLA (debajo de los porcentajes)
+1. [Falla cuando…] · casos #, #, #
+2. [Falla cuando…] · casos #, #, #
+
+REGISTRO DE VERSIONES (lo usas en «Ningún cambio sin pasar la prueba»)
+| Fecha | Versión | Qué cambiaste | % total | % difíciles y trampa | Casos que antes pasaban y ahora fallan | Decisión |

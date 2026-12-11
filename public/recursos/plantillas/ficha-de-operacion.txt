@@ -1,0 +1,49 @@
+FICHA DE OPERACIÓN · Academia IA
+Copia esta estructura en un documento de Google Docs: "Ficha de operación · [nombre del sistema]".
+
+1. QUÉ HACE
+   En una o dos frases, para alguien que no lo conoce.
+
+2. DUEÑO
+   Nombre y correo de quien responde por el sistema.
+   Reemplazo cuando el dueño no está:
+
+3. QUIÉN LO USA
+   Personas o equipos que reciben lo que produce.
+
+4. QUÉ DATOS TOCA
+   | Dato o documento | Dónde está | Color del semáforo |
+   |------------------|------------|--------------------|
+   Si algún dato es rojo, el sistema no puede seguir así: avísale a tu líder.
+
+5. HERRAMIENTAS Y PERMISOS
+   | Herramienta o conector | Qué puede hacer (leer / escribir / enviar / borrar) | ¿Lo necesita? |
+   |------------------------|------------------------------------------------------|---------------|
+   Qué le quitaste al revisarlo:
+
+6. QUÉ HACE SIN TU APROBACIÓN
+   Lista de lo que hace solo. Todo lo que va a otra persona debería quedar en borrador.
+
+7. LÍMITES DE USO
+   Cuántas veces corre por día o por semana:
+   Límite de la herramienta (Workspace Studio o plan de Claude):
+   Límite propio (por ejemplo, máximo de casos por ejecución):
+
+8. CÓMO TE ENTERAS SI FALLA
+   Dónde aparece el aviso y cada cuánto lo revisas.
+
+9. QUÉ HACER SI FALLA
+   3 a 5 pasos para hacer la tarea a mano, escritos para un compañero.
+
+10. CÓMO SE APAGA
+    Los clics exactos para desactivarlo o pausarlo, y para volver a activarlo.
+
+11. PRUEBAS
+    Fecha en que pasó por última vez su set de prueba:
+    Porcentaje:
+    Próxima revisión:
+
+12. REVISIÓN DEL LÍDER
+    Fecha:
+    Qué dijo:
+    ¿Está alineado con la política de uso de IA del grupo, si ya está publicada?

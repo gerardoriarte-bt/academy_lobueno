@@ -1,0 +1,142 @@
+---
+id: tu-asistente-usa-herramientas
+tipo: reto
+titulo: Tu asistente usa herramientas
+resumen: Le haces a tu asistente una pregunta que necesita buscar en tu correo y en tu calendario, miras qué herramientas usó y verificas cada dato en su fuente.
+para_que_sirve: Entender cómo trabaja un asistente conectado a tus aplicaciones, para saber cuándo confiar en lo que encontró y cuándo buscar tú.
+idea_clave: >-
+  Un asistente conectado no sabe más que antes: busca. Decide qué herramienta usar, con qué palabras
+  buscar y qué resultados leer, y la calidad de la respuesta depende de esa búsqueda. Por eso un buen
+  pedido dice dónde buscar y en qué periodo, y una buena revisión mira también lo que la respuesta no
+  dijo.
+categorias: [asistentes, prompts-criterio]
+nivel: 2
+areas: [todas]
+recorrido: ruta
+ruta: camino-comun
+orden: 7
+duracion_min: 45
+herramientas: [gemini, claude, gmail, google-calendar, google-drive]
+version: 1
+verificado: pendiente      # fase 6 · probar ambos caminos con la cuenta de trabajo
+caminos:
+  - id: google
+    titulo: Con Gemini y las apps de Workspace
+    requisitos: [Apps de Workspace activadas en Gemini para tu cuenta]
+  - id: claude
+    titulo: Con Claude y sus conectores de Google
+    requisitos: [Un plan pago de Claude con tu cuenta de trabajo, Conectores de Google activos en Claude]
+antes_de_empezar:
+  - Terminé "Un script que otra persona puede correr"
+  - Tengo un proyecto o un cliente con correos y reuniones del último mes
+  - Terminé "Configura Claude", si voy por el camino de Claude
+entrega:
+  instruccion: Sube una captura de la respuesta con las herramientas que usó tu asistente a la vista, y de tu tabla de verificación del paso 5.
+  tipo: imagen
+aplicaciones:
+  - area: marketing
+    ejemplo: «¿Qué cambios de presupuesto pidió el cliente este mes y cuándo es la próxima reunión de resultados?»
+  - area: pm
+    ejemplo: «¿Qué entregas se acordaron en las últimas reuniones del proyecto y cuáles tienen fecha esta semana?»
+  - area: comunicaciones
+    ejemplo: «¿Qué mensajes clave aprobó el cliente para el lanzamiento y cuándo es la próxima reunión de vocería?»
+  - area: creativos
+    ejemplo: «¿Qué comentarios dejó el cliente sobre la última pieza y cuándo es la presentación de la próxima ronda?»
+  - area: legal
+    ejemplo: «¿Qué plazos se mencionaron en los correos sobre este acuerdo y qué reuniones hay agendadas para revisarlo?»
+materiales:
+  - titulo: Semáforo de datos de la Academia
+    tipo: guia
+    url: /recursos/semaforo-datos.txt
+    para_que: Para elegir un proyecto cuyos correos y reuniones no tengan datos en rojo.
+para_aprender_mas:
+  - titulo: Usar apps conectadas en Gemini con una cuenta de trabajo
+    tipo: guia
+    url: https://support.google.com/gemini/answer/14959807?hl=es
+    duracion_min: 5
+---
+
+{/* Fase 6 · reto de construcción del camino común: el asistente como componente que usa herramientas. */}
+
+{/* VERIFICAR, camino de Google: que las apps de Workspace estén activadas en Gemini para la cuenta de la
+    empresa (las activa el administrador y requiere tener la actividad guardada) y cómo muestra Gemini qué
+    app usó. Camino de Claude: cómo se ven en español las búsquedas que hizo en Gmail y Calendar. */}
+
+<Paso id="pregunta-que-cruza" titulo="Escribe una pregunta que necesite dos fuentes">
+  Elige un proyecto o un cliente con movimiento en el último mes. Escribe una pregunta que
+  necesite buscar en tu correo y en tu calendario a la vez. Los ejemplos de tu área, arriba, te
+  pueden dar una idea.
+
+  <Ojo>Elige algo que conozcas bien. Para saber si el asistente acertó, tú tienes que poder reconocer la respuesta correcta.</Ojo>
+  <DeberiasVer>Tu pregunta escrita, con el nombre del proyecto y un periodo, por ejemplo «este mes».</DeberiasVer>
+</Paso>
+
+<Camino id="google">
+
+<Paso id="g-preguntar" titulo="Pregúntale a Gemini con tus apps">
+  Entra a gemini.google.com con tu cuenta de trabajo. Escribe @ y elige Gmail; después escribe
+  @ otra vez y elige Google Calendar. A continuación, escribe tu pregunta y envíala.
+
+  <Ojo>Si al escribir @ no aparecen Gmail ni Calendar, tu cuenta todavía no tiene las apps activadas. Es un ajuste central: avísale a Gerardo Riarte o Mauricio Pardo.</Ojo>
+  <DeberiasVer>Una respuesta que menciona correos y reuniones de tu proyecto, con indicaciones de qué apps usó Gemini.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Camino id="claude">
+
+<Paso id="c-preguntar" titulo="Pregúntale a Claude con sus conectores">
+  En Claude, toca el botón «+» debajo del cuadro para escribir, entra a «Conectores» y revisa
+  que Gmail y Google Calendar estén activos. Escribe tu pregunta y envíala. Mientras responde,
+  Claude muestra cada búsqueda que hace; tócalas para ver el detalle.
+
+  <DeberiasVer>Una respuesta sobre tu proyecto y, arriba, la lista de búsquedas que hizo Claude en Gmail y en Calendar.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Paso id="ver-que-uso" titulo="Mira qué buscó y con qué palabras">
+  Revisa qué [[herramienta]] usó tu asistente y qué palabras buscó en cada una. Pregúntate: ¿con
+  esas palabras habrías encontrado tú los correos y las reuniones que importan? Si no te muestra
+  qué buscó, pregúntale: «¿Qué buscaste, en qué app y con qué palabras?».
+
+  <DeberiasVer>Las herramientas que usó y las palabras con las que buscó, y tu opinión de si buscó bien o se quedó corto.</DeberiasVer>
+</Paso>
+
+<Paso id="verificar-fuente" titulo="Abre la fuente de cada dato">
+  Haz una tabla en un documento con cuatro columnas: dato de la respuesta, de dónde lo sacó,
+  ¿está en la fuente? y ¿faltó algo importante? Abre cada correo o reunión que usó y completa la
+  tabla.
+
+  <Ojo>Fíjate también en lo que no dijo. Un asistente que buscó con palabras flojas no inventa: simplemente no encuentra lo que importa, y la respuesta parece completa.</Ojo>
+  <DeberiasVer>Tu tabla con cada dato marcado como verificado o no, y al menos una nota sobre algo que la respuesta no incluyó.</DeberiasVer>
+</Paso>
+
+<Paso id="sin-herramientas" titulo="Haz la misma pregunta sin herramientas">
+  Abre un chat nuevo. Con Gemini, escribe la pregunta sin mencionar apps con @. Con Claude,
+  apaga Gmail y Calendar en «Conectores». Envía la misma pregunta.
+
+  <DeberiasVer>Una de dos: te dice que no puede ver tu correo ni tu calendario, o responde algo genérico que suena bien pero no tiene ningún dato real de tu proyecto. La diferencia entre las dos respuestas es lo que agregan las herramientas.</DeberiasVer>
+</Paso>
+
+<Paso id="reglas-con-herramientas" titulo="Escribe tus reglas para pedir con herramientas">
+  Con lo que viste, escribe en tu biblioteca de prompts tres reglas para cuando le pidas algo a
+  un asistente conectado. Por ejemplo: «Di dónde buscar y en qué periodo», «Pide el enlace a
+  cada correo o reunión que use» y «Pregúntale qué buscó si algo te parece incompleto».
+
+  Vuelve a hacer la pregunta del paso 1 con tus reglas y compara.
+
+  <DeberiasVer>Tres reglas en tu biblioteca y una segunda respuesta con enlaces a sus fuentes, más fácil de verificar que la primera.</DeberiasVer>
+</Paso>
+
+<SiAlgoFalla>
+  - **Gemini dice que no puede acceder a mi correo:** las apps de Workspace no están activadas para tu cuenta o falta un ajuste de actividad. Avísale a Gerardo Riarte o Mauricio Pardo.
+  - **Claude no encuentra nada en Gmail:** revisa que el conector esté activo en ese chat y usa en tu pregunta palabras que estén en el asunto de los correos.
+  - **La respuesta mezcla dos proyectos parecidos:** di el nombre exacto del proyecto o del cliente y el periodo, y pídele que solo use correos con ese nombre en el asunto.
+</SiAlgoFalla>
+
+<ParaIrMasAlla>
+  Pídele que, además de responder, cree un borrador de correo para tu equipo con el resumen, y
+  revisa qué herramienta usa para eso. Fíjate en la diferencia entre una herramienta que solo
+  lee y una que hace algo: la segunda siempre necesita tu revisión antes de enviar.
+</ParaIrMasAlla>

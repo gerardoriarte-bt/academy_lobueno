@@ -1,0 +1,141 @@
+---
+id: tu-criterio-de-revision
+tipo: reto
+titulo: Tu criterio de revisión, por escrito
+resumen: Conviertes lo que revisas de memoria en un tipo de documento en una lista de preguntas de sí o no, la aplicas con IA y la comparas con tu propia revisión.
+para_que_sirve: Que tu criterio deje de estar solo en tu cabeza. Una lista explícita la puede usar tu equipo, la puede aplicar la IA y se puede mejorar.
+idea_clave: >-
+  El criterio experto suele vivir en la cabeza de quien revisa, y por eso no se puede delegar ni
+  enseñar. Escribirlo como preguntas de sí o no, con un ejemplo de cómo se ve una falla, lo convierte
+  en algo que tu equipo puede aplicar y que la IA puede seguir. Lo que no se puede escribir así
+  todavía depende de tu juicio.
+categorias: [documentos-analisis, prompts-criterio]
+nivel: 2
+areas: [legal, marketing, pm]
+recorrido: ruta
+ruta: analisis
+orden: 1
+duracion_min: 50
+herramientas: [gemini, claude, google-docs]
+version: 1
+verificado: pendiente      # fase 3 · rama Analizar · probar ambos caminos con documentos reales
+caminos:
+  - id: google
+    titulo: Con Gemini en Docs
+    requisitos: [Gemini en Docs con tu cuenta de trabajo]
+  - id: claude
+    titulo: Con Claude
+    requisitos: [Un plan pago de Claude con tu cuenta de trabajo]
+antes_de_empezar:
+  - Terminé el tronco común; si ya hice «Mapea un proceso antes de automatizarlo», mejor
+  - Elegí un tipo de documento que reviso seguido
+  - Tengo dos documentos de ese tipo para probar, sin datos en rojo
+entrega:
+  instruccion: Sube una captura de tu lista de revisión y de la tabla que compara tu revisión con la de la IA en el paso 5.
+  tipo: imagen
+  pregunta:
+    texto: ¿En cuántos puntos de tu lista coincidió la IA con tu revisión?
+    tipo: numero
+aplicaciones:
+  - area: legal
+    ejemplo: Lo que revisas en un contrato de prestación de servicios de plantilla antes de enviarlo al cliente.
+  - area: legal
+    ejemplo: Lo que miras en una política interna antes de darle el visto bueno.
+  - area: marketing
+    ejemplo: Lo que revisas en un informe de resultados antes de que salga al cliente.
+  - area: pm
+    ejemplo: Lo que revisas en una propuesta o un cronograma antes de presentarlo.
+materiales:
+  - titulo: Plantilla de la lista de revisión
+    tipo: plantilla
+    url: /recursos/plantillas/lista-de-revision.txt
+    para_que: Trae la estructura de cada pregunta y la tabla de comparación de los pasos 3 y 5.
+  - titulo: Semáforo de datos de la Academia
+    tipo: guia
+    url: /recursos/semaforo-datos.txt
+    para_que: Los contratos firmados son rojo. Usa plantillas, borradores o documentos internos.
+---
+
+{/* Fase 3 · rama Analizar. Misma competencia que el camino común (ordenar un proceso antes de automatizarlo), aplicada a revisar documentos. */}
+
+<Paso id="elegir-tipo" titulo="Elige el tipo de documento que vas a revisar">
+  Elige un tipo de documento que revisas al menos una vez al mes: un contrato de plantilla, un
+  informe, una propuesta, un acta. Busca dos documentos de ese tipo que ya revisaste, sin datos
+  en rojo del semáforo.
+
+  <Ojo>Los contratos firmados son rojo. Usa plantillas propias, borradores sin firmar o versiones con los datos reemplazados.</Ojo>
+  <DeberiasVer>El tipo de documento elegido y dos documentos para probar.</DeberiasVer>
+</Paso>
+
+<Paso id="sacar-criterio" titulo="Saca a la luz lo que revisas de memoria">
+  Piensa en las últimas tres veces que devolviste uno de estos documentos con comentarios.
+  Anota todo lo que miraste, aunque te parezca obvio. Apunta a tener entre 10 y 15 puntos.
+  Después marca cada uno como obligatorio, importante o de estilo.
+
+  <Ojo>Lo que haces sin pensar es lo que más cuesta escribir y lo que más vale. Si dudas, pregúntate qué le corregirías a alguien nuevo en el equipo.</Ojo>
+  <DeberiasVer>Una lista de 10 a 15 puntos, cada uno marcado como obligatorio, importante o de estilo.</DeberiasVer>
+</Paso>
+
+<Paso id="convertir-en-preguntas" titulo="Convierte cada punto en una pregunta de sí o no">
+  Reescribe cada punto como una pregunta que se responde con sí o no, con dónde se mira y un
+  ejemplo de cómo se ve cuando falla. Usa la estructura de la plantilla. Por ejemplo: «¿El
+  plazo de pago está en días calendario? · Cláusula de pago · Falla: dice "30 días" sin aclarar».
+
+  <Recurso titulo="Plantilla de la lista de revisión" tipo="plantilla" url="/recursos/plantillas/lista-de-revision.txt" />
+  <DeberiasVer>Tu lista con cada punto como pregunta de sí o no, dónde se mira y un ejemplo de falla.</DeberiasVer>
+</Paso>
+
+<Camino id="google">
+
+<Paso id="g-aplicar" titulo="Aplica la lista con Gemini en Docs">
+  Abre el primer documento, abre el panel de Gemini y pega: «Revisa este documento con esta
+  lista. Para cada pregunta responde SÍ, NO o NO APLICA, y cita la frase del documento en la que
+  te basas. Si no encuentras dónde se mira, responde NO ENCONTRADO. No agregues puntos que no
+  están en la lista». Después pega tu lista. Repite con el segundo documento.
+
+  <DeberiasVer>Para cada documento, una respuesta por pregunta de tu lista, con su cita.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Camino id="claude">
+
+<Paso id="c-aplicar" titulo="Aplica la lista con Claude">
+  En un chat nuevo, adjunta el primer documento y pega: «Revisa este documento con esta lista.
+  Para cada pregunta responde SÍ, NO o NO APLICA, y cita la frase del documento en la que te
+  basas. Si no encuentras dónde se mira, responde NO ENCONTRADO. No agregues puntos que no están
+  en la lista». Después pega tu lista. Repite con el segundo documento en otro chat.
+
+  <DeberiasVer>Para cada documento, una respuesta por pregunta de tu lista, con su cita.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Paso id="comparar-con-tu-revision" titulo="Compara con tu propia revisión">
+  Revisa tú los mismos documentos con tu lista, sin mirar lo que respondió la IA. Después
+  compara punto por punto en la tabla de la plantilla: coincidimos, la IA marcó un problema que no
+  existe, o a la IA se le escapó un problema.
+
+  <Ojo>Haz tu revisión antes de mirar la de la IA. Si la lees primero, sin querer vas a ver lo que ella vio.</Ojo>
+  <DeberiasVer>La tabla de comparación completa y la cuenta de cuántos puntos coincidieron.</DeberiasVer>
+</Paso>
+
+<Paso id="ajustar-lista" titulo="Arregla las preguntas que confundieron">
+  Mira los puntos en que no coincidieron. Casi siempre la pregunta era ambigua: dos personas la
+  leerían distinto. Reescríbela más concreta o agrégale un ejemplo. Guarda la lista final en un
+  documento compartido con tu equipo.
+
+  <DeberiasVer>Tu lista con las preguntas ajustadas, guardada donde tu equipo la puede usar.</DeberiasVer>
+</Paso>
+
+<SiAlgoFalla>
+  - **La IA responde con párrafos y no con SÍ o NO:** agrega al final «Responde en una tabla de tres columnas: pregunta, respuesta, cita».
+  - **La IA inventa citas que no están en el documento:** pídele «Copia la frase exacta del documento entre comillas» y busca cada cita con Ctrl + F.
+  - **Mi lista tiene más de 15 puntos:** sepárala en dos listas por tema. Una lista muy larga hace que la IA y las personas se salten puntos.
+</SiAlgoFalla>
+
+<ParaIrMasAlla>
+  Pídele a un compañero que revise uno de los documentos con tu lista. Si sus respuestas no
+  coinciden con las tuyas, la lista todavía depende de quién la usa. Ajusta esas preguntas: en
+  «Un revisor con skill que sabe cuánto acierta» vas a usar esta lista como base.
+</ParaIrMasAlla>

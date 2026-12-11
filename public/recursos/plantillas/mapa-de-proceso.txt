@@ -1,0 +1,34 @@
+MAPA DE PROCESO · Academia IA
+Copia esta estructura en un documento de Google Docs.
+
+Proceso: [nombre corto. Ej.: Reporte mensual de resultados de un cliente]
+Empieza cuando: [el hecho que lo dispara]
+Termina cuando: [el resultado que lo cierra]
+
+1. VISTA GENERAL (una fila)
+
+| Quién entrega lo que se necesita | Qué entra | Pasos grandes (5 a 7) | Qué sale | Para quién |
+|----------------------------------|-----------|-----------------------|----------|------------|
+|                                  |           |                       |          |            |
+
+2. PASO A PASO
+
+| # | Paso (verbo + objeto) | Quién lo hace | Herramienta | Minutos | Qué necesita del paso anterior | Marca |
+|---|-----------------------|---------------|-------------|---------|--------------------------------|-------|
+| 1 |                       |               |             |         |                                |       |
+
+3. MARCAS DE FRICCIÓN (columna «Marca»)
+
+ESPERA     → el paso está detenido esperando a alguien o algo.
+RETRABAJO  → el paso se repite porque algo llegó mal o incompleto.
+COPIA      → se pasan datos a mano de un lugar a otro.
+DECISIÓN   → alguien tiene que usar su criterio.
+
+Lo que suele convenir automatizar: COPIA y ESPERA.
+Lo que necesita una persona (o IA con revisión humana): DECISIÓN.
+Lo que se arregla antes de automatizar: RETRABAJO (casi siempre falta un dato al principio).
+
+4. LOS 2 O 3 PASOS QUE MÁS TIEMPO SE LLEVAN
+
+-
+-

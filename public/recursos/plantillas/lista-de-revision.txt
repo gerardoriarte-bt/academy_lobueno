@@ -1,0 +1,33 @@
+LISTA DE REVISIÓN · Academia IA
+Copia esta estructura en un documento de Google Docs: "Lista de revisión · [tipo de documento]".
+
+1. LAS PREGUNTAS (entre 10 y 15)
+
+| # | Pregunta de sí o no | Dónde se mira | Cómo se ve cuando falla | Peso |
+|---|---------------------|---------------|-------------------------|------|
+| 1 | ¿…? | [sección o cláusula] | [ejemplo de un caso que falla] | obligatorio / importante / estilo |
+
+Reglas para una buena pregunta:
+- Se responde con sí o no, sin «depende».
+- Dice dónde se mira.
+- Trae un ejemplo de falla: es lo que más ayuda a la IA y a una persona nueva.
+- Escríbela para que «sí» siempre sea lo bueno.
+
+2. LA INSTRUCCIÓN PARA LA IA
+
+Revisa este documento con esta lista.
+Para cada pregunta responde SÍ, NO o NO APLICA, y cita entre comillas la frase exacta del documento en la que te basas.
+Si no encuentras dónde se mira, responde NO ENCONTRADO.
+No agregues puntos que no están en la lista.
+Responde en una tabla de tres columnas: pregunta, respuesta, cita.
+
+3. COMPARACIÓN (una tabla por documento)
+
+| # | Mi respuesta | Respuesta de la IA | Resultado |
+|---|--------------|--------------------|-----------|
+|   |              |                    | coincidimos / la IA marcó algo que no existe / a la IA se le escapó |
+
+Cuenta al final:
+- Coincidimos: __ de __
+- La IA marcó algo que no existe: __
+- A la IA se le escapó un problema: __

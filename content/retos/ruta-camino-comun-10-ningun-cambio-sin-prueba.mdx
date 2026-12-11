@@ -1,0 +1,133 @@
+---
+id: ningun-cambio-sin-prueba
+tipo: reto
+titulo: Ningún cambio sin pasar la prueba
+resumen: Cambias las instrucciones de tu asistente para corregir su falla más común, vuelves a pasar el set completo y decides con números si el cambio se queda.
+para_que_sirve: Mejorar tu asistente sin romper lo que ya funcionaba, y tener un registro de qué cambiaste y por qué.
+idea_clave: >-
+  Cada cambio en las instrucciones puede arreglar un caso y romper otro sin que lo notes: eso se llama
+  regresión. La única forma de saberlo es volver a pasar el set completo y comparar caso por caso.
+  Cambiar una cosa a la vez y registrar cada versión te permite mejorar sin retroceder.
+categorias: [prompts-criterio, asistentes]
+nivel: 2
+areas: [todas]
+recorrido: ruta
+ruta: camino-comun
+orden: 10
+duracion_min: 50
+herramientas: [google-sheets, workspace-studio, gemini-notebook, claude]
+version: 1
+verificado: pendiente      # fase 7 · reto de salida · probar ambos caminos con el set del reto anterior
+caminos:
+  - id: google
+    titulo: Con tu skill de Workspace o tu cuaderno de Gemini Notebook
+    requisitos: [El mismo asistente que probaste en «Tu primer set de prueba»]
+  - id: claude
+    titulo: Con tu proyecto de Claude
+    requisitos: [El mismo proyecto que probaste en «Tu primer set de prueba»]
+antes_de_empezar:
+  - Terminé "Tu primer set de prueba" y tengo mis 20 casos calificados
+  - Tengo anotados los dos patrones de falla
+entrega:
+  instruccion: Sube una captura de la comparación entre la versión anterior y la nueva del paso 5 y de tu registro de versiones.
+  tipo: imagen
+  pregunta:
+    texto: ¿Cuántos casos que antes pasaban fallaron con el cambio?
+    tipo: numero
+aplicaciones:
+  - area: marketing
+    ejemplo: Agregar una regla para que tu skill de reportes marque los datos faltantes, sin que deje de respetar el formato del cliente.
+  - area: pm
+    ejemplo: Hacer que tu skill de actas no invente fechas, sin que empiece a dejar fuera tareas que sí tenían fecha.
+  - area: comunicaciones
+    ejemplo: Corregir que tu skill de comunicados se pase del largo, sin que pierda los datos clave.
+  - area: creativos
+    ejemplo: Hacer que tus rutas creativas respeten las restricciones del brief, sin que se vuelvan todas iguales.
+  - area: legal
+    ejemplo: Hacer que tu revisor detecte cláusulas incompletas, sin que empiece a marcar como faltantes las que sí están.
+materiales:
+  - titulo: Plantilla del set de prueba (incluye el registro de versiones)
+    tipo: plantilla
+    url: /recursos/plantillas/set-de-prueba.txt
+    para_que: El registro de versiones del final es el que llenas en el paso 6.
+---
+
+{/* Fase 7 · reto de salida. Criterio de la fase: ningún cambio de instrucciones sale sin pasar tu set de prueba. */}
+
+<Paso id="hipotesis" titulo="Escribe un solo cambio para tu falla más común">
+  Toma el patrón de falla más frecuente de tu set. Escribe un solo cambio que creas que lo
+  corrige, y por qué. Por ejemplo: «Falla cuando la nota no tiene fechas → agrego: Si una tarea
+  no tiene fecha, escribe [FALTA FECHA] y no la inventes».
+
+  <Ojo>Un cambio por vez. Si cambias tres cosas juntas y el resultado mejora o empeora, no vas a saber cuál fue.</Ojo>
+  <DeberiasVer>Un cambio escrito en una o dos líneas, con el patrón de falla que intenta corregir.</DeberiasVer>
+</Paso>
+
+<Paso id="guardar-version-anterior" titulo="Guarda la versión que funciona hoy">
+  Abre un documento llamado "Versiones de [nombre de tu asistente]". Pega las instrucciones
+  actuales completas debajo de un título con la fecha y «Versión 1». Si algo sale mal, con esto
+  vuelves atrás en un minuto.
+
+  <DeberiasVer>Un documento con las instrucciones actuales completas, con fecha y número de versión.</DeberiasVer>
+</Paso>
+
+<Camino id="google">
+
+<Paso id="g-cambiar" titulo="Aplica el cambio en tu skill o en tu cuaderno">
+  Para una skill: entra a Workspace Studio, abre «Skills», edita tu skill, agrega el cambio a las
+  instrucciones y guarda. Para un cuaderno: abre la configuración del chat, agrega el cambio y
+  guarda.
+
+  <DeberiasVer>Tus instrucciones con el cambio agregado y guardado. Lo demás queda igual que en la versión 1.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Camino id="claude">
+
+<Paso id="c-cambiar" titulo="Aplica el cambio en tu proyecto de Claude">
+  Abre tu proyecto, edita sus instrucciones, agrega el cambio y guarda.
+
+  <DeberiasVer>Las instrucciones del proyecto con el cambio agregado y guardado. Lo demás queda igual que en la versión 1.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Paso id="correr-set-completo" titulo="Vuelve a pasar los 20 casos">
+  Copia la pestaña de tu set de prueba y llámala «Versión 2». Borra las respuestas y las
+  calificaciones, y vuelve a pasar los 20 casos con las instrucciones nuevas, uno por vez y en un
+  chat nuevo cada uno. Califica con los mismos criterios.
+
+  <Ojo>Pasa los 20, no solo los que fallaban. Un cambio que arregla un caso puede romper otro que antes estaba bien: eso se llama [[regresion]].</Ojo>
+  <DeberiasVer>La pestaña «Versión 2» con los 20 casos calificados y sus porcentajes.</DeberiasVer>
+</Paso>
+
+<Paso id="comparar-versiones" titulo="Compara las dos versiones caso por caso">
+  Agrega a la pestaña «Versión 2» una columna «Comparado con la versión 1» y marca cada caso:
+  mejoró, empeoró o quedó igual. Cuenta cuántos casos que pasaban ahora fallan.
+
+  <DeberiasVer>Cada caso marcado como mejoró, empeoró o igual, y la cuenta de casos que antes pasaban y ahora fallan.</DeberiasVer>
+</Paso>
+
+<Paso id="decidir-y-registrar" titulo="Decide si el cambio se queda y regístralo">
+  Usa esta regla: el cambio se queda si el porcentaje total sube **y** ningún caso que antes
+  pasaba ahora falla. Si no se cumple, vuelve a la versión 1 desde tu documento de versiones.
+
+  Anota la decisión en el registro de versiones de tu hoja: fecha, qué cambiaste, porcentajes,
+  casos que empeoraron y qué decidiste. Si el cambio se queda, pega las instrucciones nuevas en
+  tu documento como «Versión 2».
+
+  <DeberiasVer>Una fila en tu registro de versiones con la decisión y los números que la justifican, y las instrucciones vigentes guardadas en tu documento de versiones.</DeberiasVer>
+</Paso>
+
+<SiAlgoFalla>
+  - **El cambio no corrigió la falla:** el cambio no apuntaba a la causa. Vuelve a la versión 1, relee los casos que fallaban y prueba otro cambio.
+  - **Mejoró el total pero rompió un caso que antes pasaba:** no lo dejes así. Prueba una versión del cambio más acotada, por ejemplo «solo cuando…», y pasa el set otra vez.
+  - **Los resultados cambian aunque no toqué nada:** la IA no responde igual cada vez. Pasa dos veces los casos dudosos y cuenta como «pasa» solo si pasan las dos.
+</SiAlgoFalla>
+
+<ParaIrMasAlla>
+  Cada vez que en tu trabajo aparezca un caso nuevo en el que el asistente falla, agrégalo al
+  set. Con el tiempo, tu set se parece cada vez más a tu trabajo real, y cada cambio que pasa la
+  prueba es un cambio en el que puedes confiar.
+</ParaIrMasAlla>

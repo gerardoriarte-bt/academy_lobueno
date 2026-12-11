@@ -2,115 +2,384 @@
 # el catálogo ni en /mapa. Se mantiene con Claude: «para sumar una idea, pásasela a Claude; él la ubica con
 # las reglas de docs/mapa-de-retos.md y actualiza este archivo». Cómo se mantiene: docs/mapa-de-retos.md §6.
 #
-# rutas_planeadas: rutas que todavía no tienen retos reales (se publican al tener 3). Al crear el primer reto
-#   de una, pásala a content/rutas.yml y quítala de aquí.
-# ideas: cada idea tiene id (el que tendrá como reto), titulo tentativo, ruta (de rutas.yml, de rutas_planeadas,
-#   `tronco-comun` o `atajos`), nivel (1-3; un atajo NO lleva nivel), areas, estado (idea | en-escritura),
-#   prioridad (1 = primero … 5) y nota opcional.
-#   Atajos: se usa `ruta: atajos` (sin nivel). Cuando el atajo exista en content/atajos/ con el mismo id, deja de ser idea.
+# Organización por fases (entrega 2026-12-08): cada idea dice en su nota a qué fase pertenece y si es el reto
+# de construcción, el de salida o el de una rama. Las rutas planeadas `documentos` y `datos` pasaron a la rama
+# `analisis`, y `comunicacion` quedó dentro de `creativa` (Crear).
+#
+# rutas_planeadas: rutas que todavía no tienen retos reales. Hoy no hay ninguna.
+# Los retos nuevos del tronco común no van aquí (el plan no acepta `tronco-comun` como ruta): se siguen en
+# Admin · Retos hasta que estén verificados.
+# ideas: id (el que tendrá como reto), titulo tentativo, ruta, nivel (un atajo NO lleva nivel), areas, estado
+#   (idea | en-escritura), prioridad (1 = primero … 5) y nota. Prioridad = orden de las entregas:
+#   1 camino común fases 3 a 7 · 2 camino común fases 8 a 10 · 3 rama Analizar · 4 ramas Crear,
+#   Coordinar y Construir · 5 atajos.
 #   Cuando una idea se vuelve reto, el reto usa ESE mismo id: el checklist se marca solo al quedar verificado.
 
-rutas_planeadas:
-  documentos:
-    titulo: Documentos y contratos
-    para_quien: Quien redacta, revisa o compara documentos largos.
-    areas: [legal, pm, comunicaciones]
-  datos:
-    titulo: Datos y reportes con IA
-    para_quien: Quien arma reportes o decide con números.
-    areas: [marketing, pm]
-  comunicacion:
-    titulo: Contenido y comunicación
-    para_quien: Quien escribe para públicos internos o externos.
-    areas: [comunicaciones, marketing]
+rutas_planeadas: {}
 
 ideas:
-  # Prioridad 1 · ruta documentos (Legal no tiene ruta propia)
-  - id: comparar-versiones-de-un-contrato
-    titulo: Compara versiones de un contrato
-    ruta: documentos
-    nivel: 2
-    areas: [legal, pm, comunicaciones]
-    estado: idea
+  - id: mapea-un-proceso
+    titulo: Mapea un proceso antes de automatizarlo
+    ruta: camino-comun
+    nivel: 1
+    areas: [todas]
+    estado: en-escritura
     prioridad: 1
-    nota: Entrada de la ruta. Dos versiones de un documento de muestra, sin datos reales.
-  - id: cuaderno-de-normas-que-se-sincroniza
-    titulo: Un cuaderno de normas que se sincroniza
-    ruta: documentos
-    nivel: 2
-    areas: [legal, pm, comunicaciones]
-    estado: idea
+    nota: Fase 3 · construcción · escrito en la entrega 2026-12-08.
+  - id: tu-lista-de-automatizaciones
+    titulo: Tu lista de automatizaciones
+    ruta: camino-comun
+    nivel: 1
+    areas: [todas]
+    estado: en-escritura
     prioridad: 1
-    nota: NotebookLM con fuentes de Drive que se actualizan solas.
-  - id: revisor-de-clausulas-con-una-skill
-    titulo: Revisor de cláusulas con una skill
-    ruta: documentos
+    nota: Fase 3 · salida · escrito en la entrega 2026-12-08.
+  - id: un-flujo-que-corre-solo
+    titulo: Un flujo tuyo que corre solo
+    ruta: camino-comun
+    nivel: 2
+    areas: [todas]
+    estado: en-escritura
+    prioridad: 1
+    nota: Fase 4 · salida · escrito en la entrega 2026-12-08.
+  - id: tu-primer-repositorio
+    titulo: Tu primer repositorio
+    ruta: camino-comun
     nivel: 3
-    areas: [legal, pm, comunicaciones]
-    estado: idea
+    areas: [todas]
+    estado: en-escritura
     prioridad: 1
-
-  # Prioridad 2 · entrada de nivel 2 de creativa
-  - id: piezas-de-marca-con-gemini-y-una-skill-de-tono
-    titulo: Piezas de marca con Gemini y una skill de tono
+    nota: "Fase 5 · construcción · escrito en la entrega 2026-12-08b · instalar Claude Code o Gemini CLI, crear un repositorio y entender commits y README."
+  - id: un-script-que-otro-puede-correr
+    titulo: Un script que otra persona puede correr
+    ruta: camino-comun
+    nivel: 3
+    areas: [todas]
+    estado: en-escritura
+    prioridad: 1
+    nota: "Fase 5 · salida · escrito en la entrega 2026-12-08b · una tarea de datos real resuelta con un script en un repositorio con README que un compañero corre solo."
+  - id: tu-asistente-usa-herramientas
+    titulo: Tu asistente usa herramientas
+    ruta: camino-comun
+    nivel: 2
+    areas: [todas]
+    estado: en-escritura
+    prioridad: 1
+    nota: "Fase 6 · construcción · escrito en la entrega 2026-12-08b · Gemini con apps de Workspace o Claude con conectores: ver qué herramienta usó y verificar la fuente."
+  - id: tu-base-de-conocimiento
+    titulo: Una base de conocimiento que se actualiza sola
+    ruta: camino-comun
+    nivel: 2
+    areas: [todas]
+    estado: en-escritura
+    prioridad: 1
+    nota: "Fase 6 · salida · escrito en la entrega 2026-12-08b · NotebookLM con fuentes de Drive que se sincronizan o proyecto de Claude; saber dónde falla. Absorbe la idea «cuaderno-de-normas-que-se-sincroniza»."
+  - id: tu-primer-set-de-prueba
+    titulo: Tu primer set de prueba
+    ruta: camino-comun
+    nivel: 2
+    areas: [todas]
+    estado: en-escritura
+    prioridad: 1
+    nota: "Fase 7 · construcción · escrito en la entrega 2026-12-08b · 20 casos con su respuesta esperada para tu skill o tu cuaderno; medir aciertos."
+  - id: ningun-cambio-sin-prueba
+    titulo: Ningún cambio sin pasar la prueba
+    ruta: camino-comun
+    nivel: 2
+    areas: [todas]
+    estado: en-escritura
+    prioridad: 1
+    nota: "Fase 7 · salida · escrito en la entrega 2026-12-08b · cambiar las instrucciones y volver a correr el set: comparar antes y después."
+  - id: delega-una-investigacion
+    titulo: Delega una investigación a un agente
+    ruta: camino-comun
+    nivel: 2
+    areas: [todas]
+    estado: en-escritura
+    prioridad: 2
+    nota: "Fase 8 · construcción · escrito en la entrega 2026-12-08c · Deep Research de Gemini o Research de Claude: aprobar el plan, ver las vueltas y verificar fuentes. Diferencia entre flujo y agente."
+  - id: un-agente-con-freno
+    titulo: "Un agente para tu trabajo, con freno"
+    ruta: camino-comun
+    nivel: 2
+    areas: [todas]
+    estado: en-escritura
+    prioridad: 2
+    nota: "Fase 8 · salida · escrito en la entrega 2026-12-08c · un agente para una tarea de varios pasos, con punto de aprobación y límite; tasa de éxito en 5 casos."
+  - id: ataca-tu-asistente
+    titulo: Ataca tu propio asistente
+    ruta: camino-comun
+    nivel: 2
+    areas: [todas]
+    estado: en-escritura
+    prioridad: 2
+    nota: "Fase 9 · construcción · escrito en la entrega 2026-12-08c · instrucciones escondidas en un documento, fuga de datos y cómo blindar las instrucciones."
+  - id: ficha-de-operacion
+    titulo: La ficha de operación de tu sistema
+    ruta: camino-comun
+    nivel: 2
+    areas: [todas]
+    estado: en-escritura
+    prioridad: 2
+    nota: "Fase 9 · salida · escrito en la entrega 2026-12-08c · dueño, datos, permisos mínimos, qué pasa si falla, límites de uso y cómo se apaga."
+  - id: redisena-tu-semana
+    titulo: Rediseña tu semana con IA
+    ruta: camino-comun
+    nivel: 2
+    areas: [todas]
+    estado: en-escritura
+    prioridad: 2
+    nota: "Fase 10 · construcción · escrito en la entrega 2026-12-08c · tu calendario y tus tareas clasificados en automatizar, ayudar y dejar humano."
+  - id: tu-caso-de-negocio
+    titulo: Tu caso de negocio
+    ruta: camino-comun
+    nivel: 2
+    areas: [todas]
+    estado: en-escritura
+    prioridad: 2
+    nota: "Fase 10 · salida · escrito en la entrega 2026-12-08c · una página con ahorro, riesgos, piloto y métrica para una iniciativa; la decide tu líder."
+  - id: tu-criterio-de-revision
+    titulo: "Tu criterio de revisión, por escrito"
+    ruta: analisis
+    nivel: 2
+    areas: [legal, marketing, pm]
+    estado: en-escritura
+    prioridad: 3
+    nota: "Fase 3 · rama Analizar · escrito en la entrega 2026-12-08d · lo que revisas en un contrato o informe pasa a una lista explícita y se aplica con IA."
+  - id: reporte-semanal-que-se-arma-solo
+    titulo: Un reporte semanal que se arma solo
+    ruta: analisis
+    nivel: 2
+    areas: [legal, marketing, pm]
+    estado: en-escritura
+    prioridad: 3
+    nota: "Fase 4 · rama Analizar · escrito en la entrega 2026-12-08d · flujo que cada lunes lee una hoja, escribe el resumen y te lo manda."
+  - id: trae-datos-publicos-a-tu-analisis
+    titulo: Trae datos públicos a tu análisis
+    ruta: analisis
+    nivel: 3
+    areas: [legal, marketing, pm]
+    estado: en-escritura
+    prioridad: 3
+    nota: "Fase 5 · rama Analizar · escrito en la entrega 2026-12-08d · datos de datos.gov.co (por ejemplo la TRM) con un script o Apps Script, cruzados con tu hoja."
+  - id: comparar-versiones-de-un-contrato
+    titulo: Compara dos versiones de un documento
+    ruta: analisis
+    nivel: 2
+    areas: [legal, marketing, pm]
+    estado: en-escritura
+    prioridad: 3
+    nota: "Fase 6 · rama Analizar · escrito en la entrega 2026-12-08d · salida estructurada: tabla de cambios con riesgo. Solo plantillas o borradores sin firmar (el contrato firmado es rojo)."
+  - id: revisor-de-clausulas-con-una-skill
+    titulo: Un revisor con skill que sabe cuánto acierta
+    ruta: analisis
+    nivel: 2
+    areas: [legal, marketing, pm]
+    estado: en-escritura
+    prioridad: 3
+    nota: "Fase 7 · rama Analizar · escrito en la entrega 2026-12-08d · skill revisora más un set de 10 documentos revisados por una persona para medir acuerdo."
+  - id: due-diligence-con-un-agente
+    titulo: Una revisión de antecedentes con un agente
+    ruta: analisis
+    nivel: 3
+    areas: [legal, marketing, pm]
+    estado: en-escritura
+    prioridad: 3
+    nota: "Fase 8 · rama Analizar · escrito en la entrega 2026-12-08d · agente que recorre una lista de verificación en web y documentos, con freno y revisión humana."
+  - id: confidencialidad-con-ia
+    titulo: Confidencialidad y secreto profesional con IA
+    ruta: analisis
+    nivel: 2
+    areas: [legal, marketing, pm]
+    estado: en-escritura
+    prioridad: 3
+    nota: "Fase 9 · rama Analizar · escrito en la entrega 2026-12-08d · qué va a cada herramienta, cómo anonimizar antes de subir y registro de uso."
+  - id: tablero-con-ia
+    titulo: Un tablero que responde una decisión
+    ruta: analisis
+    nivel: 2
+    areas: [legal, marketing, pm]
+    estado: en-escritura
+    prioridad: 3
+    nota: "Fase 10 · rama Analizar · escrito en la entrega 2026-12-08d · tablero en Looker Studio sobre una hoja, armado con ayuda de la IA, para una decisión concreta."
+  - id: un-brief-que-la-ia-entiende
+    titulo: Un brief que la IA entiende
     ruta: creativa
     nivel: 2
     areas: [creativos, comunicaciones, marketing]
     estado: idea
-    prioridad: 2
-    nota: Va primero en la ruta (insertar no re-bloquea a nadie, D15).
-
-  # Prioridad 3 · ruta datos
-  - id: analiza-una-hoja-con-gemini-en-sheets
-    titulo: Analiza una hoja con Gemini en Sheets
-    ruta: datos
+    prioridad: 4
+    nota: "Fase 3 · el brief pasa a campos obligatorios; se prueba generando tres rutas. Enseña a pedir bien, no solo IA."
+  - id: piezas-de-marca-con-gemini-y-una-skill-de-tono
+    titulo: Piezas de marca con una skill de tono
+    ruta: creativa
     nivel: 2
-    areas: [marketing, pm]
+    areas: [creativos, comunicaciones, marketing]
     estado: idea
-    prioridad: 3
-  - id: reporte-semanal-que-se-arma-solo
-    titulo: Un reporte semanal que se arma solo
-    ruta: datos
+    prioridad: 4
+    nota: "Fase 4 · skill de tono más un flujo que, con cada brief nuevo, deja variantes de texto en un documento."
+  - id: control-de-calidad-de-marca
+    titulo: Control de calidad de marca
+    ruta: creativa
     nivel: 2
-    areas: [marketing, pm]
+    areas: [creativos, comunicaciones, marketing]
     estado: idea
-    prioridad: 3
-  - id: tablero-con-ia
-    titulo: Un tablero con IA
-    ruta: datos
+    prioridad: 4
+    nota: "Fase 7 · skill revisora contra el brandbook, calibrada con 10 piezas que ya juzgaste tú."
+  - id: piezas-con-ia-sin-riesgos
+    titulo: Piezas hechas con IA sin riesgos
+    ruta: creativa
+    nivel: 2
+    areas: [creativos, comunicaciones, marketing]
+    estado: idea
+    prioridad: 4
+    nota: "Fase 9 · derechos de imagen, voces y rostros, licencias, aviso de contenido generado y consentimiento del cliente."
+  - id: tu-servicio-creativo-con-ia
+    titulo: Tu servicio creativo con IA
+    ruta: creativa
+    nivel: 2
+    areas: [creativos, comunicaciones, marketing]
+    estado: idea
+    prioridad: 4
+    nota: "Fase 10 · rediseñar un servicio creativo con IA: tiempo, precio y calidad, en una página."
+  - id: actas-que-se-vuelven-tareas
+    titulo: Actas que se vuelven tareas
+    ruta: gestion-proyectos
+    nivel: 2
+    areas: [pm]
+    estado: idea
+    prioridad: 4
+    nota: "Fase 4 · flujo que toma las notas de una reunión, saca tareas y las agrega al tracker."
+  - id: la-hoja-madre-de-tus-proyectos
+    titulo: La hoja madre de tus proyectos
+    ruta: gestion-proyectos
     nivel: 3
-    areas: [marketing, pm]
+    areas: [pm]
     estado: idea
-    prioridad: 3
-
-  # Prioridad 4 · atajos: uno por función nativa de Workspace (10-15 min, no cuentan para desbloquear)
-  - id: atajo-resume-un-hilo-en-gmail
-    titulo: Resume un hilo largo en Gmail
-    ruta: atajos
+    prioridad: 4
+    nota: "Fase 5 · Apps Script escrito con la IA que junta la Vista IA de todos tus trackers en una hoja, con un activador."
+  - id: cuanto-acierta-tu-estimador
+    titulo: "¿Cuánto acierta tu estimador?"
+    ruta: gestion-proyectos
+    nivel: 2
+    areas: [pm]
+    estado: idea
+    prioridad: 4
+    nota: "Fase 7 · prueba hacia atrás con proyectos cerrados: error del estimador contra el tuyo."
+  - id: datos-de-clientes-en-tus-flujos
+    titulo: Datos de clientes en tus flujos
+    ruta: gestion-proyectos
+    nivel: 2
+    areas: [pm]
+    estado: idea
+    prioridad: 4
+    nota: "Fase 9 · permisos mínimos, qué datos de clientes entran a cada herramienta y quién responde si algo falla."
+  - id: redisena-el-seguimiento-de-tu-equipo
+    titulo: Rediseña el seguimiento de tu equipo
+    ruta: gestion-proyectos
+    nivel: 2
+    areas: [pm]
+    estado: idea
+    prioridad: 4
+    nota: "Fase 10 · propuesta para cambiar cómo el equipo reporta avances, con horas ahorradas y plan de adopción."
+  - id: conecta-un-servicio-sin-conector
+    titulo: Conecta un servicio que no tiene conector
+    ruta: agentes
+    nivel: 3
     areas: [todas]
     estado: idea
     prioridad: 4
-  - id: atajo-notas-de-meet
-    titulo: Notas y acuerdos de una reunión en Meet
-    ruta: atajos
+    nota: Fase 5 · pedido HTTP a una API pública en n8n y con Claude Code o Gemini CLI.
+  - id: tu-propio-conector-mcp
+    titulo: Tu propio conector MCP
+    ruta: agentes
+    nivel: 3
     areas: [todas]
     estado: idea
     prioridad: 4
+    nota: Fase 6 · un servidor MCP mínimo con el asistente de código que expone una herramienta propia.
+  - id: pruebas-automaticas-para-tu-agente
+    titulo: Pruebas automáticas para tu agente
+    ruta: agentes
+    nivel: 3
+    areas: [todas]
+    estado: idea
+    prioridad: 4
+    nota: "Fase 7 · el set de prueba corre solo antes de cada cambio, en n8n o con un script."
+  - id: atajo-de-donde-salio-la-respuesta
+    titulo: Revisa de dónde sacó Gemini una respuesta
+    ruta: atajos
+    areas: [todas]
+    estado: idea
+    prioridad: 5
+    nota: Fase 0. Verificar qué función de revisión de fuentes trae Gemini en la cuenta Enterprise.
   - id: atajo-gemini-en-docs
     titulo: Gemini en Docs para pulir un borrador
     ruta: atajos
     areas: [todas]
     estado: idea
-    prioridad: 4
+    prioridad: 5
+    nota: Fase 1.
+  - id: atajo-resume-un-hilo-en-gmail
+    titulo: Resume un hilo largo en Gmail
+    ruta: atajos
+    areas: [todas]
+    estado: idea
+    prioridad: 5
+    nota: Fase 2.
+  - id: atajo-notas-de-meet
+    titulo: Notas y acuerdos de una reunión en Meet
+    ruta: atajos
+    areas: [todas]
+    estado: idea
+    prioridad: 5
+    nota: Fase 3.
+  - id: atajo-flujo-desde-una-plantilla
+    titulo: Un flujo de Workspace Studio a partir de una plantilla
+    ruta: atajos
+    areas: [todas]
+    estado: idea
+    prioridad: 5
+    nota: Fase 4.
   - id: atajo-gemini-en-sheets
     titulo: Gemini en Sheets para entender una hoja
     ruta: atajos
     areas: [todas]
     estado: idea
-    prioridad: 4
+    prioridad: 5
+    nota: "Fase 5. Absorbe la idea «analiza-una-hoja-con-gemini-en-sheets»."
   - id: atajo-busca-en-drive
     titulo: Busca en Drive con lenguaje natural
     ruta: atajos
     areas: [todas]
     estado: idea
-    prioridad: 4
+    prioridad: 5
+    nota: Fase 6.
+  - id: atajo-compara-dos-respuestas
+    titulo: Compara dos respuestas antes de elegir una
+    ruta: atajos
+    areas: [todas]
+    estado: idea
+    prioridad: 5
+    nota: Fase 7.
+  - id: atajo-tarea-que-se-repite-en-gemini
+    titulo: Pídele a Gemini una tarea que se repita
+    ruta: atajos
+    areas: [todas]
+    estado: idea
+    prioridad: 5
+    nota: Fase 8. Verificar si las acciones programadas de Gemini están en la cuenta Enterprise.
+  - id: atajo-revisa-que-apps-tienen-acceso
+    titulo: Revisa qué apps tienen acceso a tu cuenta
+    ruta: atajos
+    areas: [todas]
+    estado: idea
+    prioridad: 5
+    nota: Fase 9.
+  - id: atajo-resume-tu-semana
+    titulo: Resume tu semana de reuniones con Gemini
+    ruta: atajos
+    areas: [todas]
+    estado: idea
+    prioridad: 5
+    nota: Fase 10.

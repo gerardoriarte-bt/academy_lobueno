@@ -1,185 +1,233 @@
 # Mapa de retos · Academy LoBueno
 
-Cómo se organizan los retos por nivel y por área, y dónde va cada reto nuevo. Este documento manda
-sobre el orden. El formato de los archivos está en `docs/guia-entrega-contenido.md` y el modelo en
+Cómo se organizan los retos por fase, por rama y por nivel, y dónde va cada reto nuevo. Este documento
+manda sobre el orden. El formato de los archivos está en `docs/guia-entrega-contenido.md` y el modelo en
 `docs/retos-contenido.md`.
 
 Responsable del mapa: Claude, por pedido del dueño (2026-12-02). El dueño propone retos y Claude los
-ubica con las reglas de este documento.
+ubica con las reglas de este documento. **Reorganizado por fases el 2026-12-08.**
 
 ---
 
-## 1. Cómo se sube de nivel
+## 1. Fases, niveles y ramas
 
-Cada nivel es una **forma de trabajar con la IA**, no una dificultad abstracta. Para pasar al siguiente
-hay que dominar el anterior.
+El programa tiene **11 fases (0 a 10)**. Cada fase es una competencia con un criterio de salida que se
+puede comprobar. El **nivel** (1 a 3) sigue diciendo qué se permite hacer con las herramientas; la
+**fase** dice qué se aprende.
+
+| Fase | Competencia | Se pasa cuando… | Nivel típico |
+|---|---|---|---|
+| 0 | Alfabetización | Explicas por qué la IA inventa y qué datos no se le pasan | 1 |
+| 1 | Prompting base | El ahorro de tiempo está medido, no es una sensación | 1 |
+| 2 | Contexto y asistentes | Otra persona usa tu asistente sin que le expliques y obtiene resultados consistentes | 1 |
+| 3 | Pensamiento de procesos | Tienes una lista priorizada con el ahorro estimado de cada automatización | 1–2 |
+| 4 | Automatización sin código | Un flujo tuyo corre con trabajo real sin que lo toques y te avisa cuando falla | 2 |
+| 5 | Datos, repositorios y código asistido | Un script tuyo, en un repositorio con README, lo puede correr otra persona | 3 |
+| 6 | La IA como componente (herramientas, fuentes, salidas fijas) | Tu base de conocimiento responde con citas y sabes con qué preguntas falla | 2–3 |
+| 7 | Pruebas y calidad | Ningún cambio de instrucciones sale sin pasar tu set de prueba | 2–3 |
+| 8 | Agentes | Tu agente tiene tasa de éxito medida, un límite y un punto de aprobación humana | 2–3 |
+| 9 | Operación, seguridad y datos | Tu sistema tiene dueño, permisos mínimos, plan si falla y ficha escrita | 2 |
+| 10 | Estrategia | Una iniciativa tuya tiene caso de negocio con ahorro medido y una decisión de tu líder | 2 |
 
 | Nivel | La persona… | Herramientas típicas | Prohibido |
 |---|---|---|---|
-| **1 · Inicial** | **Usa** la IA con criterio: pide bien, consulta sus documentos, verifica, arma un asistente simple | Gemini, NotebookLM, skills de Workspace, Claude (chat y proyectos) | Instalar cosas, código, conectar sistemas |
-| **2 · Intermedio** | **Conecta piezas sin código**: flujos que corren solos, hojas que la IA entiende, conectores | Workspace Studio, NotebookLM con fuentes que se sincronizan, conectores de Claude, tareas programadas | Instalar, código, claves de API |
-| **3 · Avanzado** | **Construye e integra**: agentes, herramientas externas, código asistido, sistemas de varios pasos | n8n, Claude Code, Gemini CLI, MCP, Vercel | Pagar o crear claves de API la propia persona (lo resuelve Ger una vez para todos) |
+| **1 · Inicial** | **Usa** la IA con criterio | Gemini, Gemini Notebook (antes NotebookLM), skills de Workspace, Claude (chat y proyectos) | Instalar cosas, código, conectar sistemas |
+| **2 · Intermedio** | **Conecta piezas sin código** | Workspace Studio, fuentes que se sincronizan, conectores de Claude, tareas programadas | Instalar, código, claves de API |
+| **3 · Avanzado** | **Construye e integra** | n8n, Claude Code, Gemini CLI, Apps Script, MCP, Vercel | Pagar o crear claves de API la propia persona (lo resuelve Ger una vez para todos) |
 
-Las habilidades que se construyen, en orden:
-**pedir bien → consultar con criterio → delegar en un asistente → automatizar un flujo → diseñar agentes.**
+**Ramas.** Cuatro, por tipo de trabajo y no por cargo. Una rama cambia el material y la profundidad de la
+herramienta; nunca cambia la competencia de la fase ni su criterio de salida.
 
----
-
-## 2. La estructura
-
-```
-TRONCO COMÚN (nivel 1, obligatorio, en orden, ~2 h 30 min)
-  1 Prompts que sirven ─ 2 Tu cuaderno de consulta ─ 3 Tu primer asistente
-  4 Configura Claude (abierto, no bloquea)
-        │
-        ▼  al terminar 1–3 se abren TODAS las rutas a la vez
-RUTAS (nivel 2 → 3, opcionales, en orden dentro de cada una)
-  ├─ Transversales (sirven a todas las áreas)
-  │    · agentes            Arquitectura de agentes
-  │    · datos       [*]    Datos y reportes con IA
-  └─ De oficio (se recomiendan según el área de la evaluación)
-       · creativa           Producción creativa
-       · gestion-proyectos  Proyectos con IA
-       · documentos  [*]    Documentos y contratos
-       · comunicacion [*]   Contenido y comunicación
-ATAJOS (10–15 min, siempre abiertos, no cuentan para desbloquear)
-  Uno por función nativa de Workspace (Gmail, Meet, Docs, Sheets, Drive).
-
-[*] ruta nueva propuesta: se crea cuando tenga al menos 3 retos.
-```
-
-### 2.1 Tronco común: decisión de orden (2026-12-02)
-
-| Orden | Reto | Qué se lleva la persona | Por qué va ahí |
+| Rama | Ruta en la plataforma | Áreas recomendadas | Para quién |
 |---|---|---|---|
-| 1 | Prompts que sirven | Su plantilla de 5 partes | Todo lo demás se apoya en pedir bien |
-| 2 | Tu cuaderno de consulta | Un cuaderno con sus documentos | Enseña a trabajar con fuentes y a detectar cuándo la IA inventa |
-| 3 | Tu primer asistente (skill) | Su primera skill de Workspace | Junta los dos anteriores: instrucciones (1) y archivos de referencia (2) |
-| 4 | Configura Claude | Claude listo para su trabajo | `bloquea: false`: no todos tienen cuenta (D14). Abre los caminos de Claude en las rutas |
+| Crear | `creativa` | creativos, comunicaciones, marketing | Quien produce piezas y contenido |
+| Coordinar | `gestion-proyectos` | pm | Quien lleva proyectos y equipos |
+| Analizar | `analisis` | legal, marketing, pm | Quien revisa documentos y datos para decidir |
+| Construir | `agentes` | todas | Quien quiere ir a fondo con código, conectores y agentes |
 
-El tronco común queda en **3 retos obligatorios más 1 opcional**. Un reto nuevo solo entra al tronco si
-lo necesitan **todas** las personas y además es base de varias rutas. Si no, va a una ruta.
-
-### 2.2 Rutas: forma de escalera
-
-- Cada ruta tiene **de 3 a 6 retos**.
-- **Empieza en nivel 2** siempre que se pueda, para que nadie salte del tronco a instalar cosas.
-- **Termina en nivel 3.**
-- El primer reto de cada ruta pide solo el tronco común; los siguientes piden el anterior de la ruta.
-- Todo reto de nivel 2 y 3 tiene caminos `google` y `claude` (D13).
-
-| Ruta | Para quién | Áreas recomendadas | Retos hoy | Escalera |
-|---|---|---|---|---|
-| `agentes` | Quien repite tareas y quiere delegarlas | todas | 6 | 2 → 3 ✓ |
-| `gestion-proyectos` | Quien lleva proyectos | pm | 3 | 2 → 2 → 3 ✓ |
-| `creativa` | Quien produce piezas visuales y audiovisuales | creativos, comunicaciones, marketing | 4 | 3 → 3 ✗ (**falta la entrada en nivel 2**) |
-| `datos` [*] | Quien arma reportes o decide con números | marketing, pm | 0 | — |
-| `documentos` [*] | Quien redacta, revisa o compara documentos largos | legal, pm, comunicaciones | 0 | — |
-| `comunicacion` [*] | Quien escribe para públicos internos o externos | comunicaciones, marketing | 0 | — |
-
-### 2.3 Cobertura por área
-
-Lo que tiene hoy cada área después del tronco común.
-
-| Área | Rutas recomendadas | Estado |
-|---|---|---|
-| Marketing | agentes, creativa · datos, comunicacion [*] | Bien con agentes; le falta una ruta propia de nivel 2 |
-| Project management | gestion-proyectos, agentes | Cubierta |
-| Comunicaciones | creativa, agentes · comunicacion [*] | Creativa arranca en nivel 3: falta la entrada |
-| Creativos | creativa | Solo nivel 3: falta la entrada |
-| Legal | agentes · documentos [*] | **Sin ruta propia**: es la prioridad |
-| Otra | todas (ninguna destacada) | Ve todo; no hay recomendación |
+**Teoría.** Cada reto trae una `idea_clave` (decisión del dueño, 2026-12-08): de 3 a 5 líneas con el concepto
+detrás del reto y por qué funciona, en lenguaje simple. Se muestra al principio del reto, antes de los pasos.
+La práctica sigue primero; la idea clave da el porqué justo donde se usa, y el glosario y «Para aprender más»
+dan la profundidad.
 
 ---
 
-## 3. Dónde va un reto nuevo (la regla de ubicación)
+## 2. Estructura en la plataforma (sin cambios de código)
+
+```
+TRONCO COMÚN (fases 0–2, obligatorio, en orden, ~4 h 45 min)
+  1 La IA predice, no sabe ─ 2 Prompts que sirven ─ 3 Tu biblioteca de prompts
+  4 Tu cuaderno de consulta ─ 5 Tu primer asistente ─ 6 Configura Claude (no bloquea)
+  7 Que otra persona lo use sin ti
+        │
+        ▼  al terminar el tronco se abren TODAS las rutas a la vez (regla actual, D12)
+CAMINO COMÚN (ruta `camino-comun`, fases 3–10, dos retos por fase: construcción y salida)
+RAMAS (rutas `creativa`, `gestion-proyectos`, `analisis`, `agentes`, un reto por fase de la 3 a la 10)
+ATAJOS (5–15 min, siempre abiertos, no cuentan para desbloquear; uno por fase; sin pantalla todavía)
+```
+
+**Decisión del dueño (2026-12-08):** no se toca el desbloqueo. Consecuencias que se aceptan:
+
+- El camino común es una ruta más en la plataforma. Se presenta como obligatorio en el texto, pero la
+  plataforma no lo exige.
+- Una rama se puede adelantar al camino común. Cada reto de rama lo avisa en `antes_de_empezar`.
+- Las rutas tienen hasta 10 retos (antes la regla era de 3 a 6): una por fase, y dos en las fases donde
+  ya había retos escritos.
+
+Fases 0 a 2 no tienen retos de rama: la adaptación al rol se da con `aplicaciones` (ejemplos por área).
+
+---
+
+## 3. Catálogo completo
+
+Estado: **V** verificado y publicado · **E** escrito, falta verificar · **N** nuevo, falta escribir.
+
+### Tronco común (fases 0–2)
+
+| Orden | Fase | Papel | Reto | Nivel | Estado |
+|---|---|---|---|---|---|
+| 1 | 0 | Construcción y salida | La IA predice, no sabe | 1 | E |
+| 2 | 1 | Construcción | Prompts que sirven | 1 | V |
+| 3 | 1 | Salida | Tu biblioteca de prompts | 1 | E |
+| 4 | 2 | Construcción | Tu cuaderno de consulta | 1 | V |
+| 5 | 2 | Construcción | Tu primer asistente | 1 | V |
+| 6 | 2 | Opcional (`bloquea: false`) | Configura Claude | 1 | V |
+| 7 | 2 | Salida | Que otra persona lo use sin ti | 1 | E |
+
+### Camino común (`camino-comun`, fases 3–10)
+
+| Orden | Fase | Papel | Reto | Nivel | Estado |
+|---|---|---|---|---|---|
+| 1 | 3 | Construcción | Mapea un proceso antes de automatizarlo | 1 | E |
+| 2 | 3 | Salida | Tu lista de automatizaciones | 1 | E |
+| 3 | 4 | Construcción | Tu primer flujo con IA (antes «Tu primer agente», ruta agentes) | 2 | E |
+| 4 | 4 | Salida | Un flujo tuyo que corre solo | 2 | E |
+| 5 | 5 | Construcción | Tu primer repositorio | 3 | E |
+| 6 | 5 | Salida | Un script que otra persona puede correr | 3 | E |
+| 7 | 6 | Construcción | Tu asistente usa herramientas | 2 | E |
+| 8 | 6 | Salida | Una base de conocimiento que se actualiza sola | 2 | E |
+| 9 | 7 | Construcción | Tu primer set de prueba | 2 | E |
+| 10 | 7 | Salida | Ningún cambio sin pasar la prueba | 2 | E |
+| 11 | 8 | Construcción | Delega una investigación a un agente | 2 | E |
+| 12 | 8 | Salida | Un agente para tu trabajo, con freno | 2 | E |
+| 13 | 9 | Construcción | Ataca tu propio asistente | 2 | E |
+| 14 | 9 | Salida | La ficha de operación de tu sistema | 2 | E |
+| 15 | 10 | Construcción | Rediseña tu semana con IA | 2 | E |
+| 16 | 10 | Salida | Tu caso de negocio | 2 | E |
+
+### Rama Crear (`creativa`)
+
+| Orden | Fase | Reto | Nivel | Estado |
+|---|---|---|---|---|
+| 1 | 3 | Un brief que la IA entiende | 2 | N |
+| 2 | 4 | Piezas de marca con una skill de tono | 2 | N |
+| 3 | 5 | Tu brandbook en la web | 3 | E |
+| 4 | 5 | Animaciones de marca con Remotion | 3 | E |
+| 5 | 6 | Conecta la IA con DaVinci Resolve | 3 | E |
+| 6 | 7 | Control de calidad de marca | 2 | N |
+| 7 | 8 | Edición de video con IA y DaVinci Resolve | 3 | E |
+| 8 | 9 | Piezas hechas con IA sin riesgos | 2 | N |
+| 9 | 10 | Tu servicio creativo con IA | 2 | N |
+
+### Rama Coordinar (`gestion-proyectos`)
+
+| Orden | Fase | Reto | Nivel | Estado |
+|---|---|---|---|---|
+| 1 | 3 | Un tracker que la IA entiende | 2 | E |
+| 2 | 4 | Actas que se vuelven tareas | 2 | N |
+| 3 | 5 | La hoja madre de tus proyectos | 3 | N |
+| 4 | 6 | Estimador con tu histórico | 2 | E |
+| 5 | 7 | ¿Cuánto acierta tu estimador? | 2 | N |
+| 6 | 8 | Radar de tu portafolio | 3 | E |
+| 7 | 9 | Datos de clientes en tus flujos | 2 | N |
+| 8 | 10 | Rediseña el seguimiento de tu equipo | 2 | N |
+
+### Rama Analizar (`analisis`, ruta nueva)
+
+| Orden | Fase | Reto | Nivel | Estado |
+|---|---|---|---|---|
+| 1 | 3 | Tu criterio de revisión, por escrito | 2 | E |
+| 2 | 4 | Un reporte semanal que se arma solo | 2 | E |
+| 3 | 5 | Trae datos públicos a tu análisis | 3 | E |
+| 4 | 6 | Compara dos versiones de un documento | 2 | E |
+| 5 | 7 | Un revisor con skill que sabe cuánto acierta | 2 | E |
+| 6 | 8 | Una revisión de antecedentes con un agente | 3 | E |
+| 7 | 9 | Confidencialidad y secreto profesional con IA | 2 | E |
+| 8 | 10 | Un tablero que responde una decisión | 2 | E |
+
+### Rama Construir (`agentes`)
+
+| Orden | Fase | Reto | Nivel | Estado |
+|---|---|---|---|---|
+| 1 | 4 | Cadena de especialistas | 3 | E |
+| 2 | 5 | Conecta un servicio que no tiene conector | 3 | N |
+| 3 | 6 | Tu propio conector MCP | 3 | N |
+| 4 | 7 | Pruebas automáticas para tu agente | 3 | N |
+| 5 | 8 | Tu primer bucle agéntico | 3 | E |
+| 6 | 8 | Un agente que delega | 3 | E |
+| 7 | 9 | Equipo con control | 3 | E |
+| 8 | 10 | Diseña tu sistema de agentes | 3 | E |
+
+### Atajos (uno por fase)
+
+Fase 0 Revisa de dónde sacó Gemini una respuesta · 1 Gemini en Docs para pulir un borrador · 2 Resume un
+hilo largo en Gmail · 3 Notas y acuerdos de una reunión en Meet · 4 Un flujo a partir de una plantilla ·
+5 Gemini en Sheets para entender una hoja · 6 Busca en Drive con lenguaje natural · 7 Compara dos
+respuestas antes de elegir · 8 Pídele a Gemini una tarea que se repita · 9 Revisa qué apps tienen acceso a
+tu cuenta · 10 Resume tu semana de reuniones.
+
+**Totales:** 56 retos (4 verificados, 13 escritos de antes, 26 escritos el 2026-12-08, 13 por escribir) y
+11 atajos. Una persona que hace el tronco, el camino común y una rama dedica unas 25 horas.
+
+---
+
+## 4. Dónde va un reto nuevo (la regla de ubicación)
 
 Para cada idea que llegue, se responden estas preguntas en orden:
 
 1. **¿Workspace o Claude ya lo hacen solos, en 10–15 minutos?** → **Atajo.** No es reto.
-2. **¿Qué se lleva la persona al terminar?** Si no hay un resultado concreto que siga usando
-   (una plantilla, un cuaderno, una skill, un flujo, un agente), se reformula hasta que lo haya.
-3. **¿Qué nivel?** Se ve en la tabla de la sección 1:
-   - se usa la herramienta tal cual → nivel 1;
-   - se conectan piezas sin código → nivel 2;
-   - se instala, se programa o se integra algo externo → nivel 3.
-4. **¿Para quién?**
-   - Lo necesitan todas las personas y es base de varias rutas → tronco común (muy raro).
-   - Sirve a todas las áreas → ruta transversal (`agentes` o `datos`).
-   - Sirve a un oficio → ruta de oficio, aunque la usen varias áreas.
-5. **¿En qué lugar de la ruta?** Al final, si sube de nivel. Si es la entrada que le falta a una
-   ruta (nivel 2 en `creativa`), va primero: insertar no re-bloquea a nadie (D15).
-6. **¿Cabe?** Si la ruta ya tiene 6 retos, el nuevo reemplaza al más débil o abre una ruta hermana.
-7. **¿Depende de una sola marca?** Necesita caminos `google` y `claude` (D13). Si solo existe en una
-   herramienta, en nivel 1 se marca `bloquea: false`; en rutas, se busca el equivalente.
+2. **¿Qué se lleva la persona al terminar?** Si no hay un resultado concreto que siga usando, se
+   reformula hasta que lo haya.
+3. **¿Qué fase entrena?** Se ve en la tabla de la sección 1. Un reto entrena una sola fase.
+4. **¿Qué nivel?** Se usa la herramienta tal cual → 1; se conectan piezas sin código → 2; se instala,
+   se programa o se integra algo externo → 3.
+5. **¿Para quién?** Todas las personas → camino común (solo si reemplaza al de construcción o al de
+   salida de su fase). Un tipo de trabajo → la rama que corresponde.
+6. **¿En qué lugar?** En el orden de su fase dentro de la ruta. Insertar no re-bloquea a nadie (D15).
+7. **¿Depende de una sola marca?** Necesita caminos `google` y `claude` desde el nivel 2 (D13).
 
 Cuando el dueño manda una idea, Claude responde con una línea por reto:
-**`ruta · orden · nivel · categoría · qué se lleva · qué falta para escribirlo`**.
+**`ruta · fase · orden · nivel · qué se lleva · qué falta para escribirlo`**.
 
 ---
 
-## 4. Lo que falta escribir (prioridad)
+## 5. Orden de producción
 
-| Prioridad | Qué | Por qué |
+| Entrega | Qué | Estado |
 |---|---|---|
-| 1 | **Ruta `documentos`**: 3 retos de nivel 2 → 3, por ejemplo comparar versiones de un contrato, un cuaderno de normas que se sincroniza y un revisor de cláusulas con skill | Legal no tiene ruta propia |
-| 2 | **Entrada en nivel 2 de `creativa`**, por ejemplo imágenes y piezas de marca con Gemini y una skill de tono de marca | Creativos y comunicaciones saltan del nivel 1 al 3 |
-| 3 | **Ruta `datos`**: 3 retos, por ejemplo analizar una hoja con Gemini en Sheets, un reporte semanal que se arma solo y un tablero | Marketing y PM deciden con números |
-| 4 | **Atajos**: 5 a 8, uno por función nativa (resumir un hilo en Gmail, notas de Meet, Gemini en Docs y Sheets, buscar en Drive) | Ganancias rápidas que enganchan |
-| 5 | **Ruta `comunicacion`** | Cuando haya 3 retos |
+| 2026-12-08 | Estructura (rutas, orden, plan), tronco fases 0–2 y camino común fases 3–4 | Entregada |
+| 2026-12-08b | Camino común fases 5–7 | Entregada |
+| 2026-12-08c | Camino común fases 8–10 | Entregada |
+| 2026-12-08d | Rama Analizar completa | Entregada |
+| 2026-12-08e | `idea_clave` en los 43 retos escritos | Entregada |
+| 5 | Retos nuevos de Crear, Coordinar y Construir | Pendiente |
+| 6 | Atajos (cuando exista su pantalla) | Pendiente |
 
----
-
-## 5. Lo que cambia ya en la plataforma
-
-- Tronco común: 1 Prompts · 2 Cuaderno · 3 Tu primer asistente (skill, versión del dueño de la
-  entrega 02c) · 4 Configura Claude (`bloquea: false`).
-- La migración de Gems a skills de la entrega 02c entra completa.
-- La ruta `agentes` pasa a recomendarse para **todas** las áreas, porque es transversal.
-- Las rutas nuevas (`datos`, `documentos`, `comunicacion`) **no se publican** hasta tener 3 retos. No
-  se muestran rutas vacías.
+**Verificación:** un reto escrito queda en «Próximamente» hasta que alguien lo prueba en la cuenta
+Enterprise y pone la fecha en `verificado`. Mientras los retos nuevos del tronco común estén pendientes,
+el tronco queda trabado para todos: son los primeros que hay que verificar.
 
 ---
 
 ## 6. Cómo se mantiene `content/plan.yml` (lo que falta escribir)
 
 `content/plan.yml` es la lista viva de ideas, huecos y rutas planeadas. La lee `/admin/plan` (solo
-superadmin) y la valida `pnpm content:check`. **No publica nada**: ni el catálogo ni `/mapa` muestran
-una idea o una ruta planeada.
+superadmin) y la valida `pnpm content:check`. **No publica nada**.
 
-**Cómo se suma una idea.** El dueño se la pasa a Claude; Claude la ubica con las reglas de la sección 3
-y agrega una entrada:
-
-```yaml
-ideas:
-  - id: comparar-versiones-de-un-contrato   # el id que tendrá como reto (kebab-case, único)
-    titulo: Compara versiones de un contrato  # tentativo
-    ruta: documentos        # id de rutas.yml, de rutas_planeadas, o `atajos`
-    nivel: 2                # 1, 2 o 3; un atajo NO lleva nivel
-    areas: [legal, pm]      # o [todas]
-    estado: idea            # idea | en-escritura
-    prioridad: 1            # 1 (primero) a 5; sale de la sección 4
-    nota: Texto opcional.
-```
-
-**Atajos.** Se declaran con `ruta: atajos` y sin `nivel` (decisión 2026-12-02): no tienen nivel, no
-cuentan para desbloquear y `/admin/plan` los muestra en una fila propia con una sola celda.
-
-**Rutas planeadas.** Las rutas que todavía no tienen retos (`datos`, `documentos`, `comunicacion`) viven
-en `rutas_planeadas` con título, para quién y áreas. Cuando se escribe su primer reto, la ruta se pasa a
-`content/rutas.yml` y se quita de `rutas_planeadas` (el check falla si queda en los dos lados). Una ruta
-nueva se publica cuando tiene 3 retos.
-
-**Cómo se cierra una idea.**
-1. Al escribir el reto, se usa **el mismo `id`** de la idea. `content:check` avisa que «ya existe como
-   reto» (no frena): es la señal de que la idea ya cumplió su papel.
-2. Mientras el reto sea `verificado: pendiente`, el checklist dice «Ya es reto, falta verificarlo».
-3. Al pasar a una fecha de verificación, la casilla se marca sola. Después se puede quitar la idea del
-   archivo.
-
-**Reglas que calcula `/admin/plan`** (funciones puras en `lib/admin/plan-calculo.ts`):
-- *Hueco:* una celda ruta × nivel donde el mapa espera un reto (tronco común: n1; cada ruta: n2 y n3) y no
-  hay ninguno real. Una idea no tapa un hueco; solo lo hace un reto escrito.
-- *Cobertura por área:* se mira la **ruta propia** del área (publicada, recomendada para el área y no
-  recomendada a todas las áreas, como `agentes`). Sin ninguna → «sin ruta propia»; con ruta pero sin reto
-  de nivel 2 → «falta entrada n2»; si no → «cubierta». Es la regla de la sección 2.3.
+- Cada idea tiene `id` (el que tendrá como reto), `titulo`, `ruta`, `nivel` (los atajos no llevan), `areas`,
+  `estado`, `prioridad` y una `nota` que dice la **fase** y el **papel** (construcción, salida o rama).
+- `ruta` acepta un id de `content/rutas.yml`, de `rutas_planeadas` o `atajos`. **No acepta
+  `tronco-comun`**: los retos nuevos del tronco se siguen en Admin · Retos.
+- Al escribir el reto se usa **el mismo `id`**. `content:check` avisa que «ya existe como reto» (no frena).
+  Al pasar a una fecha de verificación, la casilla se marca sola y después se puede quitar la idea.
+- **Atajos:** `ruta: atajos`, sin `nivel`, y `/admin/plan` los muestra en una fila propia.

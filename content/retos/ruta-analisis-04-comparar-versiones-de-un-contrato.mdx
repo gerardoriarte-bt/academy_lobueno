@@ -1,0 +1,146 @@
+---
+id: comparar-versiones-de-un-contrato
+tipo: reto
+titulo: Compara dos versiones de un documento
+resumen: Le pides a la IA una tabla fija con cada cambio entre dos versiones y su riesgo, y la controlas contra la comparación exacta que hace Google Docs.
+para_que_sirve: Revisar los cambios de una contraparte o de un cliente en minutos, sin que se te escape ninguno y con el riesgo de cada uno a la vista.
+idea_clave: >-
+  Una herramienta exacta, como la comparación de Docs, encuentra todos los cambios pero no los
+  entiende; la IA los entiende pero se le puede escapar alguno. Usarlas juntas, con una tabla de
+  columnas fijas, combina lo mejor de cada una. Pedir siempre la misma forma de respuesta hace que el
+  resultado se pueda revisar y comparar.
+categorias: [documentos-analisis, prompts-criterio]
+nivel: 2
+areas: [legal, marketing, pm]
+recorrido: ruta
+ruta: analisis
+orden: 4
+duracion_min: 50
+herramientas: [google-docs, gemini, claude]
+version: 1
+verificado: pendiente      # fase 6 · rama Analizar · probar ambos caminos con dos versiones de una plantilla
+caminos:
+  - id: google
+    titulo: Con Gemini y tus archivos de Drive
+    requisitos: [Apps de Workspace activadas en Gemini para tu cuenta]
+  - id: claude
+    titulo: Con Claude
+    requisitos: [Un plan pago de Claude con tu cuenta de trabajo]
+antes_de_empezar:
+  - Terminé "Trae datos públicos a tu análisis"
+  - Tengo dos versiones del mismo documento en Google Docs, sin datos en rojo
+  - Ninguna de las dos es un contrato firmado
+entrega:
+  instruccion: Sube una captura de la tabla de cambios de la IA y de tu control contra «Comparar documentos» del paso 4.
+  tipo: imagen
+  pregunta:
+    texto: ¿Cuántos cambios se le escaparon a la IA, según la comparación de Google Docs?
+    tipo: numero
+aplicaciones:
+  - area: legal
+    ejemplo: Tu plantilla de contrato contra el borrador que devolvió la contraparte con sus cambios.
+  - area: legal
+    ejemplo: La versión anterior y la nueva de una política interna antes de publicarla.
+  - area: marketing
+    ejemplo: La propuesta que enviaste y la que te devolvió el cliente con ajustes de alcance y precio.
+  - area: pm
+    ejemplo: El cronograma aprobado y la versión nueva que mandó el cliente, para ver qué fechas y entregas cambiaron.
+materiales:
+  - titulo: Semáforo de datos de la Academia
+    tipo: guia
+    url: /recursos/semaforo-datos.txt
+    para_que: Para confirmar que las dos versiones se pueden usar. Un contrato firmado es rojo.
+para_aprender_mas:
+  - titulo: Comparar documentos en Google Docs (anuncio oficial)
+    tipo: guia
+    url: https://workspaceupdates.googleblog.com/2019/06/compare-docs.html
+    idioma: en
+    duracion_min: 3
+---
+
+{/* Fase 6 · rama Analizar. La IA como componente: salida estructurada con columnas fijas, controlada contra una herramienta exacta. */}
+
+{/* VERIFICAR: el nombre en español de «Herramientas» > «Comparar documentos» en Docs (hace falta permiso de
+    edición sobre el documento base) y, en el camino de Google, cómo se eligen dos archivos de Drive con @ en Gemini. */}
+
+<Paso id="elegir-versiones" titulo="Elige las dos versiones y define qué es un riesgo">
+  Elige dos versiones del mismo documento en Google Docs: la tuya y la que volvió con cambios. Escribe
+  en tres líneas qué es para ti un cambio de riesgo alto, medio y bajo en este tipo de documento. Por
+  ejemplo: «alto: cambia plazos, montos o responsabilidades».
+
+  <Ojo>Los contratos firmados son rojo. Usa plantillas, borradores sin firmar o versiones con los datos de las partes reemplazados.</Ojo>
+  <DeberiasVer>Las dos versiones elegidas y tu definición de riesgo alto, medio y bajo.</DeberiasVer>
+</Paso>
+
+<Paso id="definir-tabla" titulo="Define la tabla que vas a pedir">
+  Escribe el pedido con una [[salida-estructurada]]: una tabla con columnas fijas que la IA tiene que
+  respetar siempre.
+
+  ```text
+  Compara la versión 1 y la versión 2 de este documento.
+  Responde solo con una tabla de seis columnas: sección, texto en la versión 1, texto en la versión 2, tipo de cambio (agregado, eliminado, modificado), riesgo (alto, medio, bajo) y pregunta para la contraparte.
+  Para el riesgo usa esta definición: [TU DEFINICIÓN].
+  Incluye todos los cambios, también los de forma. No resumas ni agrupes cambios.
+  Si no estás seguro del riesgo, escribe "revisar".
+  ```
+
+  <DeberiasVer>Tu pedido con las seis columnas y tu definición de riesgo.</DeberiasVer>
+</Paso>
+
+<Camino id="google">
+
+<Paso id="g-comparar" titulo="Pídele la comparación a Gemini">
+  Entra a gemini.google.com, escribe @, elige Google Drive y selecciona las dos versiones. Pega tu
+  pedido y envíalo.
+
+  <DeberiasVer>Una tabla con las seis columnas y una fila por cada cambio que encontró.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Camino id="claude">
+
+<Paso id="c-comparar" titulo="Pídele la comparación a Claude">
+  Descarga las dos versiones como PDF o Word, adjúntalas en un chat nuevo de Claude, pega tu pedido
+  y envíalo. Di cuál es la versión 1 y cuál la versión 2 por el nombre del archivo.
+
+  <DeberiasVer>Una tabla con las seis columnas y una fila por cada cambio que encontró.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Paso id="controlar-con-docs" titulo="Contrólala con «Comparar documentos» de Google Docs">
+  Abre la versión 1 en Docs y entra a «Herramientas» > «Comparar documentos». Elige la versión 2
+  y toca «Comparar»: Docs crea un documento nuevo con cada diferencia exacta marcada como
+  sugerencia. Recorre esas sugerencias y marca en la tabla de la IA cuáles están y cuáles se le
+  escaparon.
+
+  <Ojo>Docs encuentra todos los cambios pero no te dice qué significan. La IA te dice qué significan, pero se le puede escapar alguno. Por eso se usan juntas.</Ojo>
+  <DeberiasVer>Cada cambio de la comparación de Docs marcado como «está en la tabla» o «se le escapó», y la cuenta de los que se le escaparon.</DeberiasVer>
+</Paso>
+
+<Paso id="revisar-riesgos" titulo="Revisa la columna de riesgo">
+  Lee la columna de riesgo y marca en cuáles estás de acuerdo. Para los que no, escribe al lado el
+  riesgo que les darías tú y por qué. Si la IA se equivocó varias veces en lo mismo, agrega esa regla
+  a tu definición de riesgo.
+
+  <DeberiasVer>La columna de riesgo revisada, con tus correcciones y, si hizo falta, una regla nueva en tu definición.</DeberiasVer>
+</Paso>
+
+<Paso id="guardar-pedido" titulo="Guarda el pedido en tu biblioteca">
+  Guarda el pedido final, con tu definición de riesgo, en tu biblioteca de prompts. Anota debajo: «Siempre
+  controlar con Comparar documentos».
+
+  <DeberiasVer>El pedido en tu biblioteca, con la nota del control.</DeberiasVer>
+</Paso>
+
+<SiAlgoFalla>
+  - **La IA junta varios cambios en una fila:** refuerza «Una fila por cambio. No agrupes» y pídele que numere las filas.
+  - **Se le escapan cambios chicos, como un número o una coma:** es esperable. Por eso el control con «Comparar documentos» no se salta nunca.
+  - **Confunde cuál es la versión 1 y cuál la 2:** ponle a los archivos nombres claros, como «V1 · nuestra» y «V2 · contraparte», y nómbralos así en el pedido.
+</SiAlgoFalla>
+
+<ParaIrMasAlla>
+  Convierte tu pedido en una skill o en un proyecto de Claude llamado «Comparador de versiones», con tu
+  definición de riesgo como archivo de referencia. La próxima vez solo adjuntas las dos versiones.
+</ParaIrMasAlla>

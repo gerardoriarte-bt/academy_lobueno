@@ -4,15 +4,20 @@ tipo: reto
 titulo: Configura Claude para tu trabajo
 resumen: Deja tu cuenta de Claude lista para trabajar, con tus instrucciones, la memoria, los conectores de Google y un proyecto para una tarea que repites cada semana.
 para_que_sirve: Que Claude te responda ya sabiendo quién eres y cómo trabajas, que pueda consultar tu correo, tu calendario y tus documentos, y que una tarea recurrente arranque con todo el contexto cargado.
+idea_clave: >-
+  Cada asistente trabaja con lo que sabe de ti en ese momento: tus instrucciones, su memoria y lo que
+  puede consultar con sus conectores. Configurarlo bien una vez es darle contexto permanente, para no
+  explicarte de nuevo en cada conversación. Decidir qué recuerda y qué no también es parte de usarlo
+  con criterio.
 categorias: [asistentes]
 nivel: 1
 areas: [todas]
 recorrido: tronco-comun
-orden: 4
+orden: 6
 bloquea: false
 duracion_min: 45
 herramientas: [claude]
-version: 1
+version: 2
 verificado: 2026-12-02      # verificado por Ger con la cuenta de trabajo
 aplicaciones:
   - area: marketing
@@ -26,7 +31,7 @@ aplicaciones:
   - area: legal
     ejemplo: Un proyecto con tus modelos de cláusulas aprobadas, para explicarlas en lenguaje simple, sin datos de casos reales.
 antes_de_empezar:
-  - Terminé "Tu primer asistente" (reto 3)
+  - Terminé "Tu primer asistente"
   - Tengo una cuenta de Claude de la empresa (me llegó la invitación por correo)
   - Elegí una tarea que repito cada semana y de 1 a 3 documentos de referencia, sin datos en rojo
 entrega:
@@ -113,7 +118,7 @@ para_aprender_mas:
 <Paso id="crear-proyecto" titulo="Crea un proyecto para tu tarea de cada semana">
   Entra a «Proyectos» en la barra lateral y toca «+ Nuevo proyecto». Ponle el nombre de tu
   tarea. En «Establecer instrucciones del proyecto», escribe cómo quieres esa tarea con la
-  fórmula de 5 partes del reto 1. Después agrega tus documentos de referencia al conocimiento
+  fórmula de 5 partes de «Prompts que sirven». Después agrega tus documentos de referencia al conocimiento
   del proyecto.
 
   <Recurso titulo="Plantilla de la fórmula de 5 partes" tipo="plantilla" url="/recursos/plantillas/formula-prompt.txt" />

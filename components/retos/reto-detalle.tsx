@@ -162,6 +162,15 @@ export function RetoDetalle({
           </div>
         </header>
 
+        {reto.ideaClave && (
+          <section aria-labelledby="idea-titulo" className="rounded-card bg-neutral-100 p-4 text-neutral-900 sm:p-5">
+            <h2 id="idea-titulo" className="font-semibold">
+              La idea detrás
+            </h2>
+            <p className="mt-1 max-w-[70ch]">{reto.ideaClave}</p>
+          </section>
+        )}
+
         {aplicaciones.length > 0 && <Aplicaciones aplicaciones={aplicaciones} areaPersona={areaPersona} />}
 
         <section aria-labelledby="antes-titulo" className="rounded-card border border-neutral-200 bg-neutral-0 p-5 sm:p-6">

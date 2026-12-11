@@ -1,0 +1,129 @@
+---
+id: que-otro-lo-use-sin-ti
+tipo: reto
+titulo: Que otra persona lo use sin ti
+resumen: Compartes tu skill con un compañero, lo ves usarla sin tu ayuda y la ajustas hasta que funcione igual para los dos.
+para_que_sirve: Pasar de un asistente que solo funciona contigo a una herramienta que tu equipo puede usar sin preguntarte.
+idea_clave: >-
+  Una herramienta que solo funciona contigo depende de cosas que sabes y no escribiste. Ver a otra
+  persona usarla sin ayuda saca a la luz esas suposiciones invisibles: cada duda suya es una
+  instrucción que falta. Pasa lo mismo con cualquier proceso: si necesita a su autor para funcionar,
+  todavía no está terminado.
+categorias: [asistentes]
+nivel: 1
+areas: [todas]
+recorrido: tronco-comun
+orden: 7
+duracion_min: 40
+herramientas: [workspace-studio, gemini, notebooklm]
+version: 1
+verificado: pendiente      # fase 2 · reto de salida · probar con dos cuentas de trabajo antes de publicar
+antes_de_empezar:
+  - Terminé "Tu primer asistente" y mi skill está activa
+  - Un compañero de mi equipo puede dedicarle 15 minutos
+  - Sé qué tres casos le voy a pedir que pruebe
+entrega:
+  instruccion: Sube una captura de las respuestas que obtuvo tu compañero en el paso 4 y de tus instrucciones ajustadas en el paso 5.
+  tipo: imagen
+  pregunta:
+    texto: ¿Qué tuviste que cambiar después de ver a otra persona usarla?
+    tipo: texto
+aplicaciones:
+  - area: marketing
+    ejemplo: Que alguien de tu equipo use tu skill de resúmenes de campaña sin que le expliques el formato.
+  - area: pm
+    ejemplo: Que otro PM use tu skill de actas con las notas de su propia reunión.
+  - area: comunicaciones
+    ejemplo: Que un compañero saque un borrador con tu skill de comunicados y respete el tono de la marca.
+  - area: creativos
+    ejemplo: Que alguien de cuentas pase de un brief suyo a tres rutas creativas con tu skill.
+  - area: legal
+    ejemplo: Que un colega revise un documento contra tu lista de cláusulas obligatorias sin pedirte la lista.
+materiales:
+  - titulo: Semáforo de datos de la Academia
+    tipo: guia
+    url: /recursos/semaforo-datos.txt
+    para_que: Para revisar los archivos de referencia de tu skill antes de compartirla, y el material que usa tu compañero.
+para_aprender_mas:
+  - titulo: Cómo funcionan las skills en Workspace y Workspace Studio (incluye cómo compartirlas)
+    tipo: guia
+    url: https://support.google.com/workspace-studio/answer/17307546?hl=es
+    duracion_min: 5
+---
+
+{/* Fase 2 · reto de salida. Criterio de la fase: otra persona usa tu asistente sin que le expliques nada y obtiene resultados consistentes. */}
+
+{/* VERIFICAR con dos cuentas de trabajo: el nombre en español de «My skills» y del botón para compartir el
+    enlace en Workspace Studio, y que la copia que recibe el compañero quede activada o pida activarla.
+    Si se comparte un cuaderno de NotebookLM en vez de una skill (ver <ParaIrMasAlla>), confirmar si la
+    cuenta Enterprise ofrece acceso «solo chat». */}
+
+<Paso id="revisar-como-ajeno" titulo="Revisa tu skill como si fuera de otra persona">
+  Abre tu skill de «Tu primer asistente» en Workspace Studio y léela como si no la conocieras:
+
+  - **El nombre** dice qué hace.
+  - **La descripción** empieza con «Úsala cuando…» y dice en qué momento sirve.
+  - **Los archivos de referencia**, si tiene, pasan el semáforo y tu compañero puede abrirlos.
+
+  Corrige lo que no cumpla.
+
+  <Ojo>Si tu skill usa archivos de Drive, tu compañero también necesita permiso para abrirlos. Compártelos antes, o la skill va a fallar en su cuenta.</Ojo>
+  <DeberiasVer>Tu skill con un nombre claro, una descripción que empieza con «Úsala cuando…» y archivos de referencia que tu compañero puede abrir.</DeberiasVer>
+</Paso>
+
+<Paso id="compartir" titulo="Comparte la skill">
+  En Workspace Studio, abre «Skills» en el menú de la izquierda, busca tu skill en la lista de
+  tus skills y copia el enlace para compartirla. Mándaselo a tu compañero por Chat o por correo.
+
+  <Ojo>Tu compañero recibe una copia: los cambios que hagas después no le llegan. Por eso en el paso 6 le vas a mandar el enlace otra vez.</Ojo>
+  <DeberiasVer>Tu compañero tiene una copia de la skill en su lista de skills, activada.</DeberiasVer>
+</Paso>
+
+<Paso id="tres-casos" titulo="Dale solo los tres casos">
+  Dile a tu compañero qué tres casos tiene que probar, con material de su propio trabajo:
+
+  1. **Un caso real** de su semana, sin datos en rojo.
+  2. **Un caso incompleto:** el mismo, pero sin un dato importante.
+  3. **Un pedido que no le corresponde** a la skill.
+
+  No le expliques cómo usarla ni qué escribir. Eso es lo que estás probando.
+
+  <DeberiasVer>Tu compañero tiene los tres casos anotados y sabe que tiene que llamar a la skill con @ desde un documento, sin más indicaciones.</DeberiasVer>
+</Paso>
+
+<Paso id="prueba-sin-ayuda" titulo="Mira cómo la usa sin ayudarlo">
+  Acompáñalo mientras prueba, en persona o en una llamada de Meet con pantalla compartida.
+  Anota cada momento en que duda, cada pedido que escribe distinto a como lo escribirías tú y
+  cada resultado que no es el que esperaba. Pídele una captura de las tres respuestas.
+
+  <Ojo>No le expliques nada mientras la usa. Cada vez que quieras explicar algo, anótalo: eso es lo que les falta a tus instrucciones.</Ojo>
+  <DeberiasVer>Las tres respuestas en su cuenta y tu lista de momentos en los que dudó o el resultado no fue el esperado.</DeberiasVer>
+</Paso>
+
+<Paso id="ajustar-instrucciones" titulo="Ajusta lo que falló">
+  Compara sus resultados con los tuyos de «Tu primer asistente». Por cada cosa de tu lista, haz
+  un cambio en la skill: en la descripción si no supo cuándo usarla, en las instrucciones si
+  pidió las cosas de otra forma, o un ejemplo de resultado si el formato le salió distinto.
+
+  <DeberiasVer>Tus instrucciones con al menos un cambio por cada falla que anotaste.</DeberiasVer>
+</Paso>
+
+<Paso id="segunda-prueba" titulo="Pídele que repita el caso que falló">
+  Vuelve a compartirle la skill, porque los cambios no le llegan solos, y pídele que repita el
+  caso que peor salió, sin ayuda.
+
+  <DeberiasVer>Un resultado que tu compañero puede usar sin preguntarte nada. Si no, repite los pasos 5 y 6 con lo nuevo que anotaste.</DeberiasVer>
+</Paso>
+
+<SiAlgoFalla>
+  - **No encuentro cómo compartir la skill o mi compañero no puede abrir el enlace:** la organización controla si se pueden compartir. Avísale a Gerardo Riarte o Mauricio Pardo.
+  - **En su cuenta responde distinto que en la mía:** revisa que tenga acceso a los archivos de referencia y que la copia esté activada.
+  - **Mi compañero no sabe cuándo usarla:** el problema está en la descripción. Reescríbela empezando con «Úsala cuando…» y un ejemplo concreto.
+</SiAlgoFalla>
+
+<ParaIrMasAlla>
+  Haz lo mismo con tu cuaderno de «Tu cuaderno de consulta»: compártelo desde el botón
+  «Compartir» de Gemini Notebook (antes NotebookLM) con permiso de lector y pídele a otra persona que le haga tres
+  preguntas de su trabajo. Si responde algo que no está en tus documentos, falta un documento
+  o falta decirle qué hacer cuando no sabe.
+</ParaIrMasAlla>

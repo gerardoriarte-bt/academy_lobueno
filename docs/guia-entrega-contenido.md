@@ -74,7 +74,8 @@ archivo: `docs/mapa-de-retos.md` §6. Una ruta nueva pasa de `rutas_planeadas` a
 primer reto.
 
 Reglas:
-1. Cada ruta tiene **3 a 6 retos** y sube de nivel (empieza en 2 si se puede, termina en 3).
+1. Cada ruta tiene **hasta 10 retos, uno por fase** (fases 3 a 10, entrega 2026-12-08) y sube de nivel. Las ramas
+   empiezan en 2 si se puede y terminan en 3; el camino común (`camino-comun`) empieza en nivel 1.
 2. **Todas las rutas se abren juntas** al terminar el tronco común. Dentro de una ruta, en orden.
 3. **El área recomienda, no limita:** `areas` destaca la ruta "para ti" según la nivelación, pero
    cualquiera puede hacer cualquier ruta.
@@ -105,6 +106,9 @@ tipo: reto
 titulo: Tu cuaderno de consulta                 # corto, sin punto final
 resumen: Una frase con lo que vas a construir.
 para_que_sirve: Una frase con lo que ganas en tu trabajo.
+idea_clave: >-                  # recomendado en todo reto nuevo (opcional en el schema)
+  De 3 a 5 líneas, entre 150 y 700 caracteres. Dice el concepto que hay detrás del reto y por qué
+  funciona, no los pasos. Lenguaje simple, con tú, sin palabras técnicas sin explicar. Sin [[glosario]] por ahora.
 categorias: [documentos-analisis]               # 1 a 3, ver tabla de valores; la primera es la principal
 nivel: 1                                        # 1 | 2 | 3
 areas: [todas]                                  # [todas] o lista de áreas, sin mezclar

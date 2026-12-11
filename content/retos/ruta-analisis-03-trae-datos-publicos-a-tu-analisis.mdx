@@ -1,0 +1,147 @@
+---
+id: trae-datos-publicos-a-tu-analisis
+tipo: reto
+titulo: Trae datos públicos a tu análisis
+resumen: Con tu asistente de código, escribes un script que trae datos oficiales de datos.gov.co a tu hoja, los cruzas con tus datos y verificas que lleguen bien.
+para_que_sirve: Dejar de copiar a mano cifras oficiales, como la TRM, y tener tu análisis siempre con el dato del día y su fuente.
+idea_clave: >-
+  Muchos datos oficiales se pueden pedir directamente a una API, sin copiarlos de una página. Cuando
+  tu hoja trae el dato de la fuente con su fecha, el análisis queda al día y cada cifra tiene origen.
+  Comprobar unos pocos valores contra la fuente sigue siendo parte del trabajo.
+categorias: [documentos-analisis, automatizacion]
+nivel: 3
+areas: [legal, marketing, pm]
+recorrido: ruta
+ruta: analisis
+orden: 3
+duracion_min: 60
+herramientas: [claude-code, gemini-cli, apps-script, google-sheets, datos-gov-co]
+version: 1
+verificado: pendiente      # fase 5 · rama Analizar · probar ambos caminos con el conjunto de la TRM
+caminos:
+  - id: claude
+    titulo: Con Claude Code
+    requisitos: [Un plan de Claude que incluya Claude Code]
+  - id: google
+    titulo: Con Gemini CLI
+    requisitos: [Acceso de Gemini CLI con tu cuenta de trabajo]
+antes_de_empezar:
+  - Terminé "Un reporte semanal que se arma solo" y "Tu primer repositorio"
+  - Tengo una hoja con datos míos que se cruzan con un dato público (por ejemplo, montos en dólares)
+  - Tengo mi carpeta `mis-scripts` y sé abrir mi asistente ahí
+entrega:
+  instruccion: Sube una captura de la pestaña con los datos públicos cruzados con los tuyos y de tu verificación del paso 6.
+  tipo: imagen
+aplicaciones:
+  - area: marketing
+    ejemplo: Pasar a pesos la inversión en pauta que se paga en dólares, con la TRM de cada día.
+  - area: pm
+    ejemplo: Convertir a pesos los costos en dólares de herramientas y proveedores de cada proyecto.
+  - area: legal
+    ejemplo: Calcular en pesos los valores en dólares de una plantilla de contrato o de una cotización, con la TRM de la fecha.
+materiales:
+  - titulo: Portal de datos abiertos de Colombia
+    tipo: herramienta
+    url: https://www.datos.gov.co
+    para_que: Lo usas en el paso 1 para elegir el conjunto de datos y en el paso 6 para verificar.
+  - titulo: Conjunto de datos de la TRM en datos.gov.co
+    tipo: documento
+    url: https://www.datos.gov.co/d/32sa-8pi3
+    para_que: Es el ejemplo del reto. Su identificador es 32sa-8pi3.
+para_aprender_mas:
+  - titulo: Cómo funciona la API de los conjuntos de datos de datos.gov.co (Socrata)
+    tipo: guia
+    url: https://dev.socrata.com/foundry/www.datos.gov.co/32sa-8pi3
+    idioma: en
+    duracion_min: 10
+    requiere_codigo: true
+---
+
+{/* Fase 5 · rama Analizar. Misma competencia que el camino común (datos y código asistido), aplicada a cruzar datos propios con datos públicos. */}
+
+{/* VERIFICAR: que la API de datos.gov.co responda sin clave para pocas consultas, el aviso de autorización de
+    Apps Script para conectarse a un servicio externo, y que el enlace del conjunto de la TRM siga vigente. */}
+
+<Paso id="elegir-dato-publico" titulo="Elige el dato público que le falta a tu análisis">
+  Entra a datos.gov.co y busca el dato que hoy copias a mano. Si no sabes por dónde empezar, usa
+  la TRM: busca «Tasa de Cambio Representativa del Mercado» y abre el conjunto. Anota su
+  identificador, que son los 9 caracteres del final de la dirección, como `32sa-8pi3`.
+
+  <DeberiasVer>El conjunto de datos elegido, su identificador y las columnas que te interesan.</DeberiasVer>
+</Paso>
+
+<Camino id="claude">
+
+<Paso id="c-abrir" titulo="Abre Claude Code en tu carpeta de scripts">
+  En la terminal, entra a tu carpeta `mis-scripts` y escribe `claude`. Pídele que cree una
+  subcarpeta `datos-publicos` y que trabaje ahí.
+
+  <DeberiasVer>Claude Code abierto en `mis-scripts`, con la subcarpeta `datos-publicos` creada.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Camino id="google">
+
+<Paso id="g-abrir" titulo="Abre Gemini CLI en tu carpeta de scripts">
+  En la terminal, entra a tu carpeta `mis-scripts` y escribe `gemini`. Pídele que cree una
+  subcarpeta `datos-publicos` y que trabaje ahí.
+
+  <DeberiasVer>Gemini CLI abierto en `mis-scripts`, con la subcarpeta `datos-publicos` creada.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Paso id="entender-la-api" titulo="Pídele que te explique la API antes de usarla">
+  Escribe:
+
+  ```text
+  Explícame en tres frases qué es una API y cómo funciona la de datos.gov.co.
+  Después consulta 5 filas del conjunto [IDENTIFICADOR] y dime qué columnas trae y qué significa cada una.
+  No escribas el script todavía.
+  ```
+
+  <DeberiasVer>Una explicación corta de qué es una [[api]] y la lista de columnas del conjunto, con un ejemplo de fila.</DeberiasVer>
+</Paso>
+
+<Paso id="pedir-script-api" titulo="Pídele el script que trae los datos a tu hoja">
+  Escribe:
+
+  ```text
+  Escribe un script de Apps Script en traer-datos.gs que:
+  - Consulte el conjunto [IDENTIFICADOR] de datos.gov.co desde [FECHA DE INICIO] hasta hoy.
+  - Escriba los datos en una pestaña llamada "Datos públicos", con una fila por fecha y una columna con la fuente.
+  - Si la consulta falla, muestre un mensaje claro y no borre lo que ya había.
+  Agrega al README cómo se usa y guarda todo en un commit.
+  ```
+
+  <DeberiasVer>Un archivo traer-datos.gs, el README actualizado y un commit nuevo en tu repositorio.</DeberiasVer>
+</Paso>
+
+<Paso id="correr-y-cruzar" titulo="Córrelo y cruza los datos con los tuyos">
+  En una copia de tu hoja, pega el script en «Extensiones» > «Apps Script» y ejecútalo. La
+  primera vez te pide permiso para conectarse a un servicio externo: es datos.gov.co. Después,
+  en tu pestaña de datos, agrega una columna que traiga el dato público de la misma fecha con
+  BUSCARV o BUSCARX, y otra que haga la cuenta, por ejemplo dólares por TRM.
+
+  <Ojo>Las fechas tienen que estar en el mismo formato en las dos pestañas. Si el cruce da error, casi siempre es eso: pídele a tu asistente una fórmula que las iguale.</Ojo>
+  <DeberiasVer>La pestaña «Datos públicos» llena y tus datos con dos columnas nuevas: el dato público de la fecha y la cuenta hecha.</DeberiasVer>
+</Paso>
+
+<Paso id="verificar-contra-fuente" titulo="Verifica tres valores contra la fuente">
+  Elige tres fechas al azar, búscalas en datos.gov.co y compáralas con lo que trajo tu script.
+  Anota el resultado al lado de tu tabla.
+
+  <DeberiasVer>Tres fechas con el valor de la fuente y el de tu hoja, iguales. Si alguno no coincide, el script toma una columna equivocada: díselo a tu asistente.</DeberiasVer>
+</Paso>
+
+<SiAlgoFalla>
+  - **La consulta no trae nada:** revisa el identificador del conjunto y el formato de las fechas del filtro. Pídele a tu asistente que te muestre la dirección exacta que consulta y ábrela en el navegador.
+  - **Apps Script dice que no tiene permiso para conectarse a servicios externos:** la organización puede tenerlo bloqueado. Avísale a Gerardo Riarte o Mauricio Pardo.
+  - **Trae muchos datos y se corta:** pídele que consulte solo el periodo que necesitas y que lo haga por partes.
+</SiAlgoFalla>
+
+<ParaIrMasAlla>
+  Pídele a tu asistente que agregue un activador para que el script corra solo cada mañana. Así
+  tu hoja tiene siempre el dato del día, y tu reporte semanal lo puede usar sin que nadie lo copie.
+</ParaIrMasAlla>

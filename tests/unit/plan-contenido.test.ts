@@ -43,17 +43,18 @@ describe("plan.yml", () => {
     expect(r.errores).toEqual([]);
   });
 
-  it("el plan del repo es válido y trae las prioridades de §4 del mapa", () => {
+  it("el plan del repo es válido y sigue el orden de entregas por fases (entrega 2026-12-08d)", () => {
     const r = cargarContenido(path.join(RAIZ, "content"), PUBLIC);
     expect(r.errores).toEqual([]);
-    expect(r.plan.rutasPlaneadas.map((x) => x.id).sort()).toEqual(["comunicacion", "datos", "documentos"]);
+    // `documentos` y `datos` pasaron a la rama `analisis`; `comunicacion`, a `creativa`.
+    expect(r.plan.rutasPlaneadas).toEqual([]);
     const porRuta = (ruta: string) => r.plan.ideas.filter((i) => i.ruta === ruta);
-    expect(porRuta("documentos").map((i) => i.nivel)).toEqual([2, 2, 3]);
-    expect(porRuta("documentos").every((i) => i.prioridad === 1)).toBe(true);
-    expect(porRuta("creativa").map((i) => i.nivel)).toEqual([2]);
-    expect(porRuta("datos").map((i) => i.nivel)).toEqual([2, 2, 3]);
-    expect(porRuta("atajos")).toHaveLength(5);
-    expect(porRuta("atajos").every((i) => i.nivel === undefined)).toBe(true);
+    expect(porRuta("camino-comun")).toHaveLength(15);
+    expect(porRuta("camino-comun").every((i) => i.estado === "en-escritura")).toBe(true);
+    expect(porRuta("analisis")).toHaveLength(8);
+    expect(porRuta("analisis").every((i) => i.prioridad === 3 && i.estado === "en-escritura")).toBe(true);
+    expect(porRuta("atajos")).toHaveLength(11);
+    expect(porRuta("atajos").every((i) => i.nivel === undefined && i.prioridad === 5)).toBe(true);
   });
 
   it("una idea válida y una ruta planeada se cargan", () => {

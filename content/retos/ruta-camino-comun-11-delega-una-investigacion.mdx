@@ -1,0 +1,154 @@
+---
+id: delega-una-investigacion
+tipo: reto
+titulo: Delega una investigación a un agente
+resumen: Le encargas a un agente una investigación real que cruza la web con tu correo y tus documentos, apruebas su plan antes de que arranque y verificas lo que trae.
+para_que_sirve: Entender qué hace distinto a un agente de un flujo, cuándo conviene cada uno y dónde tienes que estar tú para que el resultado sea confiable.
+idea_clave: >-
+  Un flujo sigue pasos fijos; un agente decide el siguiente paso según lo que encuentra y repite hasta
+  terminar. Esa flexibilidad sirve cuando no sabes de antemano qué hay que buscar, pero lo hace menos
+  predecible. Por eso tu control está en dos lugares: en el plan antes de que arranque y en la
+  verificación de lo que trae.
+categorias: [asistentes, documentos-analisis]
+nivel: 2
+areas: [todas]
+recorrido: ruta
+ruta: camino-comun
+orden: 11
+duracion_min: 50
+herramientas: [gemini, claude, gmail, google-drive]
+version: 1
+verificado: pendiente      # fase 8 · probar ambos caminos con la cuenta de trabajo
+caminos:
+  - id: google
+    titulo: Con Deep Research de Gemini
+    requisitos: [Deep Research disponible en tu cuenta de trabajo, Apps de Workspace activadas en Gemini si vas a usar tu correo o tu Drive]
+  - id: claude
+    titulo: Con la investigación de Claude
+    requisitos: [Un plan pago de Claude con tu cuenta de trabajo, Búsqueda web y conectores de Google activos en Claude]
+antes_de_empezar:
+  - Terminé "Ningún cambio sin pasar la prueba"
+  - Tengo una pregunta de trabajo que hoy me tomaría más de una hora investigar
+  - Sé qué decisión va a apoyar esa investigación
+entrega:
+  instruccion: Sube una captura del plan que aprobaste o corregiste en el paso 2 y de tu tabla de verificación del paso 4.
+  tipo: imagen
+  pregunta:
+    texto: De las 5 afirmaciones que revisaste, ¿cuántas estaban bien sustentadas por su fuente?
+    tipo: numero
+aplicaciones:
+  - area: marketing
+    ejemplo: Qué están haciendo tres competidores del cliente en redes este trimestre y qué de eso ya se habló con el cliente.
+  - area: pm
+    ejemplo: Qué herramientas de seguimiento usan agencias parecidas a la tuya y qué problemas de seguimiento aparecen en tus correos del último mes.
+  - area: comunicaciones
+    ejemplo: Qué se publicó sobre el sector del cliente en el último mes y qué mensajes clave tiene aprobados el cliente en tus documentos.
+  - area: creativos
+    ejemplo: Qué tendencias visuales usan las marcas de una categoría y cuáles encajan con el manual de marca del cliente.
+  - area: legal
+    ejemplo: Qué cambió en una norma pública en el último año y qué documentos internos de tu Drive la mencionan.
+materiales:
+  - titulo: Semáforo de datos de la Academia
+    tipo: guia
+    url: /recursos/semaforo-datos.txt
+    para_que: Para decidir si el agente puede usar tu correo y tu Drive en esta investigación.
+para_aprender_mas:
+  - titulo: Usar Deep Research en Gemini
+    tipo: guia
+    url: https://support.google.com/gemini/answer/15719111?hl=es
+    duracion_min: 5
+  - titulo: Usar la investigación en Claude
+    tipo: guia
+    url: https://support.claude.com/es/articles/11088861
+    duracion_min: 5
+---
+
+{/* Fase 8 · reto de construcción del camino común: agentes. Diferencia entre un flujo (pasos fijos) y un agente (decide el siguiente paso según lo que encuentra). */}
+
+{/* VERIFICAR, camino de Google: en la cuenta Enterprise, el menú para elegir Deep Research y sus fuentes
+    (Búsqueda, Gmail, Drive, Chat) y los botones «Editar plan» e «Iniciar investigación» en español. Camino
+    de Claude: el nombre en español de la opción «Research» del menú «+» y que la búsqueda web esté activada
+    por la organización. */}
+
+<Paso id="pregunta-de-investigacion" titulo="Escribe el encargo como se lo darías a una persona">
+  Escribe tu pregunta y agrégale cuatro cosas: para qué decisión es, qué periodo cubre, qué
+  fuentes puede usar (la web, tu correo, tu Drive) y qué no te interesa. Los ejemplos de tu área,
+  arriba, te pueden dar ideas.
+
+  <Ojo>Si el tema tiene datos en rojo del semáforo en tu correo o en tu Drive, deja esas fuentes afuera y usa solo la web.</Ojo>
+  <DeberiasVer>Un encargo de 4 o 5 líneas: la pregunta, la decisión que apoya, el periodo, las fuentes permitidas y lo que queda afuera.</DeberiasVer>
+</Paso>
+
+<Camino id="google">
+
+<Paso id="g-plan" titulo="Pide la investigación y corrige el plan antes de que arranque">
+  Entra a gemini.google.com, elige Deep Research y marca las fuentes que permitiste: Búsqueda y,
+  si corresponde, Gmail y Drive. Pega tu encargo y envíalo. Gemini te muestra un plan de
+  investigación: léelo completo, toca «Editar plan» para quitar lo que no sirve y agregar lo que
+  falta, y recién ahí toca «Iniciar investigación».
+
+  <Ojo>El plan es el momento en que más controlas el resultado. Un plan que no corregiste es un plan que aprobaste.</Ojo>
+  <DeberiasVer>Tu plan corregido, con al menos un cambio tuyo, y la investigación en curso.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Camino id="claude">
+
+<Paso id="c-plan" titulo="Pídele primero el plan, sin investigar todavía">
+  En un chat nuevo de Claude, pega tu encargo y agrega: «Antes de investigar, muéstrame tu plan
+  en 5 pasos como máximo: qué vas a buscar, dónde y en qué orden. No empieces hasta que te
+  diga OK». Corrige el plan: quita lo que no sirve y agrega lo que falta.
+
+  <DeberiasVer>Un plan en 5 pasos como máximo, con al menos un cambio tuyo.</DeberiasVer>
+</Paso>
+
+<Paso id="c-investigar" titulo="Activa la investigación con tu plan aprobado">
+  Toca el botón «+» debajo del cuadro para escribir y activa «Investigación». Revisa que Gmail y
+  Google Drive estén activos en «Conectores» si los permitiste. Escribe «OK, investiga
+  siguiendo este plan» y pega el plan corregido.
+
+  <DeberiasVer>Claude investigando, con la lista de búsquedas que va haciendo a la vista.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Paso id="observar-vueltas" titulo="Mira cómo decide el siguiente paso">
+  Mientras trabaja, mira las búsquedas y las fuentes que va abriendo. Anota dos momentos en que
+  cambió de dirección por algo que encontró: buscó un dato nuevo, descartó una fuente o abrió un
+  tema que no estaba en el plan.
+
+  Eso es lo que lo hace un [[agente]]: tu [[flujo]] de la fase 4 sigue siempre los mismos pasos;
+  el agente decide el siguiente según lo que ve. Es su [[bucle-agentico]].
+
+  <DeberiasVer>Dos momentos anotados en que el agente cambió de rumbo según lo que encontró.</DeberiasVer>
+</Paso>
+
+<Paso id="verificar-informe" titulo="Verifica cinco afirmaciones del informe">
+  Elige las cinco afirmaciones del informe que más pesan en tu decisión. Para cada una, abre la
+  fuente citada y anota en una tabla: la afirmación, la fuente, si la fuente dice eso y si la
+  fuente es confiable para tu decisión.
+
+  <Ojo>Un informe largo y bien escrito da sensación de verdad. Que tenga muchas citas no quiere decir que cada cita sostenga lo que dice al lado.</Ojo>
+  <DeberiasVer>Tu tabla con 5 afirmaciones, cada una marcada como sustentada, a medias o sin sustento.</DeberiasVer>
+</Paso>
+
+<Paso id="flujo-o-agente" titulo="Decide cuándo usarías un flujo y cuándo un agente">
+  Compara tu flujo de «Un flujo tuyo que corre solo» con este agente en cuatro puntos: quién
+  decide los pasos, qué tan predecible es el resultado, cuánto tarda y cuánto tienes que revisar.
+  Termina con dos frases: «Uso un flujo cuando…» y «Uso un agente cuando…».
+
+  <DeberiasVer>Una tabla corta de cuatro filas y tus dos frases. Por ejemplo: «Uso un flujo cuando la tarea es siempre igual; uso un agente cuando no sé de antemano qué voy a tener que buscar».</DeberiasVer>
+</Paso>
+
+<SiAlgoFalla>
+  - **No veo Deep Research o no puedo elegir Gmail y Drive:** la organización controla qué fuentes puede usar Gemini. Hazlo solo con la web y avísale a Gerardo Riarte o Mauricio Pardo.
+  - **Claude responde rápido y no investiga:** revisa que «Investigación» esté activado y que la búsqueda web esté encendida. También puedes escribir «Usa la investigación para…».
+  - **El informe se va por las ramas:** el encargo era muy amplio. Achica el periodo o la pregunta, y corrige el plan con más detalle antes de que arranque.
+</SiAlgoFalla>
+
+<ParaIrMasAlla>
+  Repite el mismo encargo con el otro camino, Gemini o Claude, y compara los dos informes con tu
+  tabla de verificación. No gana el más largo: gana el que tiene más afirmaciones sustentadas
+  para tu decisión.
+</ParaIrMasAlla>

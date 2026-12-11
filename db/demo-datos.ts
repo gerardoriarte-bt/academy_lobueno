@@ -330,8 +330,8 @@ const T2 = ["elegir-documentos", "crear-cuaderno", "agregar-fuentes", "primera-p
 const T3 = ["elegir-tarea", "nueva-skill", "instrucciones", "archivos-de-referencia", "probar", "ajustar-y-guardar"];
 
 export const RETOS_DEMO = {
-  t1: { slug: "prompts-que-sirven", id: "prompts-que-sirven", version: 1 },
-  t2: { slug: "tu-cuaderno-de-consulta", id: "tu-cuaderno-de-consulta", version: 1 },
+  t1: { slug: "prompts-que-sirven", id: "prompts-que-sirven", version: 2 },
+  t2: { slug: "tu-cuaderno-de-consulta", id: "tu-cuaderno-de-consulta", version: 2 },
   t3: { slug: "tu-primer-asistente", id: "tu-primer-asistente", version: 2 },
 } as const;
 

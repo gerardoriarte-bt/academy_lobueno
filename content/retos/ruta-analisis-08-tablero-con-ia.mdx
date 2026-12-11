@@ -1,0 +1,138 @@
+---
+id: tablero-con-ia
+tipo: reto
+titulo: Un tablero que responde una decisión
+resumen: Defines con ayuda de la IA las tres métricas que cambian una decisión real, preparas los datos y armas en Looker Studio un tablero que le dice a quien decide cuándo actuar.
+para_que_sirve: Pasar de reportes que se leen y se archivan a un tablero que se mira para decidir algo concreto.
+idea_clave: >-
+  Un tablero sirve si responde una decisión concreta; si no, es un reporte que nadie mira. Pocas
+  métricas, cada una con un umbral que dice cuándo actuar, valen más que muchos gráficos. La IA ayuda
+  a elegir y definir las métricas, pero la prueba final es que quien decide lo use para decidir.
+categorias: [documentos-analisis, prompts-criterio]
+nivel: 2
+areas: [legal, marketing, pm]
+recorrido: ruta
+ruta: analisis
+orden: 8
+duracion_min: 60
+herramientas: [looker-studio, google-sheets, gemini, claude]
+version: 1
+verificado: pendiente      # fase 10 · rama Analizar · probar con una hoja real y la persona que decide
+caminos:
+  - id: google
+    titulo: Con Gemini para definir las métricas
+    requisitos: [Gemini con tu cuenta de trabajo, Looker Studio con tu cuenta de trabajo]
+  - id: claude
+    titulo: Con Claude para definir las métricas
+    requisitos: [Un plan pago de Claude con tu cuenta de trabajo, Looker Studio con tu cuenta de trabajo]
+antes_de_empezar:
+  - Terminé "Confidencialidad y secreto profesional con IA" y "Tu caso de negocio"
+  - Tengo una decisión que se toma seguido y una hoja con los datos que la alimentan
+  - La persona que toma esa decisión puede ver el tablero 10 minutos
+entrega:
+  instruccion: Sube una captura de tu tablero con sus umbrales y de la nota con lo que dijo la persona que decide.
+  tipo: imagen
+  pregunta:
+    texto: ¿Qué decidió, o qué decidiría, la persona que usa el tablero?
+    tipo: texto
+aplicaciones:
+  - area: marketing
+    ejemplo: Decidir cada semana si se mueve presupuesto entre campañas, según costo por resultado contra la meta.
+  - area: pm
+    ejemplo: Decidir cada lunes qué proyecto necesita atención, según horas usadas contra vendidas y entregas atrasadas.
+  - area: legal
+    ejemplo: Decidir si el equipo necesita apoyo externo, según pedidos abiertos, días de espera y vencimientos próximos.
+materiales:
+  - titulo: Plantilla del tablero
+    tipo: plantilla
+    url: /recursos/plantillas/tablero-de-decision.txt
+    para_que: Trae la ficha de cada métrica y las reglas para dejar los datos ordenados.
+  - titulo: Looker Studio
+    tipo: herramienta
+    url: https://lookerstudio.google.com
+    para_que: Donde armas el tablero en el paso 5.
+---
+
+{/* Fase 10 · rama Analizar. Estrategia aplicada al análisis: el tablero existe para una decisión concreta, con umbrales que dicen cuándo actuar. */}
+
+{/* VERIFICAR con la cuenta de trabajo: los nombres en español de «Crear» > «Informe», del conector de Hojas de
+    cálculo de Google y de los gráficos «Cuadro de resultados» y «Gráfico de series temporales» en Looker Studio. */}
+
+<Paso id="la-decision" titulo="Escribe la decisión que el tablero tiene que apoyar">
+  Escribe en una frase la decisión, quién la toma y cada cuánto. Por ejemplo: «Cada lunes, la
+  directora de cuentas decide si mueve presupuesto entre campañas». Si no hay decisión, no hay
+  tablero: hay un reporte.
+
+  <DeberiasVer>Una frase con la decisión, quién la toma y cada cuánto.</DeberiasVer>
+</Paso>
+
+<Camino id="google">
+
+<Paso id="g-metricas" titulo="Elige con Gemini las tres métricas que cambian la decisión">
+  En Gemini, pega tu decisión y las columnas de tu hoja, sin datos en rojo, y pide: «Actúa como
+  analista. Propón como máximo tres métricas que cambiarían esta decisión. Para cada una dime
+  cómo se calcula con mis columnas y a partir de qué valor habría que actuar. Si alguna métrica
+  necesita un dato que no tengo, dilo». Quédate con las tres que tú usarías.
+
+  <DeberiasVer>Tres métricas, cada una con su cálculo y su umbral de acción.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Camino id="claude">
+
+<Paso id="c-metricas" titulo="Elige con Claude las tres métricas que cambian la decisión">
+  En Claude, pega tu decisión y las columnas de tu hoja, sin datos en rojo, y pide: «Actúa como
+  analista. Propón como máximo tres métricas que cambiarían esta decisión. Para cada una dime
+  cómo se calcula con mis columnas y a partir de qué valor habría que actuar. Si alguna métrica
+  necesita un dato que no tengo, dilo». Quédate con las tres que tú usarías.
+
+  <DeberiasVer>Tres métricas, cada una con su cálculo y su umbral de acción.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Paso id="ficha-de-metricas" titulo="Escribe la ficha de cada métrica">
+  En la plantilla, escribe para cada métrica: nombre, cómo se calcula, de qué columnas sale, el
+  umbral y qué se hace cuando lo cruza. Pásale la ficha a la persona que decide antes de armar
+  nada.
+
+  <Ojo>Más de tres métricas y el tablero se vuelve un reporte. Si la persona que decide pide una cuarta, pregúntale cuál de las tres sacaría.</Ojo>
+  <DeberiasVer>Tres fichas completas y el visto bueno de quien decide, o sus cambios.</DeberiasVer>
+</Paso>
+
+<Paso id="datos-ordenados" titulo="Deja los datos ordenados en una pestaña">
+  Crea en tu hoja una pestaña «Tablero» con los datos como los pide la plantilla: una fila por
+  registro, una columna por dato, la primera fila con los encabezados, sin celdas combinadas ni
+  totales en el medio. Calcula ahí, con fórmulas, las columnas que necesitan tus métricas.
+
+  <DeberiasVer>Una pestaña «Tablero» con los datos en filas y columnas limpias, y las columnas de tus métricas calculadas.</DeberiasVer>
+</Paso>
+
+<Paso id="armar-en-looker" titulo="Arma el tablero en Looker Studio">
+  Entra a Looker Studio con tu cuenta de trabajo, crea un informe nuevo y conéctalo a la pestaña
+  «Tablero» con el conector de Hojas de cálculo de Google. Agrega un cuadro de resultados por cada
+  métrica, un gráfico de la métrica principal a lo largo del tiempo y un filtro de fechas. Marca
+  el umbral de cada métrica con un color, por ejemplo rojo cuando hay que actuar.
+
+  <DeberiasVer>Un tablero de una sola página con tres cuadros de resultados, un gráfico en el tiempo, un filtro de fechas y los umbrales a la vista.</DeberiasVer>
+</Paso>
+
+<Paso id="probar-con-quien-decide" titulo="Pruébalo con la persona que decide">
+  Compártele el tablero en modo lectura y pídele que, mirándolo, te diga qué decidiría hoy. Anota
+  qué buscó y no encontró, y qué miró primero. Ajusta lo que haga falta y anota su decisión.
+
+  <DeberiasVer>Una nota con la decisión que tomó o tomaría con el tablero y los ajustes que hiciste después de verlo usarlo.</DeberiasVer>
+</Paso>
+
+<SiAlgoFalla>
+  - **Looker Studio no ve mis columnas o las ve como texto:** revisa que la pestaña no tenga celdas combinadas ni filas de títulos arriba de los encabezados, y que los números no tengan símbolos escritos a mano.
+  - **La IA propone métricas que no puedo calcular con mis datos:** pídele «Usa solo estas columnas» y pega la lista exacta.
+  - **Quien decide dice que no le sirve:** vuelve al paso 1. Casi siempre la decisión no estaba bien escrita o no era de esa persona.
+</SiAlgoFalla>
+
+<ParaIrMasAlla>
+  Conecta tu reporte semanal de «Un reporte semanal que se arma solo» con el tablero: que el
+  correo de los lunes diga qué métricas cruzaron su umbral e incluya el enlace al tablero. Así el
+  reporte avisa y el tablero muestra.
+</ParaIrMasAlla>

@@ -1,0 +1,47 @@
+CASO DE NEGOCIO · Academia IA
+Copia esta estructura en un documento de Google Docs. Todo tiene que entrar en una página.
+
+TÍTULO: [Nombre de la iniciativa]
+Autor: [tu nombre] · Fecha: [fecha]
+
+1. PROBLEMA
+   Qué pasa hoy, a cuántas personas les pasa y cuánto tiempo se pierde. Dos o tres líneas.
+
+2. QUÉ PROPONGO
+   El flujo o el agente, en una frase, y quién lo usaría.
+
+3. NÚMEROS (siempre con su fuente)
+   | Número | Valor | De dónde sale |
+   |--------|-------|---------------|
+   | Horas por mes que me ahorra a mí | | Medido en [fechas] |
+   | Veces que corre por mes | | Historial del flujo |
+   | Tasa de éxito | | Set de prueba / 5 casos |
+   | Personas que lo usarían | | |
+   | Horas por mes para el equipo (estimado) | | Horas por persona × personas |
+   Habla en horas. Si tu líder quiere dinero, multiplica por el costo por hora que él tenga para el área.
+   Nunca uses sueldos.
+
+4. COSTOS
+   - Licencias (¿ya están incluidas en Workspace o en Claude?):
+   - Horas para armarlo en cada persona:
+   - Horas de mantenimiento por mes y quién lo mantiene:
+
+5. RIESGOS Y CONTROLES (de tu ficha de operación)
+   | Riesgo | Control |
+   |--------|---------|
+   |        |         |
+
+6. PILOTO
+   Personas: · Semanas: · Métrica semanal:
+   Seguimos si: [número concreto]
+   No seguimos si:
+
+7. DECISIÓN
+   Fecha: · Decisión (aprobar piloto / ajustar / no seguir): · Por qué:
+
+PREGUNTAS DEL DIRECTOR FINANCIERO ESCÉPTICO (para practicar antes de presentar)
+- ¿Cuánto de ese ahorro es medido y cuánto es estimado?
+- ¿Qué pasa si la persona que lo armó se va?
+- ¿Qué error puede cometer y quién lo detecta?
+- ¿Qué dejamos de hacer o qué cuesta mantenerlo?
+- ¿Cómo sabremos en cuatro semanas si funcionó?

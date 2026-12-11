@@ -1,0 +1,132 @@
+---
+id: due-diligence-con-un-agente
+tipo: reto
+titulo: Una revisión de antecedentes con un agente
+resumen: Un agente recorre tu lista de verificación sobre una empresa en fuentes públicas, con un límite de búsquedas por punto, y te deja un informe con la fuente de cada hallazgo o «no encontrado».
+para_que_sirve: Hacer en minutos la primera revisión de un proveedor o un cliente nuevo, con cada dato trazable y sin conclusiones inventadas.
+idea_clave: >-
+  Un agente puede recorrer muchas fuentes en poco tiempo, pero su trabajo vale solo si cada afirmación
+  tiene fuente y si dice «no encontrado» en vez de deducir. Los límites de búsqueda por punto y tu
+  aprobación en cada paso mantienen la revisión dentro de la lista y trazable.
+categorias: [documentos-analisis, asistentes]
+nivel: 3
+areas: [legal, marketing, pm]
+recorrido: ruta
+ruta: analisis
+orden: 6
+duracion_min: 60
+herramientas: [claude-code, gemini-cli, git]
+version: 1
+verificado: pendiente      # fase 8 · rama Analizar · probar ambos caminos con una empresa real y pública
+caminos:
+  - id: claude
+    titulo: Con Claude Code
+    requisitos: [Un plan de Claude que incluya Claude Code, Búsqueda web activada en Claude Code]
+  - id: google
+    titulo: Con Gemini CLI
+    requisitos: [Acceso de Gemini CLI con tu cuenta de trabajo]
+antes_de_empezar:
+  - Terminé "Un revisor con skill que sabe cuánto acierta" y "Un agente para tu trabajo, con freno"
+  - Elegí una empresa real que necesito revisar, no una persona
+  - Tengo mi carpeta `mis-scripts` y sé abrir mi asistente ahí
+entrega:
+  instruccion: Sube una captura del informe del agente con tu verificación de fuentes del paso 5.
+  tipo: imagen
+  pregunta:
+    texto: ¿Cuántos puntos de la lista quedaron sin una fuente que puedas verificar?
+    tipo: numero
+aplicaciones:
+  - area: legal
+    ejemplo: La revisión inicial de una contraparte antes de negociar un contrato.
+  - area: marketing
+    ejemplo: La revisión de un proveedor de medios o de una agencia aliada antes de contratarla.
+  - area: pm
+    ejemplo: La revisión de un subcontratista antes de sumarlo a un proyecto.
+materiales:
+  - titulo: Plantilla de la lista de antecedentes
+    tipo: plantilla
+    url: /recursos/plantillas/lista-de-antecedentes.txt
+    para_que: Trae los puntos de la lista, el encargo para el agente y la tabla de verificación de los pasos 1, 3 y 5.
+---
+
+{/* Fase 8 · rama Analizar. Un agente con bucle, herramientas (búsqueda web), freno por punto y salida trazable. */}
+
+{/* VERIFICAR: que Claude Code y Gemini CLI tengan búsqueda web con la cuenta de la empresa y pidan permiso antes
+    de cada búsqueda o lectura de página. Confirmar con Ger que el reto se limita a empresas y fuentes públicas. */}
+
+<Paso id="lista-de-antecedentes" titulo="Arma tu lista de verificación">
+  Copia la plantilla y ajusta la lista a lo que tu área necesita saber de una empresa antes de
+  trabajar con ella: entre 6 y 8 puntos, cada uno con las fuentes que aceptas. Por ejemplo: «¿La
+  empresa está activa? · Fuentes: registro mercantil, sitio oficial».
+
+  <Ojo>Este reto es solo para empresas. No lo uses para investigar personas: los datos de una persona tienen otras reglas y en la Academia son rojo.</Ojo>
+  <DeberiasVer>Tu lista de 6 a 8 puntos, cada uno con las fuentes aceptadas.</DeberiasVer>
+</Paso>
+
+<Camino id="claude">
+
+<Paso id="c-abrir" titulo="Abre Claude Code en una carpeta de antecedentes">
+  En la terminal, entra a `mis-scripts` y escribe `claude`. Pídele que cree una subcarpeta
+  `antecedentes` y guarda ahí tu lista como `lista.md`.
+
+  <DeberiasVer>Claude Code abierto, con `antecedentes/lista.md` creado.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Camino id="google">
+
+<Paso id="g-abrir" titulo="Abre Gemini CLI en una carpeta de antecedentes">
+  En la terminal, entra a `mis-scripts` y escribe `gemini`. Pídele que cree una subcarpeta
+  `antecedentes` y guarda ahí tu lista como `lista.md`.
+
+  <DeberiasVer>Gemini CLI abierto, con `antecedentes/lista.md` creado.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Paso id="encargo-con-freno" titulo="Dale el encargo con sus frenos">
+  Pega el encargo de la plantilla con el nombre de la empresa. Sus frenos son: como máximo 3
+  búsquedas por punto, «NO ENCONTRADO» si no aparece, ninguna conclusión sin fuente y una pausa
+  para preguntarte si hay dos empresas con el mismo nombre.
+
+  ```text
+  Lee antecedentes/lista.md y revisa cada punto sobre la empresa [NOMBRE, NIT si lo tienes].
+  Para cada punto haz como máximo 3 búsquedas en las fuentes aceptadas.
+  Si no lo encuentras, escribe NO ENCONTRADO. No deduzcas nada que no diga una fuente.
+  Si aparecen dos empresas con nombres parecidos, detente y pregúntame cuál es.
+  Escribe antecedentes/informe-[empresa].md con una tabla: punto, hallazgo, fuente (enlace) y qué tan confiable es la fuente.
+  Al final, guarda el informe en un commit.
+  ```
+
+  <DeberiasVer>Tu asistente empieza a buscar y te pide permiso para cada búsqueda o página que abre.</DeberiasVer>
+</Paso>
+
+<Paso id="observar-y-frenar" titulo="Míralo trabajar y frénalo si se desvía">
+  Aprueba las búsquedas que tienen sentido y rechaza las que se salen de la lista. Cuenta las
+  vueltas que da en cada punto. Si se pone a investigar personas o temas fuera de la lista,
+  escribe «Detente: vuelve a la lista».
+
+  <Ojo>Aprobar cada búsqueda es lento a propósito. Ese es tu control: así ves en qué fuentes se apoya el informe antes de que exista.</Ojo>
+  <DeberiasVer>El informe guardado en la carpeta y tu cuenta de cuántas búsquedas hizo en cada punto.</DeberiasVer>
+</Paso>
+
+<Paso id="verificar-informe-agente" titulo="Verifica cada hallazgo en su fuente">
+  Abre el informe y, para cada punto, abre la fuente y comprueba que dice lo que el informe
+  afirma. Anota en la tabla de verificación de la plantilla: confirmado, la fuente no lo dice, o
+  sin fuente.
+
+  <DeberiasVer>Cada punto marcado como confirmado, la fuente no lo dice o sin fuente, y la cuenta de los que no puedes verificar.</DeberiasVer>
+</Paso>
+
+<SiAlgoFalla>
+  - **El agente no busca en la web:** la búsqueda web puede estar apagada en tu asistente o en la organización. Pídele que te diga qué herramientas tiene y avísale a Gerardo Riarte o Mauricio Pardo.
+  - **Llena todos los puntos aunque no encontró nada:** refuerza «Prefiero NO ENCONTRADO a una respuesta sin fuente» y vuelve a correrlo para esos puntos.
+  - **Mezcla dos empresas con nombres parecidos:** dale el NIT o el sitio web oficial desde el principio.
+</SiAlgoFalla>
+
+<ParaIrMasAlla>
+  Pídele a tu asistente que convierta el encargo en un comando reutilizable dentro de la
+  carpeta, para correr la misma revisión sobre otra empresa con solo cambiar el nombre. Guárdalo
+  en un commit con un README que explique sus frenos.
+</ParaIrMasAlla>

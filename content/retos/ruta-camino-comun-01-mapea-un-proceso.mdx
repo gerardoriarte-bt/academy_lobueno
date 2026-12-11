@@ -1,0 +1,127 @@
+---
+id: mapea-un-proceso
+tipo: reto
+titulo: Mapea un proceso antes de automatizarlo
+resumen: Escribes paso a paso un proceso real de tu trabajo, con quién hace cada cosa, qué entra y qué sale, y marcas dónde se traba.
+para_que_sirve: Automatizar sobre un proceso claro y no sobre uno desordenado. Si automatizas el desorden, solo consigues desorden más rápido.
+idea_clave: >-
+  Automatizar un proceso desordenado solo produce desorden más rápido. Antes hay que ver el proceso
+  como pasa de verdad: quién hace qué, qué entra, qué sale y dónde espera o se repite. Las esperas y
+  las copias a mano suelen ser lo primero que conviene automatizar; las decisiones, en cambio,
+  necesitan criterio.
+categorias: [automatizacion, prompts-criterio]
+nivel: 1
+areas: [todas]
+recorrido: ruta
+ruta: camino-comun
+orden: 1
+duracion_min: 50
+herramientas: [gemini, google-docs]
+version: 1
+verificado: pendiente      # fase 3 · probar con un proceso real antes de publicar
+antes_de_empezar:
+  - Terminé el tronco común
+  - Elegí un proceso que se repite y en el que participo
+  - Puedo hablar 10 minutos con otra persona que participa en ese proceso
+entrega:
+  instruccion: Sube una captura de tu mapa del proceso con las marcas de fricción del paso 6.
+  tipo: imagen
+aplicaciones:
+  - area: marketing
+    ejemplo: El reporte mensual de resultados de un cliente, desde que bajas los datos hasta que lo envías.
+  - area: pm
+    ejemplo: El arranque de un proyecto, desde que se aprueba la propuesta hasta la primera reunión con el equipo.
+  - area: comunicaciones
+    ejemplo: La aprobación de un comunicado, desde el primer borrador hasta que se publica.
+  - area: creativos
+    ejemplo: El camino de una pieza, desde que llega el brief hasta que el cliente la aprueba.
+  - area: legal
+    ejemplo: La revisión de un contrato, desde que llega el pedido hasta que vuelve con comentarios.
+materiales:
+  - titulo: Plantilla del mapa de proceso
+    tipo: plantilla
+    url: /recursos/plantillas/mapa-de-proceso.txt
+    para_que: La copias en el paso 2; trae la vista general, el paso a paso y las marcas de fricción.
+  - titulo: Semáforo de datos de la Academia
+    tipo: guia
+    url: /recursos/semaforo-datos.txt
+    para_que: Para quitar del mapa los datos en rojo antes de pegárselo a Gemini en el paso 4.
+---
+
+{/* Fase 3 · reto de construcción del camino común. Es el primero que se abre al terminar el tronco común. */}
+
+<Paso id="elegir-proceso" titulo="Elige un proceso y ponle límites">
+  Elige un proceso que se repite cada semana o cada mes y en el que participas. Escribe dos
+  frases: «Empieza cuando ___» y «Termina cuando ___».
+
+  <Ojo>Elige un proceso chico. «La gestión de clientes» es demasiado grande; «el reporte mensual de un cliente» tiene un principio y un final claros.</Ojo>
+  <DeberiasVer>Dos frases: cuándo empieza tu proceso y cuándo termina.</DeberiasVer>
+</Paso>
+
+<Paso id="vista-general" titulo="Arma la vista general">
+  Abre un documento nuevo en Google Docs y copia la plantilla. Llena la vista general en una
+  sola fila: quién te entrega lo que necesitas, qué entra, los pasos grandes (entre 5 y 7),
+  qué sale al final y para quién.
+
+  <Recurso titulo="Plantilla del mapa de proceso" tipo="plantilla" url="/recursos/plantillas/mapa-de-proceso.txt" />
+  <DeberiasVer>La tabla de la vista general con las cinco columnas llenas.</DeberiasVer>
+</Paso>
+
+<Paso id="paso-a-paso" titulo="Escribe cada paso con quién, cómo y cuánto">
+  En la tabla del paso a paso, escribe cada paso con un verbo y un objeto, por ejemplo
+  «Descargar los datos de la campaña». Para cada uno anota quién lo hace, con qué herramienta,
+  cuántos minutos toma y qué necesita del paso anterior.
+
+  <Ojo>Escribe el proceso como pasa de verdad, no como debería pasar. Si a veces alguien se salta un paso, anótalo.</Ojo>
+  <DeberiasVer>Una lista de pasos, cada uno con quién lo hace, la herramienta y los minutos.</DeberiasVer>
+</Paso>
+
+<Paso id="huecos-con-gemini" titulo="Pídele a Gemini que encuentre los huecos">
+  Quita del mapa los nombres de clientes y cualquier dato en rojo. Después pega el mapa en
+  Gemini con este pedido:
+
+  ```text
+  Eres un analista de procesos con experiencia en agencias.
+  Te paso el mapa de un proceso de mi trabajo, paso a paso: [PEGA TU MAPA].
+  Encuentra los pasos que no están claros, los datos que faltan entre un paso y otro, las esperas y los pasos que parecen repetidos.
+  Responde con una tabla de tres columnas: paso, qué encontraste y qué pregunta me harías.
+  No propongas automatizar nada todavía. Si algo no está en el mapa, pregúntalo; no lo supongas.
+  ```
+
+  <Ojo>Pide preguntas, no soluciones. Si Gemini propone automatizar, recuérdale el límite: primero hay que entender el proceso.</Ojo>
+  <DeberiasVer>Una tabla con preguntas sobre tu proceso, y al menos una que no te habías hecho.</DeberiasVer>
+</Paso>
+
+<Paso id="validar-con-otro" titulo="Valida el mapa con otra persona del proceso">
+  Muéstrale el mapa a alguien que participa en el proceso y hazle tres preguntas: ¿falta algún
+  paso?, ¿dónde se traba?, ¿qué haces tú que no está escrito aquí? Corrige el mapa con lo que te
+  diga y con las preguntas de Gemini que puedas responder.
+
+  <DeberiasVer>El mapa corregido, con al menos una cosa que no sabías antes de esta conversación.</DeberiasVer>
+</Paso>
+
+<Paso id="marcar-friccion" titulo="Marca dónde se traba">
+  En la columna «Marca», ponle a cada paso una de estas cuatro marcas si corresponde:
+
+  - **ESPERA:** el paso se detiene esperando a alguien o algo.
+  - **RETRABAJO:** el paso se repite porque algo llegó mal o incompleto.
+  - **COPIA:** alguien pasa datos a mano de un lugar a otro.
+  - **DECISIÓN:** alguien tiene que usar su criterio.
+
+  Al final del documento, anota los 2 o 3 pasos que más tiempo se llevan.
+
+  <Ojo>COPIA y ESPERA suelen ser lo primero que conviene automatizar. RETRABAJO se arregla antes, casi siempre pidiendo el dato que falta al principio.</Ojo>
+  <DeberiasVer>Tu mapa con las marcas puestas y la lista de los 2 o 3 pasos que más tiempo consumen.</DeberiasVer>
+</Paso>
+
+<SiAlgoFalla>
+  - **No sé cuántos minutos toma cada paso:** pon un rango, como «10 a 20», y márcalo como estimado. La próxima vez que hagas el proceso, mídelo.
+  - **El proceso cambia según el cliente o el caso:** mapea el caso más común y anota las variantes al costado del paso donde se separan.
+  - **Gemini agrega pasos que no existen:** recuérdale «Usa solo los pasos que te di; si crees que falta algo, pregúntamelo».
+</SiAlgoFalla>
+
+<ParaIrMasAlla>
+  Pídele a otra persona de tu equipo que mapee un proceso que se cruza con el tuyo y pongan los
+  dos mapas uno al lado del otro. Los puntos donde un proceso le entrega algo al otro son los
+  que más se traban, y casi nunca son de una sola persona.
+</ParaIrMasAlla>

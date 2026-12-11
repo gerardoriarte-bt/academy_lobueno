@@ -1,0 +1,133 @@
+---
+id: revisor-de-clausulas-con-una-skill
+tipo: reto
+titulo: Un revisor con skill que sabe cuánto acierta
+resumen: Conviertes tu lista de revisión en un asistente revisor, lo comparas con tu juicio en 10 documentos y mides qué marca de más y, sobre todo, qué se le escapa.
+para_que_sirve: Saber exactamente cuánto puedes confiar en un revisor automático y en qué puntos tienes que seguir revisando tú siempre.
+idea_clave: >-
+  Un revisor automático comete dos tipos de error: marcar problemas que no existen y dejar pasar los
+  que sí existen. No pesan igual: en casi todo trabajo serio, lo que se escapa es lo grave. Medir los
+  dos por separado contra tu propio juicio te dice en qué puedes confiar y qué tienes que seguir
+  revisando tú.
+categorias: [documentos-analisis, asistentes]
+nivel: 2
+areas: [legal, marketing, pm]
+recorrido: ruta
+ruta: analisis
+orden: 5
+duracion_min: 60
+herramientas: [workspace-studio, gemini, claude, google-sheets]
+version: 1
+verificado: pendiente      # fase 7 · rama Analizar · probar ambos caminos con 10 documentos reales
+caminos:
+  - id: google
+    titulo: Con una skill de Workspace
+    requisitos: [Workspace Studio con tu cuenta de trabajo]
+  - id: claude
+    titulo: Con un proyecto de Claude
+    requisitos: [Un plan pago de Claude con tu cuenta de trabajo]
+antes_de_empezar:
+  - Terminé "Compara dos versiones de un documento" y "Ningún cambio sin pasar la prueba"
+  - Tengo mi lista de «Tu criterio de revisión, por escrito»
+  - Junté 10 documentos de ese tipo, sin datos en rojo, y en al menos 3 hay algo que falla
+entrega:
+  instruccion: Sube una captura de tu matriz de acuerdo, antes y después del ajuste, y de tu regla de uso del paso 6.
+  tipo: imagen
+  pregunta:
+    texto: En la última vuelta, ¿cuántos problemas reales se le escaparon al revisor?
+    tipo: numero
+aplicaciones:
+  - area: legal
+    ejemplo: Un revisor de cláusulas obligatorias para contratos de prestación de servicios de plantilla.
+  - area: marketing
+    ejemplo: Un revisor de informes de campaña que controla que cada cifra tenga fuente y periodo.
+  - area: pm
+    ejemplo: Un revisor de propuestas que controla alcance, entregables, supuestos y exclusiones.
+materiales:
+  - titulo: Plantilla de la matriz de acuerdo
+    tipo: plantilla
+    url: /recursos/plantillas/matriz-de-acuerdo.txt
+    para_que: Trae la tabla y las cuentas de los pasos 3 y 4.
+  - titulo: Tu lista de revisión
+    tipo: plantilla
+    url: /recursos/plantillas/lista-de-revision.txt
+    para_que: Es la base de las instrucciones del revisor en el paso 1.
+---
+
+{/* Fase 7 · rama Analizar. Pruebas y calidad aplicadas a un revisor: se mide el acuerdo con una persona, separando falsas alarmas de problemas que se escapan. */}
+
+<Camino id="google">
+
+<Paso id="g-revisor" titulo="Convierte tu lista en una skill revisora">
+  En Workspace Studio, crea una [[skill]] llamada «Revisor de [tipo de documento]». En la
+  descripción escribe «Úsala cuando quieras revisar un [tipo de documento] contra la lista del
+  equipo». En las instrucciones pega la instrucción para la IA y la lista de tu plantilla de
+  revisión, y agrega la lista como archivo de referencia.
+
+  <DeberiasVer>Tu skill revisora activa, con la lista en las instrucciones y como archivo de referencia.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Camino id="claude">
+
+<Paso id="c-revisor" titulo="Convierte tu lista en un proyecto revisor">
+  En Claude, crea un [[proyecto-claude]] llamado «Revisor de [tipo de documento]». En sus
+  instrucciones pega la instrucción para la IA y la lista de tu plantilla de revisión, y súbela
+  también a los archivos del proyecto.
+
+  <DeberiasVer>Tu proyecto revisor, con la lista en las instrucciones y en sus archivos.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Paso id="tu-veredicto" titulo="Revisa tú los 10 documentos primero">
+  Copia la plantilla de la matriz en una hoja. Revisa tú los 10 documentos con tu lista y anota,
+  para cada documento y cada pregunta, tu respuesta: SÍ, NO o NO APLICA. Esa es la respuesta
+  correcta contra la que vas a medir.
+
+  <Ojo>Revisa todo antes de pasarle nada al revisor. Si lo haces después, tu juicio se mezcla con el suyo y la medición deja de valer.</Ojo>
+  <DeberiasVer>La matriz con tus respuestas para los 10 documentos, sin nada del revisor todavía.</DeberiasVer>
+</Paso>
+
+<Paso id="correr-revisor" titulo="Pásale los 10 documentos al revisor">
+  Pásale cada documento al revisor por separado: con la skill, llamándola con @ en el documento;
+  con Claude, en un chat nuevo del proyecto para cada uno. Copia sus respuestas en la matriz, al
+  lado de las tuyas.
+
+  <DeberiasVer>La matriz con tus respuestas y las del revisor, una al lado de la otra, para los 10 documentos.</DeberiasVer>
+</Paso>
+
+<Paso id="contar-errores" titulo="Separa las falsas alarmas de lo que se le escapó">
+  Para cada pregunta de cada documento, marca una de tres: coinciden, **falsa alarma** (el
+  revisor marcó un problema que no existe) o **se le escapó** (había un problema y no lo
+  marcó). Las fórmulas de la plantilla cuentan cada caso.
+
+  Decide cuál de los dos errores es más grave en tu trabajo. En casi todos los casos, lo grave es
+  lo que se le escapa: una falsa alarma te hace perder un minuto; un problema que no se marcó
+  llega al cliente.
+
+  <DeberiasVer>Las tres cuentas (coinciden, falsas alarmas y se le escapó) y una frase sobre cuál error es más grave para ti.</DeberiasVer>
+</Paso>
+
+<Paso id="ajustar-y-regla" titulo="Ajusta lo grave y escribe tu regla de uso">
+  Mira qué preguntas concentran los problemas que se le escapan. Ajusta esas preguntas o agrégales
+  un ejemplo, como en «Ningún cambio sin pasar la prueba», y vuelve a pasar los 10 documentos.
+
+  Después escribe tu regla de uso en dos líneas. Por ejemplo: «Lo uso como primera revisión.
+  Las preguntas 3, 7 y 9 las reviso yo siempre, diga lo que diga».
+
+  <DeberiasVer>La matriz de la segunda vuelta con menos problemas que se escapan, y tu regla de uso con las preguntas que no delegas.</DeberiasVer>
+</Paso>
+
+<SiAlgoFalla>
+  - **El revisor marca casi todo como problema:** está siendo demasiado estricto. Agrega a cada pregunta un ejemplo de cómo se ve cuando está bien, no solo cuando falla.
+  - **No encuentro 3 documentos con fallas:** usa versiones viejas que devolviste con comentarios, o toma uno bueno y quítale a propósito una cláusula o un dato.
+  - **Las respuestas cambian si paso el mismo documento dos veces:** pásalo dos veces y cuenta como bien solo si las dos coinciden contigo. Anota esa pregunta como inestable en tu regla de uso.
+</SiAlgoFalla>
+
+<ParaIrMasAlla>
+  Pídele a otra persona de tu equipo que también revise los 10 documentos. Si entre ustedes dos
+  no coinciden en una pregunta, ni la IA ni nadie puede acertarla: esa pregunta necesita una
+  definición más clara antes que un revisor automático.
+</ParaIrMasAlla>

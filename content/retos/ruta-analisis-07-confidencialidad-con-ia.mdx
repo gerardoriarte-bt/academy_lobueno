@@ -1,0 +1,145 @@
+---
+id: confidencialidad-con-ia
+tipo: reto
+titulo: Confidencialidad y secreto profesional con IA
+resumen: Revisas qué garantías te da cada herramienta, clasificas los datos de un caso real, preparas una versión sin datos identificables y escribes la regla de tu área.
+para_que_sirve: Usar IA con información de clientes sin poner en riesgo la confidencialidad ni, en el caso de los abogados, el secreto profesional.
+idea_clave: >-
+  Lo que subes a una herramienta de IA queda sujeto a sus condiciones, y esas condiciones cambian
+  según la cuenta sea de trabajo o personal. La confidencialidad se cuida antes de subir: clasificando
+  los datos, quitando a mano lo identificable y registrando qué se usó. Pedirle a la IA que quite los
+  datos ya es pasárselos.
+categorias: [documentos-analisis, prompts-criterio]
+nivel: 2
+areas: [legal, marketing, pm]
+recorrido: ruta
+ruta: analisis
+orden: 7
+duracion_min: 50
+herramientas: [google-docs, google-sheets, gemini, claude]
+version: 1
+verificado: pendiente      # fase 9 · rama Analizar · revisar con Ger y con alguien de legal antes de publicar
+caminos:
+  - id: google
+    titulo: Si trabajas con Gemini y Gemini Notebook
+    requisitos: [Tu cuenta de trabajo de Google]
+  - id: claude
+    titulo: Si trabajas con Claude
+    requisitos: [Tu cuenta de trabajo de Claude]
+antes_de_empezar:
+  - Terminé "Una revisión de antecedentes con un agente" y "La ficha de operación de tu sistema"
+  - Elegí un caso real de mi trabajo con información de un cliente
+  - No voy a subir ese caso a ninguna herramienta durante este reto hasta el paso 5
+entrega:
+  instruccion: Sube una captura de tu clasificación de datos, de la versión sin datos identificables (sin la tabla de reemplazos) y de tu regla del paso 6.
+  tipo: imagen
+  pregunta:
+    texto: ¿Qué cambiarías desde hoy en cómo usas la IA con información de clientes?
+    tipo: texto
+aplicaciones:
+  - area: legal
+    ejemplo: Usar un asistente para preparar un memorando sobre el caso de un cliente sin exponer lo que el cliente te confió.
+  - area: marketing
+    ejemplo: Analizar resultados de un cliente con IA sin subir su base de clientes ni sus cifras financieras.
+  - area: pm
+    ejemplo: Resumir las actas de un proyecto sin que salgan nombres de personas del cliente ni condiciones comerciales.
+materiales:
+  - titulo: Semáforo de datos de la Academia
+    tipo: guia
+    url: /recursos/semaforo-datos.txt
+    para_que: Para clasificar cada dato del caso en el paso 3.
+  - titulo: Plantilla de confidencialidad
+    tipo: plantilla
+    url: /recursos/plantillas/confidencialidad.txt
+    para_que: Trae la tabla de herramientas, la de clasificación, la de reemplazos y el registro de uso.
+para_aprender_mas:
+  - titulo: Privacidad de la IA generativa en Google Workspace
+    tipo: guia
+    url: https://support.google.com/a/answer/15706919?hl=es
+    duracion_min: 10
+  - titulo: ¿Se usan mis datos para entrenar modelos? (Claude para empresas)
+    tipo: guia
+    url: https://privacy.claude.com/es/articles/7996868
+    duracion_min: 5
+  - titulo: Ley 1123 de 2007, Código Disciplinario del Abogado (artículo 28, deberes)
+    tipo: documento
+    url: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=22962
+    duracion_min: 5
+---
+
+{/* Fase 9 · rama Analizar. Operación y datos aplicados a información confidencial. Antes de publicarlo, que lo revise alguien de legal del grupo. */}
+
+<Paso id="mapa-de-herramientas" titulo="Haz la lista de herramientas de IA que usas">
+  En la plantilla, anota cada herramienta de IA que usas para trabajar y con qué cuenta: de
+  trabajo o personal. Incluye las del celular y las extensiones del navegador.
+
+  <Ojo>Con una cuenta personal, tus conversaciones se rigen por las condiciones para personas, no por las de la empresa. Para trabajo, solo cuentas de trabajo.</Ojo>
+  <DeberiasVer>Una tabla con cada herramienta y su cuenta, y marcada en rojo cualquiera que uses con una cuenta personal para trabajo.</DeberiasVer>
+</Paso>
+
+<Camino id="google">
+
+<Paso id="g-garantias" titulo="Lee qué garantiza Google para tu cuenta de trabajo">
+  Abre la guía de privacidad de la IA generativa en Google Workspace y anota en la plantilla tres
+  cosas: si tus datos se usan para entrenar modelos, quién puede ver tus conversaciones y qué
+  herramientas cubre.
+
+  <DeberiasVer>Tres respuestas cortas en tu plantilla, cada una con la frase de la guía que la sostiene.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Camino id="claude">
+
+<Paso id="c-garantias" titulo="Lee qué garantiza Anthropic para tu cuenta de trabajo">
+  Abre el artículo sobre el uso de datos para entrenar modelos en los productos para empresas y
+  anota en la plantilla tres cosas: si tus conversaciones se usan para entrenar, qué pasa cuando
+  das tu opinión con el pulgar arriba o abajo y quién controla los datos de tu organización.
+
+  <Ojo>Fíjate en lo que dice sobre el pulgar arriba o abajo. Calificar una respuesta puede guardar la conversación completa: no lo uses en conversaciones con información de clientes.</Ojo>
+  <DeberiasVer>Tres respuestas cortas en tu plantilla, cada una con la frase del artículo que la sostiene.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Paso id="clasificar-caso" titulo="Clasifica cada dato del caso">
+  Abre tu caso sin subirlo a ninguna herramienta. En la tabla de clasificación, anota cada tipo
+  de dato que aparece: nombres, cifras, fechas, condiciones comerciales, lo que el cliente te
+  contó en confianza. Dale a cada uno su color del semáforo.
+
+  Si eres abogado, recuerda que guardar el secreto profesional es un deber, incluso después de
+  terminar el encargo: lo que el cliente te confió es rojo.
+
+  <DeberiasVer>La tabla con cada tipo de dato del caso y su color, y al menos un dato en rojo identificado.</DeberiasVer>
+</Paso>
+
+<Paso id="version-sin-identificar" titulo="Prepara una versión sin datos identificables">
+  Haz una copia del documento y, con «Buscar y reemplazar» de Docs, cambia cada dato rojo por una
+  etiqueta: los nombres por su papel, como [CLIENTE] o [CONTRAPARTE]; las cifras por rangos; las
+  fechas por referencias, como «mes 1». Anota cada reemplazo en la tabla de reemplazos de la
+  plantilla.
+
+  <Ojo>Hazlo a mano, no con la IA: pedirle a la IA que quite los datos ya es pasárselos. La tabla de reemplazos nunca se sube a ninguna herramienta.</Ojo>
+  <DeberiasVer>Una copia del documento sin ningún dato rojo, y tu tabla de reemplazos guardada solo en tu Drive.</DeberiasVer>
+</Paso>
+
+<Paso id="probar-y-regla" titulo="Prueba la versión y escribe la regla de tu área">
+  Pásale la versión sin datos identificables a tu revisor o a tu asistente y comprueba si el
+  resultado todavía te sirve. Después crea el registro de uso de la plantilla y escribe la regla
+  de tu área en 5 líneas: qué se puede subir, con qué cuenta, cómo se prepara un caso y qué nunca
+  se sube. Si la política de uso de IA del grupo ya está publicada, revisa que tu regla coincida.
+
+  <DeberiasVer>Un resultado útil a partir de la versión sin datos identificables, tu registro de uso creado y la regla de tu área en 5 líneas.</DeberiasVer>
+</Paso>
+
+<SiAlgoFalla>
+  - **Sin los datos reales, el resultado no sirve:** reemplaza menos. Las etiquetas tienen que conservar lo que importa para el análisis: «[MONTO ALTO]» sirve más que «[MONTO]».
+  - **No sé si un dato es rojo o amarillo:** trátalo como rojo y pregúntale a tu líder. En temas de clientes, la duda se resuelve antes de subir, no después.
+  - **Uso herramientas de IA con mi cuenta personal:** deja de usarlas para trabajo desde hoy y avísale a tu líder qué información pasó por ahí.
+</SiAlgoFalla>
+
+<ParaIrMasAlla>
+  Comparte tu regla con tu equipo y pídeles que cada uno agregue un caso dudoso que haya tenido.
+  Con esos casos, la regla del área se vuelve una guía práctica que la gente consulta antes de
+  subir algo.
+</ParaIrMasAlla>

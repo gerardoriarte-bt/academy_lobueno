@@ -1,0 +1,186 @@
+---
+id: tu-primer-repositorio
+tipo: reto
+titulo: Tu primer repositorio
+resumen: Instalas un asistente de código, conviertes una carpeta en un repositorio y le pides un script que ordena una hoja tuya, con el historial de cada cambio.
+para_que_sirve: Perderle el miedo al código. Tu asistente escribe y explica; tú decides, pruebas y puedes volver atrás si algo sale mal.
+idea_clave: >-
+  Un repositorio es una carpeta que recuerda su historia: cada cambio queda guardado con una
+  descripción y se puede volver atrás. Con un asistente de código no necesitas escribir el código,
+  pero sí entender qué hace, probarlo en una copia y guardar cada versión que funciona. Ese hábito es
+  lo que hace seguro trabajar con código hecho por IA.
+categorias: [automatizacion, documentos-analisis]
+nivel: 3
+areas: [todas]
+recorrido: ruta
+ruta: camino-comun
+orden: 5
+duracion_min: 60
+herramientas: [claude-code, gemini-cli, git, apps-script, google-sheets]
+version: 1
+verificado: pendiente      # fase 5 · probar desde cero en un Mac y en un Windows de la empresa, con ambos caminos
+caminos:
+  - id: claude
+    titulo: Con Claude Code
+    requisitos: [Un plan de Claude que incluya Claude Code]
+  - id: google
+    titulo: Con Gemini CLI
+    requisitos: [Acceso de Gemini CLI con tu cuenta de trabajo]
+antes_de_empezar:
+  - Terminé "Un flujo tuyo que corre solo"
+  - "Elegí mi camino y tengo acceso: Claude Code o Gemini CLI con mi cuenta de trabajo"
+  - Tengo una hoja de Google Sheets con una tarea de orden que repito, sin datos en rojo
+entrega:
+  instruccion: Sube una captura de la terminal con el historial de tus commits del paso 6 y otra de la copia de tu hoja después de correr el script.
+  tipo: imagen
+aplicaciones:
+  - area: marketing
+    ejemplo: Un script que unifica los nombres de campaña que llegan escritos de formas distintas en tu hoja de resultados.
+  - area: pm
+    ejemplo: Un script que marca en rojo las tareas vencidas de tu tracker.
+  - area: comunicaciones
+    ejemplo: Un script que ordena tu lista de medios y marca los contactos repetidos.
+  - area: creativos
+    ejemplo: Un script que revisa tu hoja de piezas y marca las que no tienen todos los formatos entregados.
+  - area: legal
+    ejemplo: Un script que marca en tu hoja de pedidos de revisión los que pasaron su plazo.
+materiales:
+  - titulo: Gemini CLI con tu cuenta de trabajo
+    tipo: guia
+    url: /recursos/gemini-cli-empresa.txt
+    para_que: Solo si vas por el camino de Gemini. La sigues en el paso 1.
+  - titulo: Guía de la terminal para principiantes
+    tipo: guia
+    url: https://code.claude.com/docs/es/terminal-guide
+    para_que: Si nunca usaste la terminal, léela antes del paso 1. Explica cómo abrirla y pegar un comando.
+  - titulo: Semáforo de datos de la Academia
+    tipo: guia
+    url: /recursos/semaforo-datos.txt
+    para_que: Para elegir la hoja con la que vas a trabajar.
+para_aprender_mas:
+  - titulo: Introducción a Apps Script (guía oficial de Google)
+    tipo: guia
+    url: https://developers.google.com/apps-script/overview?hl=es-419
+    duracion_min: 10
+    requiere_codigo: true
+---
+
+{/* Fase 5 · reto de construcción del camino común. Objetivo del programa: que todo el equipo sepa usar un repositorio a través de un asistente. */}
+
+{/* VERIFICAR en un Mac y en un Windows de la empresa, sin permisos de administrador: si git ya viene
+    instalado o si el asistente lo puede instalar sin contraseña de administrador. Si no se puede, TI tiene
+    que dejarlo instalado antes de abrir este reto. Confirmar también que la organización permite ejecutar
+    Apps Script desde una hoja propia y el texto exacto del aviso de autorización. */}
+
+<Camino id="claude">
+
+<Paso id="instalar-claude-code" titulo="Instala Claude Code">
+  Si ya lo instalaste en otro reto, salta este paso.
+
+  Abre la [[terminal]]: en Mac, presiona Comando + Espacio y escribe «Terminal»; en Windows,
+  busca «PowerShell» en el menú de inicio. Pega el comando de tu sistema y presiona Enter:
+
+  ```text
+  Mac:     curl -fsSL https://claude.ai/install.sh | bash
+  Windows: irm https://claude.ai/install.ps1 | iex
+  ```
+
+  Cuando termine, abre una ventana nueva de la terminal y escribe `claude --version`.
+
+  <Recurso titulo="Guía de la terminal para principiantes" tipo="guia" url="https://code.claude.com/docs/es/terminal-guide" />
+  <Ojo>No necesitas permisos de administrador. Si la terminal te pide una contraseña, revisa que copiaste el comando completo.</Ojo>
+  <DeberiasVer>Un número de versión seguido de «(Claude Code)».</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Camino id="google">
+
+<Paso id="g-instalar" titulo="Instala Gemini CLI">
+  Si ya lo instalaste en otro reto, salta este paso.
+
+  Abre la [[terminal]]: en Mac, presiona Comando + Espacio y escribe «Terminal»; en Windows,
+  busca «PowerShell» en el menú de inicio. Sigue la guía de la Academia: instala Node.js,
+  instala Gemini CLI, guarda el proyecto de la empresa e inicia sesión con tu cuenta de trabajo.
+
+  <Recurso titulo="Gemini CLI con tu cuenta de trabajo" tipo="guia" url="/recursos/gemini-cli-empresa.txt" />
+  <Ojo>El instalador de Node.js puede pedirte la contraseña de tu computador. Si no la tienes, el camino de Claude Code no la necesita.</Ojo>
+  <DeberiasVer>`gemini --version` muestra un número de versión en una terminal nueva.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Paso id="crear-carpeta" titulo="Crea tu carpeta de scripts y abre tu asistente ahí">
+  En tu carpeta de Documentos, crea una carpeta nueva llamada `mis-scripts`. En la terminal,
+  escribe `cd ` (con un espacio al final), arrastra la carpeta a la ventana de la terminal y
+  presiona Enter. Después escribe `claude` o `gemini`, según tu camino.
+
+  <Ojo>Abre siempre tu asistente dentro de la carpeta del proyecto. Así solo puede ver y cambiar lo que hay ahí, no el resto de tu computador.</Ojo>
+  <DeberiasVer>Tu asistente abierto en la terminal, con el nombre de la carpeta `mis-scripts` en la parte de arriba o en la primera línea.</DeberiasVer>
+</Paso>
+
+<Paso id="iniciar-repositorio" titulo="Convierte la carpeta en un repositorio">
+  Escríbele a tu asistente:
+
+  ```text
+  Antes de hacer nada, explícame en dos frases qué es un repositorio de git y qué es un commit.
+  Después convierte esta carpeta en un repositorio de git.
+  Crea un archivo README.md que diga que esta carpeta guarda mis scripts para Google Sheets.
+  Guarda todo en un primer commit con la descripción «Primer commit: README».
+  ```
+
+  Tu asistente te va a pedir permiso antes de ejecutar cada comando. Lee qué hace antes de aprobar.
+
+  <Ojo>Si no entiendes un comando, pregúntale «¿qué hace este comando y qué puede cambiar en mi computador?» antes de aprobarlo. Si te pide instalar git y aparece un pedido de contraseña de administrador, detente y avísale a Gerardo Riarte o Mauricio Pardo.</Ojo>
+  <DeberiasVer>Un archivo README.md en tu carpeta y un mensaje de tu asistente que confirma el primer [[commit]] en tu [[repositorio]].</DeberiasVer>
+</Paso>
+
+<Paso id="pedir-script" titulo="Pídele un script para una hoja tuya">
+  Piensa en algo que haces a mano en una hoja de cálculo: unificar cómo se escriben los
+  nombres, marcar filas vencidas o encontrar repetidos. Los ejemplos de tu área, arriba, te
+  pueden dar una idea. Después pide:
+
+  ```text
+  Escribe un script de Apps Script en un archivo llamado ordenar-hoja.gs.
+  Trabaja sobre la pestaña [NOMBRE DE LA PESTAÑA] y hace esto: [TU TAREA, CON LAS COLUMNAS QUE USA].
+  No borres datos: si tienes que marcar algo, usa un color o una columna nueva.
+  Explícame cada parte del script en una línea, en lenguaje simple.
+  Agrega al README cómo se usa y guarda los cambios en un commit.
+  ```
+
+  <DeberiasVer>Un archivo ordenar-hoja.gs en tu carpeta, el README con las instrucciones de uso y la explicación del [[script]] parte por parte.</DeberiasVer>
+</Paso>
+
+<Paso id="correr-en-sheets" titulo="Córrelo en una copia de tu hoja">
+  Abre tu hoja y haz una copia desde «Archivo» > «Hacer una copia». En la copia, entra a
+  «Extensiones» > «[[apps-script]]», borra lo que haya en el editor, pega el contenido de
+  ordenar-hoja.gs, guarda y toca «Ejecutar». La primera vez te va a pedir permiso para trabajar
+  con tu hoja: revisa que sea tu cuenta de trabajo y acepta.
+
+  <Ojo>Prueba siempre en una copia. Un script cambia muchos datos de una vez, y deshacerlo a mano lleva más tiempo que hacer la copia.</Ojo>
+  <DeberiasVer>La copia de tu hoja con la tarea hecha: nombres unificados, filas marcadas o repetidos señalados.</DeberiasVer>
+</Paso>
+
+<Paso id="cambiar-y-volver" titulo="Cambia algo, mira el historial y vuelve atrás">
+  Pídele a tu asistente un cambio al script, por ejemplo «además, escribe al final cuántas filas
+  cambiaste», y que lo guarde en un commit. Después pídele:
+
+  ```text
+  Muéstrame el historial de commits de este repositorio y qué cambió entre el primero y el último.
+  Luego vuelve el script a la versión anterior al último cambio, sin borrar el historial.
+  ```
+
+  <DeberiasVer>Una lista con tus commits y sus descripciones, y el script de vuelta en su versión anterior. El historial muestra también la vuelta atrás.</DeberiasVer>
+</Paso>
+
+<SiAlgoFalla>
+  - **La terminal dice que no conoce `claude` o `gemini`:** cierra la terminal, abre una nueva y vuelve a entrar a tu carpeta. Si sigue igual, repite el paso 1.
+  - **Apps Script muestra un error al ejecutar:** copia el error completo y pégaselo a tu asistente con «Esto salió al ejecutar el script en Apps Script». Pídele que corrija el archivo y vuelve a pegarlo.
+  - **El script cambió algo que no debía:** cierra la copia y haz otra desde la hoja original. Dile a tu asistente qué cambió de más y pídele que lo corrija.
+</SiAlgoFalla>
+
+<ParaIrMasAlla>
+  Pídele a tu asistente que agregue al script un menú propio en la hoja, por ejemplo «Mis
+  scripts» > «Ordenar hoja», para que puedas correrlo desde la hoja sin abrir Apps Script.
+  Guarda el cambio en un commit con una descripción clara.
+</ParaIrMasAlla>

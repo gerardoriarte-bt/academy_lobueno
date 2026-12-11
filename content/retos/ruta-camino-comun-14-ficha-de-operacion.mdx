@@ -1,0 +1,145 @@
+---
+id: ficha-de-operacion
+tipo: reto
+titulo: La ficha de operación de tu sistema
+resumen: Escribes la ficha de tu flujo o tu agente, con dueño, datos, permisos, límites, qué hacer si falla y cómo se apaga, y la revisas con tu líder.
+para_que_sirve: Que tu sistema no dependa de tu memoria. Si te vas de vacaciones o algo falla, otra persona sabe qué hace, qué toca y cómo pararlo.
+idea_clave: >-
+  Un sistema que solo entiende quien lo creó se vuelve un problema el día que falla y esa persona no
+  está. La ficha de operación deja por escrito qué hace, qué datos toca, qué permisos tiene, cómo se
+  apaga y qué hacer a mano mientras tanto. Es lo que convierte un experimento personal en algo que la
+  organización puede sostener.
+categorias: [automatizacion, asistentes]
+nivel: 2
+areas: [todas]
+recorrido: ruta
+ruta: camino-comun
+orden: 14
+duracion_min: 45
+herramientas: [workspace-studio, claude, google-docs]
+version: 1
+verificado: pendiente      # fase 9 · reto de salida · probar ambos caminos con un flujo y una tarea reales
+caminos:
+  - id: google
+    titulo: Para un flujo o un agente de Workspace Studio
+    requisitos: [Un flujo activo tuyo en Workspace Studio]
+  - id: claude
+    titulo: Para una tarea programada de Claude
+    requisitos: [Una tarea programada activa tuya en Claude]
+antes_de_empezar:
+  - Terminé "Ataca tu propio asistente"
+  - Tengo al menos un flujo o un agente activo que uso en mi trabajo
+  - Puedo mostrarle la ficha a mi líder esta semana
+entrega:
+  instruccion: Sube una captura de tu ficha de operación completa, con la nota de la revisión de tu líder.
+  tipo: imagen
+  pregunta:
+    texto: ¿Qué permiso o acceso le quitaste a tu sistema al revisarlo?
+    tipo: texto
+aplicaciones:
+  - area: marketing
+    ejemplo: La ficha del flujo que arma el resumen semanal de campañas, con qué cuentas lee y quién lo revisa si estás de vacaciones.
+  - area: pm
+    ejemplo: La ficha del agente que revisa pedidos de cambio, con qué trackers toca y cómo se pausa en un cierre de proyecto.
+  - area: comunicaciones
+    ejemplo: La ficha del flujo de alertas de prensa, con qué datos de clientes pasan por él y qué hacer si deja de avisar.
+  - area: creativos
+    ejemplo: La ficha del flujo que ordena comentarios de clientes, con qué carpetas lee y quién lo apaga si cambia el proceso.
+  - area: legal
+    ejemplo: La ficha del registro de pedidos de revisión, con qué documentos toca y qué se hace a mano si el flujo falla.
+materiales:
+  - titulo: Plantilla de la ficha de operación
+    tipo: plantilla
+    url: /recursos/plantillas/ficha-de-operacion.txt
+    para_que: La copias en el paso 2; trae todos los campos de la ficha.
+  - titulo: Semáforo de datos de la Academia
+    tipo: guia
+    url: /recursos/semaforo-datos.txt
+    para_que: Para marcar el color de cada dato que toca tu sistema.
+para_aprender_mas:
+  - titulo: Límites de uso de Workspace Studio
+    tipo: guia
+    url: https://knowledge.workspace.google.com/ai/usage-limits-workspace-studio?hl=es-419
+    duracion_min: 3
+---
+
+{/* Fase 9 · reto de salida. Criterio de la fase: tu sistema tiene dueño, permisos mínimos, plan si falla y ficha escrita. */}
+
+{/* VERIFICAR, camino de Google: el nombre en español del interruptor para desactivar un flujo en «Mis flujos».
+    Camino de Claude: cómo se pausa una tarea programada y dónde se ven los permisos de cada conector. */}
+
+<Paso id="elegir-sistema" titulo="Elige el sistema que más te costaría perder">
+  Elige el flujo o el agente que más usas. Pregúntate qué pasaría si mañana dejara de funcionar
+  y no estuvieras: ¿alguien se daría cuenta?, ¿alguien sabría hacerlo a mano?
+
+  <DeberiasVer>El sistema elegido y una frase sobre qué pasaría si falla sin que estés.</DeberiasVer>
+</Paso>
+
+<Paso id="llenar-ficha" titulo="Llena la ficha de operación">
+  Crea un documento llamado "Ficha de operación · [nombre del sistema]" con los campos de la
+  plantilla: qué hace, dueño, quién lo usa, qué datos toca y su color, qué herramientas y
+  permisos tiene, qué hace sin tu aprobación, límites de uso, cómo te enteras si falla, qué hacer
+  si falla, cómo se apaga y cuándo pasó por última vez tu set de prueba.
+
+  <Recurso titulo="Plantilla de la ficha de operación" tipo="plantilla" url="/recursos/plantillas/ficha-de-operacion.txt" />
+  <Ojo>Escribe la ficha para alguien que no conoce tu sistema. Si un campo solo lo entiendes tú, todavía no está listo.</Ojo>
+  <DeberiasVer>Una ficha con todos los campos completos. Los que no sabes responder también cuentan: son lo primero que tienes que resolver.</DeberiasVer>
+</Paso>
+
+<Paso id="recortar-permisos" titulo="Quítale lo que no necesita">
+  Revisa la lista de herramientas y permisos de la ficha, uno por uno, y pregúntate si tu
+  sistema lo necesita para su tarea. Quita lo que sobre: un conector que no usa, una carpeta
+  completa cuando solo lee una subcarpeta, un envío que podría ser un borrador. Anota en la ficha
+  qué quitaste.
+
+  <DeberiasVer>La lista de permisos más corta que al principio, y una línea en la ficha con lo que quitaste y por qué. Así trabaja con [[permisos-minimos]].</DeberiasVer>
+</Paso>
+
+<Paso id="plan-si-falla" titulo="Escribe qué se hace a mano si falla">
+  En el campo «Qué hacer si falla», escribe en 3 a 5 pasos cómo se hace la tarea sin el sistema,
+  para alguien de tu equipo. Pídele a un compañero que lo lea y te diga si podría hacerlo solo.
+
+  <DeberiasVer>Un procedimiento manual que tu compañero entiende sin preguntarte.</DeberiasVer>
+</Paso>
+
+<Camino id="google">
+
+<Paso id="g-apagar" titulo="Practica apagarlo y encenderlo">
+  En Workspace Studio, abre «Mis flujos», desactiva tu flujo y comprueba que no corre con un caso
+  de prueba. Después vuelve a activarlo. Anota en la ficha, en «Cómo se apaga», los clics exactos.
+
+  <DeberiasVer>Un caso de prueba que no se procesó mientras el flujo estaba apagado, y tu flujo activo otra vez.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Camino id="claude">
+
+<Paso id="c-apagar" titulo="Practica pausarla y reanudarla">
+  En Claude, entra a «Programadas», pausa tu tarea y comprueba que no corre en su horario.
+  Después reanúdala. Anota en la ficha, en «Cómo se apaga», los clics exactos.
+
+  <DeberiasVer>La tarea pausada sin ejecuciones en su horario, y después reanudada.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Paso id="revisar-con-lider" titulo="Revisa la ficha con tu líder">
+  Muéstrale la ficha a tu líder en 10 minutos. Pregúntale si está de acuerdo con los datos que
+  toca, con lo que hace sin aprobación y con quién lo reemplaza si no estás. Si la política de
+  uso de IA del grupo ya está publicada, revísenla juntos contra la ficha. Anota su respuesta al
+  final de la ficha.
+
+  <DeberiasVer>Una nota al final de la ficha con la fecha, lo que dijo tu líder y quién es el reemplazo cuando no estás.</DeberiasVer>
+</Paso>
+
+<SiAlgoFalla>
+  - **No sé qué permisos tiene mi sistema:** en Workspace Studio, revisa cada paso del flujo; en Claude, revisa los conectores activos y lo que dicen las instrucciones de la tarea. Lo que no aparezca ahí, no lo usa.
+  - **No sé los límites de uso:** revisa la guía de límites de Workspace Studio. En Claude, anota cuántas veces corre por semana y pregúntale a Gerardo Riarte o Mauricio Pardo por el límite de tu plan.
+  - **Mi líder no tiene tiempo para revisarla:** mándale la ficha por correo con tres preguntas concretas de sí o no. Su respuesta escrita cuenta como revisión.
+</SiAlgoFalla>
+
+<ParaIrMasAlla>
+  Guarda todas tus fichas en una carpeta compartida con tu equipo, por ejemplo «Sistemas con IA
+  del área». Cuando alguien arme un flujo nuevo, la ficha es parte de terminarlo.
+</ParaIrMasAlla>

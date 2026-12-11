@@ -4,12 +4,16 @@ tipo: reto
 titulo: Radar de tu portafolio
 resumen: Construye un agente que cada lunes lee la Vista IA de todos tus proyectos, aplica tus reglas de riesgo y te deja el radar de la semana con un borrador de mensaje para cada responsable.
 para_que_sirve: Convertir tu criterio de riesgo en reglas explícitas y revisar todo tu portafolio cada semana. Así actúas antes de que el atraso llegue al cliente, sin abrir tracker por tracker.
+idea_clave: >-
+  Revisar proyecto por proyecto no escala. Un radar aplica las mismas reglas de riesgo a todos a la
+  vez y te muestra solo lo que necesita atención. La clave son las reglas: escritas por ti, aplicadas
+  siempre igual y acompañadas de un mensaje en borrador para cada responsable.
 categorias: [automatizacion]
 nivel: 3
 areas: [pm]
 recorrido: ruta
 ruta: gestion-proyectos
-orden: 3
+orden: 6
 duracion_min: 60
 herramientas: [google-sheets, notebooklm, n8n, claude]
 version: 1
@@ -155,7 +159,7 @@ para_aprender_mas:
 
 <SiAlgoFalla>
   - **El radar no menciona un proyecto:** el link en «Mis proyectos» está mal o la pestaña no se llama exactamente «Vista IA».
-  - **Marca como vencidas tareas que ya terminaste:** el estado no dice exactamente «Hecho». Usa la lista desplegable del reto 1.
+  - **Marca como vencidas tareas que ya terminaste:** el estado no dice exactamente «Hecho». Usa la lista desplegable de «Un tracker que la IA entiende».
   - **En n8n o en Claude aparece un error de permisos al leer una hoja:** tu cuenta de Google no tiene acceso a ese tracker. Pídele acceso de lector a quien lo creó.
 </SiAlgoFalla>
 

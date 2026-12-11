@@ -20,6 +20,8 @@ const LYCHEE_IMAGE = "lycheeverse/lychee:0.24.2";
 const EXCLUIR = [
   // gemini.google.com responde con «HTTP/2 protocol error» a lychee 0.24.2 aunque la página abre bien.
   "^https://gemini\\.google\\.com",
+  // funcionpublica.gov.co abre bien (HTTP 200), pero lychee no confía en la autoridad que firmó su certificado (UnknownIssuer).
+  "^https://www\\.funcionpublica\\.gov\\.co",
 ];
 
 const soloInternos =

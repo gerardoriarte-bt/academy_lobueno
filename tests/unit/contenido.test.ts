@@ -115,6 +115,21 @@ describe("I8 · el schema del reto", () => {
     ["un <Ojo> vacío", (t) => rompe(t, "<Ojo>Un aviso corto, antes del resultado.</Ojo>", "<Ojo></Ojo>"), /<Ojo> no puede estar vacío/],
     ["un <Media> sin descripción", (t) => rompe(t, "<Ojo>", '<Media src="/media/x.mp4" />\n<Ojo>'), /<Media> necesita descripcion/],
   ];
+  const IDEA = "La IA completa con lo más común lo que no le dices. ".repeat(4).trim();
+  const conIdea = (texto: string) => rompe(VALIDO, /para_que_sirve: .*\n/, `$&idea_clave: ${texto}\n`);
+  ROTOS.push(
+    ["una idea_clave de menos de 150 caracteres", () => conIdea("Muy corta."), /idea clave tiene al menos 150 caracteres/],
+    ["una idea_clave de más de 700 caracteres", () => conIdea("x".repeat(701)), /idea clave tiene como máximo 700 caracteres/],
+  );
+
+  it("idea_clave: opcional; si está (150 a 700 caracteres) llega al reto como `ideaClave`", () => {
+    expect(validar(VALIDO).reto?.ideaClave).toBeUndefined();
+    const r = validar(conIdea(IDEA));
+    expect(r.errores).toEqual([]);
+    expect(IDEA.length).toBeGreaterThanOrEqual(150);
+    expect(r.reto?.ideaClave).toBe(IDEA);
+  });
+
   for (const [nombre, romper, esperado] of ROTOS) {
     it(`rechaza ${nombre}`, () => {
       const r = validar(romper(VALIDO));
@@ -393,14 +408,20 @@ describe("contenido real (content/)", () => {
     expect(real.errores).toEqual([]);
   });
 
-  it("D12: tronco común 1..4 y las rutas `agentes` (6), `creativa` (4) y `gestion-proyectos` (3), cada una con orden 1..N", () => {
-    const pos = (ruta?: string) => real.retos.filter((r) => r.ruta === ruta && (ruta ? r.recorrido === "ruta" : r.recorrido === "tronco-comun")).map((r) => r.orden);
-    expect(pos(undefined)).toEqual([1, 2, 3, 4]);
-    expect(pos("agentes")).toEqual([1, 2, 3, 4, 5, 6]);
-    expect(pos("creativa")).toEqual([1, 2, 3, 4]);
-    expect(pos("gestion-proyectos")).toEqual([1, 2, 3]);
-    expect(real.rutas.map((r) => r.id)).toEqual(["agentes", "creativa", "gestion-proyectos"]);
-    expect(real.retos.find((r) => r.id === "configura-claude")).toMatchObject({ recorrido: "tronco-comun", orden: 4, bloquea: false });
+  it("D12 (fases, entregas 2026-12-08 a 08e): tronco común 1..7, camino común 1..16, Analizar 1..8 y las demás ramas con un reto por fase (huecos = fases sin escribir)", () => {
+    const pos = (ruta?: string) =>
+      real.retos
+        .filter((r) => r.ruta === ruta && (ruta ? r.recorrido === "ruta" : r.recorrido === "tronco-comun"))
+        .map((r) => r.orden)
+        .sort((a, b) => a - b);
+    expect(pos(undefined)).toEqual([1, 2, 3, 4, 5, 6, 7]);
+    expect(pos("camino-comun")).toEqual(Array.from({ length: 16 }, (_, i) => i + 1));
+    expect(pos("analisis")).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(pos("agentes")).toEqual([1, 5, 6, 7, 8]);
+    expect(pos("creativa")).toEqual([3, 4, 5, 7]);
+    expect(pos("gestion-proyectos")).toEqual([1, 4, 6]);
+    expect(real.rutas.map((r) => r.id)).toEqual(["camino-comun", "creativa", "gestion-proyectos", "analisis", "agentes"]);
+    expect(real.retos.find((r) => r.id === "configura-claude")).toMatchObject({ recorrido: "tronco-comun", orden: 6, bloquea: false });
     expect(real.retos.filter((r) => r.requiereEquipo === "mac-apple").map((r) => r.id).sort()).toEqual(["conecta-claude-con-davinci", "edicion-con-claude-y-davinci"]);
   });
 
@@ -412,6 +433,10 @@ describe("contenido real (content/)", () => {
     }
   });
 
+  it("idea_clave (entrega 2026-12-08e): los 43 retos la traen", () => {
+    expect(real.retos.filter((r) => !r.ideaClave).map((r) => r.id)).toEqual([]);
+  });
+
   it("cada paso tiene id único en todo el archivo y su «Deberías ver»", () => {
     for (const r of real.retos) {
       const ids = r.pasos.map((p) => p.id);
@@ -420,12 +445,14 @@ describe("contenido real (content/)", () => {
     }
   });
 
-  it("solo se publica lo verificado: el tronco común (verificado por Ger el 2026-12-02); el resto sigue pendiente", () => {
+  it("solo se publica lo verificado: los 4 retos del tronco que Ger verificó el 2026-12-02; el resto sigue pendiente", () => {
     for (const r of real.retos) {
       if (r.verificado === "pendiente") expect(r.estado, r.id).toBe("borrador");
       else expect(r.estado, r.id).toBe("publicado");
     }
-    expect(real.retos.filter((r) => r.recorrido === "tronco-comun").every((r) => r.estado === "publicado")).toBe(true);
+    expect(real.retos.filter((r) => r.estado === "publicado").map((r) => r.id).sort()).toEqual(
+      ["configura-claude", "prompts-que-sirven", "tu-cuaderno-de-consulta", "tu-primer-asistente"],
+    );
     expect(real.retos.filter((r) => r.recorrido === "ruta").every((r) => r.verificado === "pendiente")).toBe(true);
   });
 

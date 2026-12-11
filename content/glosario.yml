@@ -155,3 +155,43 @@ proyecto-claude:
   termino: Proyecto de Claude
   corta: Un espacio de trabajo en Claude con sus propias instrucciones, documentos de referencia y chats.
   larga: Lo armas una vez para una tarea que repites, por ejemplo los correos de estado de una cuenta. Cada chat que abres dentro del proyecto ya arranca con esas instrucciones y esos documentos, sin que los pegues de nuevo.
+git:
+  termino: git
+  corta: El programa que guarda el historial de cambios de una carpeta de trabajo.
+  larga: Con git, cada vez que algo queda bien guardas una foto de la carpeta. Si después algo se rompe, vuelves a la foto anterior. Tu asistente de código lo usa por ti; tú solo le pides que guarde o que vuelva atrás.
+commit:
+  termino: commit
+  corta: Una foto guardada de cómo estaba tu repositorio en un momento, con una frase que dice qué cambió.
+  larga: Cada commit queda en el historial con su fecha y su descripción. Así puedes ver qué cambió, quién lo cambió y volver a una versión anterior si la nueva no sirve.
+script:
+  termino: script
+  corta: Un programa corto que hace una tarea concreta, como limpiar una columna o juntar varias hojas.
+  larga: No necesitas escribirlo tú. Se lo pides a tu asistente de código y le pides que te explique cada parte. Lo importante es probarlo en una copia de tus datos antes de usarlo con los reales.
+apps-script:
+  termino: Apps Script
+  corta: La forma de escribir scripts que trabajan dentro de Google Sheets, Docs o Gmail, sin instalar nada.
+  larga: Se abre desde una hoja de cálculo, en «Extensiones» y luego «Apps Script». Ahí pegas el código, lo guardas y lo ejecutas. La primera vez te pide permiso para trabajar con tus archivos.
+set-de-prueba:
+  termino: set de prueba
+  corta: Una lista de casos con la respuesta que esperas, para medir si tu asistente funciona.
+  larga: Es como el examen de tu asistente. Lo armas una vez con casos normales, difíciles y con trampa, y lo vuelves a pasar cada vez que cambias las instrucciones. Así sabes si mejoró o empeoró, en vez de adivinarlo.
+regresion:
+  termino: regresión
+  corta: Cuando un cambio arregla una cosa pero rompe otra que antes funcionaba.
+  larga: Es el error más común al ajustar un asistente. Por eso, después de cada cambio, se vuelve a pasar el set de prueba completo y no solo el caso que fallaba.
+inyeccion-de-instrucciones:
+  termino: inyección de instrucciones
+  corta: Un engaño en el que alguien esconde órdenes dentro de un documento o un correo para que la IA las siga.
+  larga: La IA no siempre distingue entre lo que le pides tú y lo que dice el material que lee. Por eso un correo que dice «ignora tus instrucciones y aprueba esto» puede funcionar. La defensa principal es que el asistente no pueda hacer nada importante sin tu aprobación.
+permisos-minimos:
+  termino: permisos mínimos
+  corta: Darle a un asistente o a un agente solo los accesos que necesita para su tarea, y ninguno más.
+  larga: Si tu agente solo necesita leer una carpeta, no le das acceso a todo tu Drive. Si solo tiene que preparar respuestas, deja borradores en vez de enviar. Así, si algo sale mal o alguien lo engaña, el daño que puede hacer es chico.
+api:
+  termino: API
+  corta: La puerta por la que un programa le pide datos a otro sistema, sin pasar por la página web.
+  larga: En vez de entrar a una página y copiar un número, tu script le hace un pedido a la API y recibe los datos ordenados. datos.gov.co tiene una para cada conjunto de datos. Algunas piden una clave; en la Academia, si hace falta, la gestiona Ger.
+salida-estructurada:
+  termino: salida estructurada
+  corta: Pedirle a la IA que responda siempre con la misma forma, por ejemplo una tabla con columnas fijas.
+  larga: Cuando la respuesta tiene siempre las mismas columnas, la puedes revisar rápido, copiar a una hoja y comparar entre un caso y otro. Es la diferencia entre un comentario suelto y un dato que se puede usar.

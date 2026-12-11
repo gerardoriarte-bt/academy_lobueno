@@ -1,0 +1,144 @@
+---
+id: tu-caso-de-negocio
+tipo: reto
+titulo: Tu caso de negocio
+resumen: Escribes en una página el caso de una iniciativa con IA para tu equipo, con el ahorro medido, los costos, los riesgos y un piloto, y lo presentas para que tu líder decida.
+para_que_sirve: Pasar de «esto me sirve a mí» a una decisión del equipo, con números que se pueden revisar y no con entusiasmo.
+idea_clave: >-
+  Una buena idea no se aprueba por entusiasmo sino por evidencia: cuánto ahorra, medido; cuánto
+  cuesta, con el mantenimiento incluido; qué puede salir mal y cómo se controla. Un piloto con una
+  métrica y un criterio decidido de antemano convierte una apuesta en una decisión que se puede
+  revisar.
+categorias: [prompts-criterio, automatizacion]
+nivel: 2
+areas: [todas]
+recorrido: ruta
+ruta: camino-comun
+orden: 16
+duracion_min: 60
+herramientas: [google-docs, gemini, claude]
+version: 1
+verificado: pendiente      # fase 10 · reto de salida · probar ambos caminos con una iniciativa real
+caminos:
+  - id: google
+    titulo: Con Gemini en Docs
+    requisitos: [Gemini en Docs con tu cuenta de trabajo]
+  - id: claude
+    titulo: Con Claude
+    requisitos: [Un plan pago de Claude con tu cuenta de trabajo]
+antes_de_empezar:
+  - Terminé "Rediseña tu semana con IA"
+  - Tengo un flujo o un agente con ahorro medido que podría servirle a más personas del equipo
+  - Mi líder puede dedicarle 15 minutos a la presentación
+entrega:
+  instruccion: Sube una captura de tu caso de negocio de una página y de la decisión de tu líder anotada al final.
+  tipo: imagen
+  pregunta:
+    texto: ¿Qué decidió tu líder y por qué?
+    tipo: texto
+aplicaciones:
+  - area: marketing
+    ejemplo: Que todo el equipo de cuentas use el flujo de resumen semanal de campañas que hoy usas solo tú.
+  - area: pm
+    ejemplo: Que todos los PM usen la misma Vista IA y el radar de portafolio, en lugar de un tracker distinto cada uno.
+  - area: comunicaciones
+    ejemplo: Que el monitoreo de prensa de todos los clientes pase por un mismo flujo con alertas.
+  - area: creativos
+    ejemplo: Que el control de calidad de marca con IA sea un paso fijo antes de mostrar piezas al cliente.
+  - area: legal
+    ejemplo: Que el registro y la clasificación de pedidos de revisión sea uno solo para todo el equipo legal.
+materiales:
+  - titulo: Plantilla del caso de negocio
+    tipo: plantilla
+    url: /recursos/plantillas/caso-de-negocio.txt
+    para_que: La copias en el paso 1; trae las secciones de la página y las preguntas del director financiero escéptico.
+  - titulo: Tu ficha de operación
+    tipo: plantilla
+    url: /recursos/plantillas/ficha-de-operacion.txt
+    para_que: Los riesgos y los controles del paso 3 salen de tu ficha.
+---
+
+{/* Fase 10 · reto de salida. Criterio de la fase: una iniciativa tuya tiene caso de negocio con ahorro medido y una decisión de tu líder. Es el último reto del camino común. */}
+
+<Paso id="elegir-iniciativa" titulo="Elige la iniciativa y quién ganaría con ella">
+  Elige un flujo o un agente tuyo que ya funciona y que podría usar más gente del equipo. Abre un
+  documento con la plantilla y escribe arriba, en dos líneas, qué problema resuelve y para
+  cuántas personas.
+
+  <Recurso titulo="Plantilla del caso de negocio" tipo="plantilla" url="/recursos/plantillas/caso-de-negocio.txt" />
+  <DeberiasVer>Un documento con la iniciativa, el problema que resuelve y cuántas personas la usarían.</DeberiasVer>
+</Paso>
+
+<Paso id="numeros-base" titulo="Pon los números que ya mediste">
+  Completa la sección de números con lo que mediste tú: horas por mes que te ahorra, cuántas
+  veces corre y su tasa de éxito. Después estima para el equipo: horas por persona por las
+  personas que la usarían. Escribe siempre de dónde sale cada número.
+
+  <Ojo>Habla en horas, no en sueldos. Si tu líder quiere llevarlo a dinero, usa el costo por hora que él tenga para el área. Los sueldos no se ponen en un documento ni se le pasan a la IA.</Ojo>
+  <DeberiasVer>La sección de números con tus horas medidas, la estimación para el equipo y la fuente de cada número.</DeberiasVer>
+</Paso>
+
+<Paso id="costos-y-riesgos" titulo="Escribe los costos y los riesgos con sus controles">
+  Anota lo que cuesta: licencias, tiempo para armarlo en cada persona, tiempo de mantenimiento al
+  mes y quién lo mantiene. Después, los tres riesgos principales con su control, tomados de tu
+  ficha de operación: por ejemplo, «puede clasificar mal un caso → todo queda en borrador y hay
+  opción DUDA».
+
+  <DeberiasVer>Una lista de costos con horas y licencias, y tres riesgos, cada uno con su control.</DeberiasVer>
+</Paso>
+
+<Paso id="piloto" titulo="Propón un piloto con una métrica y un criterio">
+  En lugar de pedir que lo use todo el equipo, propón un piloto: cuántas personas, cuántas
+  semanas, qué métrica vas a medir cada semana y qué resultado haría falta para seguir. Por
+  ejemplo: «3 personas, 4 semanas, horas ahorradas y porcentaje del set de prueba; seguimos si
+  ahorra más de 2 horas por persona por semana y el set no baja de 85 %».
+
+  <DeberiasVer>Un piloto con personas, duración, métrica y el número que decide si sigue o no.</DeberiasVer>
+</Paso>
+
+<Camino id="google">
+
+<Paso id="g-desafiar" titulo="Pídele a Gemini en Docs que lo desafíe">
+  En tu documento, abre el panel de Gemini y pide: «Actúa como el director financiero de la
+  empresa, escéptico con la IA. Lee este caso de negocio y hazme las cinco preguntas más
+  difíciles que me harías antes de aprobarlo. No lo reescribas». Responde cada pregunta dentro
+  del documento.
+
+  <DeberiasVer>Cinco preguntas difíciles sobre tu caso y tus respuestas, con algún cambio en el documento.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Camino id="claude">
+
+<Paso id="c-desafiar" titulo="Pídele a Claude que lo desafíe">
+  Copia el caso de negocio en un chat de Claude y pide: «Actúa como el director financiero de la
+  empresa, escéptico con la IA. Lee este caso de negocio y hazme las cinco preguntas más
+  difíciles que me harías antes de aprobarlo. No lo reescribas». Responde cada pregunta en tu
+  documento.
+
+  <DeberiasVer>Cinco preguntas difíciles sobre tu caso y tus respuestas, con algún cambio en el documento.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Paso id="presentar-y-decidir" titulo="Preséntalo y anota la decisión">
+  Deja el documento en una página y preséntaselo a tu líder en 15 minutos: problema, números,
+  costos y riesgos, piloto. Pídele una de tres decisiones: aprobar el piloto, ajustarlo o no
+  seguir. Anota al final la decisión, la fecha y el porqué.
+
+  <Ojo>Un «no» con razones también es un buen resultado: te dice qué hace falta medir o cambiar. Lo que no sirve es salir sin decisión.</Ojo>
+  <DeberiasVer>Tu caso de negocio de una página con la decisión de tu líder, la fecha y la razón anotadas al final.</DeberiasVer>
+</Paso>
+
+<SiAlgoFalla>
+  - **No tengo números medidos:** vuelve a tu lista de automatizaciones y a tu flujo de la fase 4. Sin al menos dos semanas de datos reales, el caso es una opinión.
+  - **El caso no entra en una página:** recorta la explicación, no los números. Si tu líder quiere más detalle, va en un anexo.
+  - **Mi líder pide un ahorro en dinero:** dale las horas y pídele el costo por hora del área. Hagan la cuenta juntos en la reunión.
+</SiAlgoFalla>
+
+<ParaIrMasAlla>
+  Si el piloto se aprueba, usa la plataforma como registro: cada semana, anota en tu caso de
+  negocio las horas medidas y el porcentaje del set de prueba. Al terminar el piloto, la decisión
+  de seguir o no sale de esos números.
+</ParaIrMasAlla>

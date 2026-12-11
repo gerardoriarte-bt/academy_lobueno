@@ -1,0 +1,39 @@
+MATRIZ DE ACUERDO · Academia IA
+Crea una hoja de Google Sheets: "Matriz de acuerdo · [nombre del revisor]".
+
+ENCABEZADOS (fila 1, uno por columna)
+
+A  Documento        (1 a 10)
+B  Pregunta         (número de tu lista)
+C  Mi respuesta     (SÍ / NO / NO APLICA)
+D  Respuesta del revisor
+E  Resultado        (fórmula)
+F  Nota
+
+Una fila por cada pregunta de cada documento. Si tu lista tiene 12 preguntas, son 120 filas.
+Consejo: escribe los números de documento y de pregunta una vez y arrástralos.
+
+RECUERDA: en tu lista, «SÍ» siempre es lo bueno (cumple) y «NO» es un problema.
+
+FÓRMULA DEL RESULTADO (E2, arrástrala hacia abajo; hoja en español)
+
+=SI(C2=D2;"coinciden";SI(Y(C2="SÍ";D2="NO");"falsa alarma";SI(Y(C2="NO";D2<>"NO");"se le escapó";"revisar")))
+
+En inglés: cambia SI por IF, Y por AND y ; por ,
+
+CUENTAS (debajo de la tabla)
+
+Coinciden:          =CONTAR.SI(E:E;"coinciden")
+Falsas alarmas:     =CONTAR.SI(E:E;"falsa alarma")
+Se le escapó:       =CONTAR.SI(E:E;"se le escapó")
+Revisar a mano:     =CONTAR.SI(E:E;"revisar")
+
+POR PREGUNTA (para saber dónde se concentran los problemas que se escapan)
+Para la pregunta 3:  =CONTAR.SI.CONJUNTO(B:B;3;E:E;"se le escapó")
+
+SEGUNDA VUELTA
+Copia la pestaña, llámala «Vuelta 2», borra la columna D y vuelve a llenarla después del ajuste.
+
+MI REGLA DE USO (dos líneas)
+Lo uso para:
+Estas preguntas las reviso yo siempre:

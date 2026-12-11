@@ -1,0 +1,145 @@
+---
+id: reporte-semanal-que-se-arma-solo
+tipo: reto
+titulo: Un reporte semanal que se arma solo
+resumen: Cada lunes, un flujo lee tu hoja de datos, escribe el resumen de la semana con las cifras que calculó la hoja y te lo deja en borrador para revisar.
+para_que_sirve: Dejar de armar el mismo reporte cada semana, sin que la IA calcule ni invente un solo número.
+idea_clave: >-
+  La IA redacta bien pero calcula mal, y sin avisar. La regla es separar los trabajos: la hoja calcula
+  con fórmulas que se pueden revisar y la IA solo cuenta lo que dicen las cifras. Así el reporte se
+  arma solo y cada número sigue siendo verificable.
+categorias: [automatizacion, documentos-analisis]
+nivel: 2
+areas: [legal, marketing, pm]
+recorrido: ruta
+ruta: analisis
+orden: 2
+duracion_min: 60
+herramientas: [workspace-studio, google-sheets, gemini, claude]
+version: 1
+verificado: pendiente      # fase 4 · rama Analizar · probar ambos caminos con una hoja real
+caminos:
+  - id: google
+    titulo: Con Workspace Studio (corre solo los lunes)
+    requisitos: [Workspace Studio con tu cuenta de trabajo]
+  - id: claude
+    titulo: Con una tarea programada de Claude
+    requisitos: [Un plan pago de Claude con tu cuenta de trabajo, Conectores de Google activos en Claude]
+antes_de_empezar:
+  - Terminé "Tu criterio de revisión, por escrito"
+  - Tengo una hoja de Google Sheets que se actualiza cada semana y de la que hoy saco un reporte a mano
+  - Sé quién lee ese reporte y qué pregunta siempre
+entrega:
+  instruccion: Sube una captura del primer reporte con las cifras marcadas como verificadas en el paso 5 y de la pestaña «Resumen» de tu hoja.
+  tipo: imagen
+  pregunta:
+    texto: ¿Cuántos minutos por semana te ahorra este reporte?
+    tipo: numero
+aplicaciones:
+  - area: marketing
+    ejemplo: El resumen semanal de una campaña para el cliente, a partir de la hoja donde cargas los resultados de cada plataforma.
+  - area: pm
+    ejemplo: El estado semanal del portafolio para dirección, a partir de la hoja con las horas y entregas de cada proyecto.
+  - area: legal
+    ejemplo: El informe semanal de pedidos de revisión, a partir de la hoja donde se registran con su fecha y su estado.
+materiales:
+  - titulo: Semáforo de datos de la Academia
+    tipo: guia
+    url: /recursos/semaforo-datos.txt
+    para_que: Para confirmar que la hoja no tiene datos en rojo antes de conectarla al flujo.
+para_aprender_mas:
+  - titulo: Colaborar con Gemini en Hojas de cálculo de Google
+    tipo: guia
+    url: https://support.google.com/docs/answer/14218565?hl=es
+    duracion_min: 5
+---
+
+{/* Fase 4 · rama Analizar. Regla central: la hoja calcula, la IA cuenta. La IA no hace cuentas en el reporte. */}
+
+{/* VERIFICAR, camino de Google: que el paso «Obtener el contenido de la hoja» le pase a «Pregúntale a Gemini»
+    la pestaña «Resumen» completa. Camino de Claude: que el conector de Drive lea una pestaña concreta de una hoja. */}
+
+<Paso id="lector-y-preguntas" titulo="Escribe para quién es el reporte y qué pregunta siempre">
+  Escribe quién lee tu reporte y las tres preguntas que te hace siempre. Por ejemplo: «¿Cómo nos
+  fue contra la semana pasada?», «¿Qué está fuera de lo normal?» y «¿Qué hay que decidir?».
+
+  <DeberiasVer>El lector del reporte y sus tres preguntas de siempre.</DeberiasVer>
+</Paso>
+
+<Paso id="pestana-resumen" titulo="Haz que la hoja calcule todo">
+  En tu hoja, crea una pestaña llamada «Resumen» con las cifras que responden esas tres
+  preguntas, calculadas con fórmulas: totales de la semana, la semana anterior, la variación y lo
+  que pasa de un umbral que tú defines. Si no sabes armar una fórmula, pídesela a Gemini en Sheets.
+
+  <Ojo>La hoja calcula y la IA cuenta. Si dejas que la IA haga las cuentas del reporte, tarde o temprano se va a equivocar en una suma y nadie lo va a notar.</Ojo>
+  <DeberiasVer>Una pestaña «Resumen» con todas las cifras del reporte ya calculadas, sin escribir ningún número a mano.</DeberiasVer>
+</Paso>
+
+<Camino id="google">
+
+<Paso id="g-flujo" titulo="Arma el flujo de los lunes en Workspace Studio">
+  Crea un flujo con el inicio «Según un programa», los lunes a las 8:00. Agrega «Obtener el
+  contenido de la hoja» con tu pestaña «Resumen». Después, «Pregúntale a Gemini» con este pedido
+  y el contenido de la hoja como [[variable]]:
+
+  ```text
+  Escribe el reporte semanal para [LECTOR] con tres partes: cómo nos fue, qué está fuera de lo normal y qué hay que decidir.
+  Usa solo las cifras de esta tabla, copiadas tal cual. No calcules nada nuevo ni redondees.
+  Si falta una cifra para responder algo, escribe [FALTA DATO].
+  Máximo 200 palabras.
+  ```
+
+  Termina con «Redactar un correo electrónico» para ti y con «Notificarme en Chat».
+
+  <DeberiasVer>Un flujo con el programa de los lunes, la lectura de la hoja, el paso de Gemini, el borrador y el aviso, sin avisos en rojo.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Camino id="claude">
+
+<Paso id="c-tarea" titulo="Crea la tarea programada de los lunes">
+  En Claude, entra a «Programadas» y crea una tarea para los lunes a las 8:00 con estas
+  instrucciones:
+
+  ```text
+  Abre mi hoja "[NOMBRE DE LA HOJA]" en Google Drive y lee solo la pestaña "Resumen".
+  Escribe el reporte semanal para [LECTOR] con tres partes: cómo nos fue, qué está fuera de lo normal y qué hay que decidir.
+  Usa solo las cifras de esa pestaña, copiadas tal cual. No calcules nada nuevo ni redondees.
+  Si falta una cifra para responder algo, escribe [FALTA DATO].
+  Déjalo como borrador en mi Gmail, para mí, con el asunto "Reporte semanal · [fecha]". No lo envíes.
+  ```
+
+  <DeberiasVer>La tarea en la lista de tareas programadas, con el horario de los lunes.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Paso id="primera-vuelta" titulo="Córrelo ahora y revisa cada cifra">
+  Prueba el flujo o corre la tarea sin esperar al lunes. Abre el borrador y, al lado, tu pestaña
+  «Resumen». Marca cada cifra del reporte: está igual en la hoja o no.
+
+  <Ojo>Revisa también lo que dice de las cifras. «Subió mucho» sobre una variación de 2 % es un error aunque el número esté bien.</Ojo>
+  <DeberiasVer>Un borrador en el que todas las cifras coinciden con tu hoja, y las frases que las interpretan tienen sentido.</DeberiasVer>
+</Paso>
+
+<Paso id="ajustar-y-dejar" titulo="Ajusta lo que falló y déjalo corriendo">
+  Si alguna cifra no coincidía, el problema casi siempre está en la hoja: una celda vacía o una
+  fórmula que tomó el rango equivocado. Arréglalo ahí. Si el texto exageró algo, agrega una
+  regla al pedido, por ejemplo «Llama "cambio importante" solo a variaciones de más de 10 %».
+  Activa el flujo o deja la tarea programada.
+
+  <DeberiasVer>Tu reporte activo para el próximo lunes, con las reglas nuevas que agregaste.</DeberiasVer>
+</Paso>
+
+<SiAlgoFalla>
+  - **El reporte trae cifras que no están en la hoja:** la IA calculó algo por su cuenta. Agrega esa cifra a la pestaña «Resumen» con una fórmula y refuerza «No calcules nada nuevo».
+  - **El flujo no lee la pestaña correcta:** pon la pestaña «Resumen» primera en la hoja y revisa que el paso apunte a esa pestaña.
+  - **El lector dice que el reporte es muy largo:** baja el máximo a 120 palabras y pide que la parte «qué hay que decidir» vaya primero.
+</SiAlgoFalla>
+
+<ParaIrMasAlla>
+  Agrega a la pestaña «Resumen» una celda que diga si los datos de la semana están completos, por
+  ejemplo contando filas. Si no lo están, pide que el reporte empiece con «Datos incompletos» en
+  vez de sacar conclusiones con la mitad de la información.
+</ParaIrMasAlla>

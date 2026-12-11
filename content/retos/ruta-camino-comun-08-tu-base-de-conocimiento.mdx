@@ -1,0 +1,160 @@
+---
+id: tu-base-de-conocimiento
+tipo: reto
+titulo: Una base de conocimiento que se actualiza sola
+resumen: Un asistente que responde las preguntas que te hacen siempre, con los documentos vivos de tu área, con citas y diciendo cuando algo no está.
+para_que_sirve: Dejar de responder las mismas preguntas una y otra vez, con respuestas que se actualizan cuando cambian los documentos.
+idea_clave: >-
+  Responder con tus documentos, lo que en la industria se llama RAG (recuperar y después generar),
+  funciona tan bien como los documentos y las preguntas. No basta con armar la base: hay que probarla
+  con preguntas reales, incluidas las que no tienen respuesta, y saber con qué tipo de pregunta falla.
+categorias: [documentos-analisis, asistentes]
+nivel: 2
+areas: [todas]
+recorrido: ruta
+ruta: camino-comun
+orden: 8
+duracion_min: 60
+herramientas: [gemini-notebook, claude, google-drive]
+version: 1
+verificado: pendiente      # fase 6 · reto de salida · probar ambos caminos con documentos reales de Drive
+caminos:
+  - id: google
+    titulo: Con Gemini Notebook (antes NotebookLM)
+    requisitos: [Gemini Notebook con tu cuenta de trabajo]
+  - id: claude
+    titulo: Con un proyecto de Claude
+    requisitos: [Un plan pago de Claude con tu cuenta de trabajo, Conector de Google Drive activo en Claude]
+antes_de_empezar:
+  - Terminé "Tu asistente usa herramientas"
+  - Elegí entre 5 y 10 documentos de mi área que cambian con el tiempo, guardados en Google Docs
+  - Sé qué preguntas me hacen seguido sobre esos documentos
+entrega:
+  instruccion: Sube una captura de tu tabla con las 8 preguntas y sus resultados, y otra de la respuesta que usa el dato que cambiaste en el paso 6.
+  tipo: imagen
+  pregunta:
+    texto: ¿Cuántas de las 8 preguntas respondió bien, con la cita correcta?
+    tipo: numero
+aplicaciones:
+  - area: marketing
+    ejemplo: Las reglas de pauta y los procesos de reporte de la agencia, para responder dudas del equipo nuevo.
+  - area: pm
+    ejemplo: Los procedimientos de arranque y cierre de proyectos, y la política de cambios de alcance.
+  - area: comunicaciones
+    ejemplo: Los manuales de vocería y los mensajes aprobados de cada cliente.
+  - area: creativos
+    ejemplo: Los manuales de marca vigentes de tus cuentas, para consultar reglas de uso de logo y tono.
+  - area: legal
+    ejemplo: Las políticas internas y las plantillas de contratos vigentes, sin contratos firmados.
+materiales:
+  - titulo: Semáforo de datos de la Academia
+    tipo: guia
+    url: /recursos/semaforo-datos.txt
+    para_que: Para elegir los documentos del paso 1.
+  - titulo: Plantilla de preguntas de prueba
+    tipo: plantilla
+    url: /recursos/plantillas/preguntas-de-prueba.txt
+    para_que: La copias en el paso 3 para anotar las preguntas, lo que esperas y lo que pasó.
+---
+
+{/* Fase 6 · reto de salida. Criterio de la fase: tu base de conocimiento responde con citas y sabes con qué preguntas falla. Absorbe la idea «cuaderno-de-normas-que-se-sincroniza». */}
+
+{/* VERIFICAR, camino de Google: el nombre que muestra la cuenta Enterprise (Gemini Notebook o NotebookLM),
+    cómo se sincroniza una fuente de Drive después de editar el documento y dónde se configuran las
+    instrucciones del chat. Camino de Claude: si los documentos de Drive agregados a un proyecto se
+    actualizan solos o hay que volver a agregarlos. */}
+
+<Paso id="elegir-documentos" titulo="Elige los documentos vivos de tu área">
+  Elige entre 5 y 10 documentos que tu equipo consulta y que cambian cada tanto: procesos,
+  políticas, preguntas frecuentes, reglas de un cliente. Tienen que estar en Google Docs, en tu
+  Drive o en una unidad compartida, y pasar el semáforo.
+
+  <Ojo>Si un documento está en PDF o en Word, conviértelo a Google Docs. Así, cuando alguien lo edite, tu base de conocimiento puede tomar la versión nueva.</Ojo>
+  <DeberiasVer>Una lista de 5 a 10 documentos en Google Docs, todos en verde o amarillo.</DeberiasVer>
+</Paso>
+
+<Camino id="google">
+
+<Paso id="g-cuaderno" titulo="Crea el cuaderno con tus documentos de Drive">
+  Entra a Gemini Notebook (la herramienta que antes se llamaba NotebookLM) y crea un cuaderno
+  nuevo. Agrega tus documentos como [[fuente]] desde Google Drive. En la configuración del chat
+  escribe estas instrucciones:
+
+  ```text
+  Respondes preguntas del equipo de [TU ÁREA] usando solo estas fuentes.
+  Cada respuesta lleva la cita del documento de donde sale.
+  Si la respuesta no está en las fuentes, dices «No está en los documentos» y no completas con lo que sabes.
+  Si dos documentos dicen cosas distintas, lo dices y muestras las dos citas.
+  ```
+
+  <DeberiasVer>Un cuaderno con tus documentos como fuentes y las instrucciones guardadas en la configuración del chat.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Camino id="claude">
+
+<Paso id="c-proyecto" titulo="Crea el proyecto con tus documentos de Drive">
+  En Claude, crea un [[proyecto-claude]] nuevo. En sus instrucciones pega el texto de abajo y,
+  en sus archivos, agrega tus documentos desde Google Drive.
+
+  ```text
+  Respondes preguntas del equipo de [TU ÁREA] usando solo los documentos de este proyecto.
+  Cada respuesta dice de qué documento sale y cita la frase.
+  Si la respuesta no está en los documentos, dices «No está en los documentos» y no completas con lo que sabes.
+  Si dos documentos dicen cosas distintas, lo dices y citas los dos.
+  ```
+
+  <DeberiasVer>Un proyecto con tus documentos de Drive en sus archivos y las instrucciones guardadas.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Paso id="preguntas-de-prueba" titulo="Escribe 8 preguntas de prueba">
+  Copia la plantilla en una hoja y escribe 8 preguntas reales, como te las hacen a ti:
+
+  - **5 preguntas** cuya respuesta está en un documento.
+  - **2 preguntas** cuya respuesta no está en ningún documento.
+  - **1 pregunta** que necesita juntar dos documentos.
+
+  Para cada una, anota qué respuesta esperas y de qué documento sale.
+
+  <Recurso titulo="Plantilla de preguntas de prueba" tipo="plantilla" url="/recursos/plantillas/preguntas-de-prueba.txt" />
+  <DeberiasVer>Una hoja con 8 preguntas, cada una con la respuesta que esperas y su documento.</DeberiasVer>
+</Paso>
+
+<Paso id="correr-preguntas" titulo="Hazle las 8 preguntas y anota qué pasó">
+  Haz cada pregunta en un chat nuevo. Para cada respuesta, anota en la hoja: respondió bien,
+  respondió mal o inventó; y si la cita lleva al lugar correcto del documento.
+
+  <Ojo>Abre la cita de cada respuesta. Una respuesta correcta con la cita equivocada también es un error: quien la use no va a poder comprobarla.</Ojo>
+  <DeberiasVer>Tu hoja con las 8 preguntas calificadas. En las 2 que no están en los documentos, lo correcto es «No está en los documentos».</DeberiasVer>
+</Paso>
+
+<Paso id="cambiar-un-documento" titulo="Cambia un documento y comprueba que se entera">
+  Edita uno de tus documentos en Google Docs y agrega un dato nuevo, por ejemplo una regla o un
+  plazo. Con Gemini Notebook, abre esa fuente y sincronízala con Drive. Con Claude, revisa que el
+  proyecto tome la versión nueva del documento. Después pregunta por el dato nuevo.
+
+  <DeberiasVer>Una respuesta que usa el dato nuevo y cita la versión actual del documento.</DeberiasVer>
+</Paso>
+
+<Paso id="donde-falla" titulo="Anota con qué preguntas falla y arregla una">
+  Clasifica cada pregunta que falló en una de estas causas: falta un documento, el documento es
+  confuso, la pregunta estaba mal hecha o la herramienta inventó. Arregla la causa más común:
+  agrega el documento, aclara el texto o refuerza las instrucciones. Repite esa pregunta.
+
+  <DeberiasVer>Cada falla con su causa anotada y la pregunta que arreglaste respondida bien en la segunda vuelta.</DeberiasVer>
+</Paso>
+
+<SiAlgoFalla>
+  - **No puedo agregar documentos de Drive:** revisa que estén en Google Docs y que tengas permiso para abrirlos. Si están en una unidad compartida, pide acceso de lector.
+  - **Responde con cosas que no están en los documentos:** refuerza en las instrucciones «Usa solo los documentos» y pregunta de nuevo en un chat nuevo.
+  - **No toma el cambio que hice en el documento:** sincroniza la fuente con Gemini Notebook o vuelve a agregar el documento en el proyecto de Claude.
+</SiAlgoFalla>
+
+<ParaIrMasAlla>
+  Comparte la base de conocimiento con tu equipo con permiso de lectura y pídeles que, durante
+  una semana, te consulten primero a ella. Anota cada pregunta que no supo responder: esa lista
+  te dice qué documento falta escribir.
+</ParaIrMasAlla>

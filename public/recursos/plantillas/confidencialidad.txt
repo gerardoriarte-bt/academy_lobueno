@@ -1,0 +1,46 @@
+CONFIDENCIALIDAD CON IA · Academia IA
+Copia esta estructura en un documento de Google Docs que quede solo en tu Drive.
+
+1. HERRAMIENTAS QUE USO
+
+| Herramienta | ¿Con qué cuenta? (trabajo / personal) | ¿La uso con información de clientes? |
+|-------------|----------------------------------------|---------------------------------------|
+Toda herramienta usada con cuenta personal para trabajo se marca en rojo.
+
+2. LO QUE GARANTIZA MI HERRAMIENTA (con la frase que lo sostiene)
+
+- ¿Mis datos se usan para entrenar modelos?
+- ¿Quién puede ver mis conversaciones?
+- ¿Qué pasa si califico una respuesta (pulgar arriba o abajo)?
+
+3. CLASIFICACIÓN DEL CASO
+
+| Tipo de dato | Ejemplo (sin copiar el dato real) | Color del semáforo |
+|--------------|-----------------------------------|--------------------|
+| Nombres de personas | | |
+| Nombre del cliente o de la contraparte | | |
+| Cifras y condiciones comerciales | | |
+| Fechas | | |
+| Lo que el cliente contó en confianza | | rojo |
+
+4. TABLA DE REEMPLAZOS (nunca se sube a ninguna herramienta)
+
+| Dato real | Etiqueta |
+|-----------|----------|
+|           | [CLIENTE] |
+|           | [CONTRAPARTE] |
+|           | [MONTO ALTO] |
+|           | mes 1 |
+
+5. REGISTRO DE USO (hoja de Google Sheets)
+
+| Fecha | Caso (código, no nombre) | Herramienta | Qué subí | ¿Versión sin datos identificables? |
+|-------|--------------------------|-------------|----------|------------------------------------|
+
+6. LA REGLA DE MI ÁREA (5 líneas)
+
+1. Se puede subir:
+2. Solo con cuenta de trabajo:
+3. Cómo se prepara un caso antes de subirlo:
+4. Nunca se sube:
+5. Si dudo:

@@ -1,0 +1,39 @@
+TABLERO DE DECISIÓN · Academia IA
+
+1. LA DECISIÓN
+   Qué se decide:
+   Quién lo decide:
+   Cada cuánto:
+
+2. FICHA DE CADA MÉTRICA (máximo tres)
+
+   Métrica 1:
+   - Cómo se calcula:
+   - De qué columnas sale:
+   - Umbral (a partir de qué valor hay que actuar):
+   - Qué se hace cuando lo cruza:
+
+   Métrica 2: (igual)
+   Métrica 3: (igual)
+
+   Visto bueno de quien decide (fecha y comentarios):
+
+3. REGLAS PARA DEJAR LOS DATOS ORDENADOS (pestaña «Tablero»)
+   - Una fila por registro (una campaña por día, un proyecto por semana, un pedido).
+   - Una columna por dato, con el encabezado en la primera fila.
+   - Sin celdas combinadas, sin filas de títulos arriba de los encabezados, sin totales en el medio.
+   - Las fechas en una sola columna y con el mismo formato.
+   - Los números sin símbolos escritos a mano (el formato de moneda o de porcentaje se pone desde el menú).
+   - Las columnas de las métricas se calculan con fórmulas en la misma pestaña.
+
+4. EL TABLERO (una sola página)
+   - Un cuadro de resultados por métrica, con su umbral marcado con color.
+   - Un gráfico de la métrica principal a lo largo del tiempo.
+   - Un filtro de fechas.
+   - Nada más. Si quieren algo más, primero se saca algo.
+
+5. PRUEBA CON QUIEN DECIDE
+   Qué miró primero:
+   Qué buscó y no encontró:
+   Qué decidió o decidiría:
+   Qué ajustaste:

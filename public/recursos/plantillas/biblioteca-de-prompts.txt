@@ -1,0 +1,30 @@
+BIBLIOTECA DE PROMPTS · Academia IA
+Copia esta estructura en un documento de Google Docs. Un bloque por tarea.
+
+Título del documento: Biblioteca de prompts · [tu nombre]
+
+----------------------------------------------------------------
+TAREA 1: [nombre corto, empieza con un verbo. Ej.: Escribir el correo de estado del viernes]
+
+Cuándo usarlo: [en qué momento de tu semana o con qué pedido]
+
+Prompt:
+Eres [ROL].
+[CONTEXTO: qué está pasando y para quién es. Lo que cambia cada vez va entre corchetes.]
+[TAREA: qué tiene que hacer, empezando con un verbo.]
+[FORMATO: largo, estructura, tono.]
+[LÍMITES: qué no debe hacer. Siempre incluye: «Si te falta un dato, déjalo entre corchetes y no lo inventes».]
+
+Qué reviso antes de usar el resultado: [cifras, nombres, fechas, tono]
+
+Tiempo sin IA: [minutos]   Tiempo con IA (incluye revisar y corregir): [minutos]
+Qué tuve que corregir: [anótalo; si se repite, pasa a los límites del prompt]
+----------------------------------------------------------------
+
+Repite el bloque hasta tener cinco tareas.
+
+TABLA DE TIEMPOS (al final del documento)
+
+| Tarea | Veces por semana | Minutos sin IA | Minutos con IA | Minutos ahorrados por semana |
+|-------|------------------|----------------|----------------|------------------------------|
+|       |                  |                |                | (sin IA − con IA) × veces    |

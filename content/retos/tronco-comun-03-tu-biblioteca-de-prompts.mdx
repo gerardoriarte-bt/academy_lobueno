@@ -1,0 +1,131 @@
+---
+id: tu-biblioteca-de-prompts
+tipo: reto
+titulo: Tu biblioteca de prompts
+resumen: Un documento con cinco prompts para tareas que repites, probados con trabajo real y con el tiempo que te ahorran medido.
+para_que_sirve: Dejar de escribir los pedidos desde cero y saber, con números, cuánto tiempo te devuelve la IA cada semana.
+idea_clave: >-
+  Lo que no se mide se sobreestima: casi todos creemos que la IA nos ahorra más tiempo del que ahorra,
+  porque no contamos lo que tardamos en revisar y corregir. Una biblioteca con tiempos medidos
+  convierte una sensación en un dato, y un prompt que funcionó una vez en una herramienta que funciona
+  siempre.
+categorias: [prompts-criterio]
+nivel: 1
+areas: [todas]
+recorrido: tronco-comun
+orden: 3
+duracion_min: 45
+herramientas: [gemini, google-docs]
+version: 1
+verificado: pendiente      # fase 1 · reto de salida · probar con la cuenta de trabajo antes de publicar
+antes_de_empezar:
+  - Terminé "Prompts que sirven" y tengo a mano mi plantilla de 5 partes
+  - Tengo material real de esta semana para probar, sin datos en rojo
+entrega:
+  instruccion: Sube una captura de tu biblioteca con los cinco prompts y la tabla de tiempos del paso 5.
+  tipo: imagen
+  pregunta:
+    texto: ¿Cuántos minutos por semana te ahorran, en total, los tres prompts que probaste?
+    tipo: numero
+aplicaciones:
+  - area: marketing
+    ejemplo: El informe semanal de una campaña para el cliente, a partir de los números de la plataforma.
+  - area: pm
+    ejemplo: El correo de estado del proyecto del viernes, a partir de tus notas sueltas.
+  - area: comunicaciones
+    ejemplo: El primer borrador de una nota de prensa con tres datos clave.
+  - area: creativos
+    ejemplo: Variaciones de un titular que respetan un límite de caracteres.
+  - area: legal
+    ejemplo: El resumen en lenguaje simple de un documento para un cliente, sin datos reales.
+materiales:
+  - titulo: Estructura de la biblioteca de prompts
+    tipo: plantilla
+    url: /recursos/plantillas/biblioteca-de-prompts.txt
+    para_que: La copias en el paso 2; ya trae el bloque de cada tarea y la tabla de tiempos.
+  - titulo: Tu plantilla de 5 partes de «Prompts que sirven»
+    tipo: plantilla
+    url: /recursos/plantillas/formula-prompt.txt
+    para_que: Es la base de cada prompt que escribes en el paso 3.
+  - titulo: Semáforo de datos de la Academia
+    tipo: guia
+    url: /recursos/semaforo-datos.txt
+    para_que: Para revisar el material real que usas en el paso 5.
+---
+
+{/* Fase 1 · reto de salida. Criterio de la fase: el ahorro de tiempo está medido, no es una sensación. */}
+
+<Paso id="elegir-tareas" titulo="Elige cinco tareas que repites">
+  Una buena tarea para tu biblioteca cumple tres condiciones: la haces al menos una vez por
+  semana o por mes, el resultado es un texto y hoy te toma más de 10 minutos. Los ejemplos de tu
+  área, arriba, te pueden dar ideas.
+
+  Escribe cada tarea en una frase que empiece con un verbo.
+
+  <DeberiasVer>Una lista de cinco tareas. Por ejemplo: «Escribir el correo de estado del proyecto del viernes».</DeberiasVer>
+</Paso>
+
+<Paso id="crear-biblioteca" titulo="Crea tu biblioteca en un documento">
+  Abre un documento nuevo en Google Docs y ponle de título "Biblioteca de prompts · [tu
+  nombre]". Copia la estructura de la plantilla: un bloque por tarea, con su nombre, cuándo
+  usarlo, el prompt, qué revisar antes de usar el resultado y los tiempos.
+
+  <Recurso titulo="Estructura de la biblioteca de prompts" tipo="plantilla" url="/recursos/plantillas/biblioteca-de-prompts.txt" />
+  <DeberiasVer>Un documento con cinco bloques, cada uno con el nombre de una de tus tareas.</DeberiasVer>
+</Paso>
+
+<Paso id="escribir-prompts" titulo="Escribe un prompt por tarea con tu fórmula">
+  Escribe el prompt de cada tarea con las cinco partes: rol, contexto, tarea, formato y límites.
+  Lo que cambia cada vez, como el nombre del proyecto o los números de la semana, va entre
+  corchetes. Lo que no cambia, como el tono, el largo y los límites, queda escrito.
+
+  Así se ve uno:
+
+  ```text
+  Eres el project manager de una agencia y escribes al cliente.
+  Te paso mis notas de la semana del proyecto [NOMBRE DEL PROYECTO]: [NOTAS].
+  Escribe el correo de estado del viernes con tres partes: avances, próximos pasos y lo que necesitamos del cliente.
+  Máximo 150 palabras, tono cordial y directo, con un asunto que diga el nombre del proyecto y la semana.
+  No prometas fechas que no estén en mis notas. Si te falta un dato, déjalo entre corchetes y no lo inventes.
+  ```
+
+  <Ojo>Si un prompt sirve solo para un caso, no es de biblioteca. Vuelve a escribirlo con corchetes hasta que sirva para la próxima vez.</Ojo>
+  <DeberiasVer>Cinco prompts con las cinco partes y los datos que cambian entre corchetes.</DeberiasVer>
+</Paso>
+
+<Paso id="medir-antes" titulo="Anota cuánto tardas hoy">
+  Elige 3 de tus 5 tareas. Para cada una, piensa en la última vez que la hiciste sin IA y anota
+  cuántos minutos te tomó, de principio a fin. Escríbelo en la tabla de tiempos, al final del
+  documento.
+
+  <DeberiasVer>Tres tareas en la tabla, cada una con sus minutos sin IA.</DeberiasVer>
+</Paso>
+
+<Paso id="probar-con-trabajo-real" titulo="Prueba tres prompts con trabajo de esta semana">
+  Para cada una de las tres tareas, abre un chat nuevo en Gemini, pega el prompt y reemplaza
+  los corchetes con tu material real. Mide los minutos desde que pegas el prompt hasta que
+  tienes un resultado que usarías. Anota también qué tuviste que corregir.
+
+  <Ojo>Cuenta el tiempo que tardas en revisar y corregir. Si no lo cuentas, el ahorro que anotes no es real.</Ojo>
+  <DeberiasVer>La tabla con tres filas completas: la tarea, los minutos sin IA, los minutos con IA y lo que corregiste.</DeberiasVer>
+</Paso>
+
+<Paso id="mejorar-el-peor" titulo="Mejora el prompt que más correcciones necesitó">
+  Mira qué corregiste a mano en la tarea que más trabajo te dio. Cada corrección se vuelve una
+  regla del prompt: si cambiaste el tono, va al formato; si borraste algo inventado, va a los
+  límites. Actualiza el prompt en tu biblioteca y pruébalo otra vez con el mismo material.
+
+  <DeberiasVer>El prompt actualizado en tu biblioteca y una segunda prueba que necesitó menos correcciones que la primera.</DeberiasVer>
+</Paso>
+
+<SiAlgoFalla>
+  - **Con IA tardé más que sin IA:** es normal la primera vez. Si en la segunda prueba sigue igual, esa tarea no es buena candidata: cámbiala por otra de tu lista.
+  - **Gemini cambia el formato cada vez:** pon en el prompt un ejemplo del formato que quieres y escribe «Usa exactamente esta estructura».
+  - **No sé qué poner entre corchetes:** pon entre corchetes todo lo que copiarías y pegarías de tu material de esa semana.
+</SiAlgoFalla>
+
+<ParaIrMasAlla>
+  Comparte tu biblioteca con tu equipo como documento con permiso para comentar y pídeles que
+  anoten qué cambiarían. El prompt que más uses es el mejor candidato para convertirse en tu
+  primera skill en «Tu primer asistente».
+</ParaIrMasAlla>

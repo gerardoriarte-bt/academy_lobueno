@@ -1,0 +1,141 @@
+---
+id: redisena-tu-semana
+tipo: reto
+titulo: Rediseña tu semana con IA
+resumen: Miras con tu asistente en qué se te fueron las horas de las últimas dos semanas, clasificas cada actividad y decides qué haces con el tiempo que liberas.
+para_que_sirve: Pasar de ahorrar minutos sueltos a cambiar cómo trabajas. La pregunta no es qué automatizas, sino en qué vas a usar el tiempo que te devuelve la IA.
+idea_clave: >-
+  El valor de la IA no está en ahorrar minutos sueltos, sino en lo que haces con el tiempo que libera.
+  Mirar tu semana completa y separar lo que se automatiza, lo que se acelera, lo que necesita a una
+  persona y lo que no debería existir es rediseñar tu rol, no solo tus tareas.
+categorias: [prompts-criterio, automatizacion]
+nivel: 2
+areas: [todas]
+recorrido: ruta
+ruta: camino-comun
+orden: 15
+duracion_min: 50
+herramientas: [gemini, claude, google-calendar, google-sheets]
+version: 1
+verificado: pendiente      # fase 10 · probar ambos caminos con un calendario real
+caminos:
+  - id: google
+    titulo: Con Gemini y Google Calendar
+    requisitos: [Apps de Workspace activadas en Gemini para tu cuenta]
+  - id: claude
+    titulo: Con Claude y su conector de Calendar
+    requisitos: [Un plan pago de Claude con tu cuenta de trabajo, Conector de Google Calendar activo en Claude]
+antes_de_empezar:
+  - Terminé "La ficha de operación de tu sistema"
+  - Tengo mi lista de automatizaciones con los ahorros medidos en las fases anteriores
+  - Mi calendario de las últimas dos semanas refleja bien mi trabajo
+entrega:
+  instruccion: Sube una captura de tu hoja con las actividades clasificadas y las horas, y de tu nota del paso 6.
+  tipo: imagen
+  pregunta:
+    texto: ¿Cuántas horas por semana liberarías con lo que clasificaste para automatizar y para que la IA te ayude?
+    tipo: numero
+aplicaciones:
+  - area: marketing
+    ejemplo: Pasar de armar reportes a pasar ese tiempo analizando qué cambiar en las campañas con el cliente.
+  - area: pm
+    ejemplo: Pasar de perseguir estados por correo a anticipar riesgos y hablar con el equipo antes de que aparezcan.
+  - area: comunicaciones
+    ejemplo: Pasar de monitorear menciones a pasar ese tiempo construyendo relación con medios clave.
+  - area: creativos
+    ejemplo: Pasar de adaptar formatos a dedicarle más tiempo a la idea y a la revisión con el cliente.
+  - area: legal
+    ejemplo: Pasar de revisar plantillas a dedicarle más tiempo a los casos que necesitan criterio y negociación.
+materiales:
+  - titulo: Tu lista de automatizaciones
+    tipo: plantilla
+    url: /recursos/plantillas/lista-de-automatizaciones.txt
+    para_que: Para sumar en el paso 2 las tareas que ya mediste.
+  - titulo: Semáforo de datos de la Academia
+    tipo: guia
+    url: /recursos/semaforo-datos.txt
+    para_que: Para revisar qué de tu calendario puedes analizar con tu asistente.
+---
+
+{/* Fase 10 · reto de construcción del camino común: estrategia. Se rediseña el rol, no solo las tareas. */}
+
+{/* VERIFICAR, camino de Google: que Gemini con la app de Calendar pueda listar y agrupar los eventos de dos
+    semanas pasadas. Camino de Claude: que el conector de Calendar devuelva eventos pasados con su duración. */}
+
+<Camino id="google">
+
+<Paso id="g-semana" titulo="Pídele a Gemini un resumen de tus dos últimas semanas">
+  Entra a gemini.google.com, escribe @ y elige Google Calendar. Pide: «Lista mis eventos de las
+  dos últimas semanas y agrúpalos por tipo: reuniones con clientes, reuniones internas, bloques
+  de trabajo y otros. Dime cuántas horas suma cada grupo».
+
+  <Ojo>Si tu calendario tiene reuniones con datos sensibles en el título o la descripción, pídele que solo use la duración y el tipo, no los detalles.</Ojo>
+  <DeberiasVer>Tus eventos agrupados por tipo, con las horas de cada grupo.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Camino id="claude">
+
+<Paso id="c-semana" titulo="Pídele a Claude un resumen de tus dos últimas semanas">
+  En Claude, revisa que Google Calendar esté activo en «Conectores». Pide: «Lista mis eventos de
+  las dos últimas semanas y agrúpalos por tipo: reuniones con clientes, reuniones internas,
+  bloques de trabajo y otros. Dime cuántas horas suma cada grupo».
+
+  <Ojo>Si tu calendario tiene reuniones con datos sensibles en el título o la descripción, pídele que solo use la duración y el tipo, no los detalles.</Ojo>
+  <DeberiasVer>Tus eventos agrupados por tipo, con las horas de cada grupo.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Paso id="inventario-semana" titulo="Arma el inventario completo de tu semana">
+  En una hoja nueva, junta tres cosas: los grupos de tu calendario, las tareas de tu lista de
+  automatizaciones y lo que haces fuera del calendario, como responder correos o revisar
+  material. Escribe entre 12 y 15 actividades, cada una con sus horas por semana.
+
+  <DeberiasVer>Una hoja con 12 a 15 actividades y sus horas por semana, que suman algo parecido a tu semana real.</DeberiasVer>
+</Paso>
+
+<Paso id="clasificar" titulo="Clasifica cada actividad">
+  Agrega una columna y ponle a cada actividad una de estas cuatro marcas:
+
+  - **AUTOMATIZAR:** la puede hacer un flujo o un agente con tu revisión.
+  - **AYUDAR:** la sigues haciendo tú, pero la IA te acelera.
+  - **HUMANO:** necesita tu relación, tu criterio o tu negociación. Se queda contigo.
+  - **ELIMINAR:** no debería existir, con o sin IA.
+
+  <Ojo>Sé honesto con ELIMINAR. Automatizar algo que no hace falta es la forma más cara de perder el tiempo.</Ojo>
+  <DeberiasVer>Cada actividad con su marca, y al menos una en ELIMINAR o una justificación de por qué no hay ninguna.</DeberiasVer>
+</Paso>
+
+<Paso id="desafiar" titulo="Pídele a tu asistente que desafíe tu clasificación">
+  Copia la tabla, sin datos en rojo, y pide: «Actúa como un consultor de procesos que me conoce
+  poco. Dime qué actividades marqué como HUMANO que podrían ser AYUDAR, cuáles marqué como
+  AUTOMATIZAR que son riesgosas y qué horas te parecen poco realistas. No cambies la tabla:
+  pregúntame». Ajusta solo lo que te convenza.
+
+  <DeberiasVer>Dos o tres observaciones de tu asistente y tu tabla con los cambios que aceptaste.</DeberiasVer>
+</Paso>
+
+<Paso id="horas-y-destino" titulo="Calcula las horas liberadas y decide dónde van">
+  Suma las horas de AUTOMATIZAR y ELIMINAR, y la mitad de las de AYUDAR. Usa los ahorros que
+  mediste en las fases anteriores cuando los tengas. Después escribe en qué vas a usar ese
+  tiempo: qué parte de tu trabajo de más valor hoy no haces porque no te alcanza.
+
+  Termina con una nota de 5 líneas para tu líder: qué cambia en tu semana y qué ganaría el
+  equipo.
+
+  <DeberiasVer>Las horas por semana que liberarías, en qué las vas a usar y tu nota de 5 líneas.</DeberiasVer>
+</Paso>
+
+<SiAlgoFalla>
+  - **El asistente no ve mis eventos pasados:** pídele una semana a la vez, con las fechas exactas. Si igual no puede, anota tus horas a mano mirando tu calendario.
+  - **Las horas no suman una semana normal:** te faltan actividades que no están en el calendario. Revisa tu correo enviado y pregúntate qué haces entre reuniones.
+  - **Todo me sale HUMANO:** separa cada actividad en partes. Una reunión con el cliente es HUMANO, pero prepararla y escribir el acta pueden ser AYUDAR.
+</SiAlgoFalla>
+
+<ParaIrMasAlla>
+  Repite este reto dentro de tres meses y compara las dos tablas. Si las horas de HUMANO no
+  subieron, el tiempo liberado se fue a más de lo mismo: vuelve a tu nota y revisa qué se
+  interpuso.
+</ParaIrMasAlla>

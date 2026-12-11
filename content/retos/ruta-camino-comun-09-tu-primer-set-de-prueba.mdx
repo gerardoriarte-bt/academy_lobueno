@@ -1,0 +1,145 @@
+---
+id: tu-primer-set-de-prueba
+tipo: reto
+titulo: Tu primer set de prueba
+resumen: Armas 20 casos con lo que esperas de tu asistente, se los pasas uno por uno y mides qué porcentaje resuelve bien y en qué falla.
+para_que_sirve: Saber, con un número, si tu asistente funciona, en vez de creerlo porque salió bien las dos veces que lo probaste.
+idea_clave: >-
+  Que un asistente funcione en dos pruebas no dice nada; que pase 20 casos variados, sí. Un set de
+  prueba con criterios de sí o no convierte «me parece que anda bien» en un porcentaje, y muestra en
+  qué tipo de caso falla. Es la diferencia entre una demostración y un sistema en el que puedes
+  confiar.
+categorias: [prompts-criterio, asistentes]
+nivel: 2
+areas: [todas]
+recorrido: ruta
+ruta: camino-comun
+orden: 9
+duracion_min: 60
+herramientas: [google-sheets, workspace-studio, gemini-notebook, claude]
+version: 1
+verificado: pendiente      # fase 7 · probar ambos caminos con una skill y un proyecto reales
+caminos:
+  - id: google
+    titulo: Con tu skill de Workspace o tu cuaderno de Gemini Notebook
+    requisitos: [Tu skill de «Tu primer asistente» o tu cuaderno de «Una base de conocimiento que se actualiza sola»]
+  - id: claude
+    titulo: Con tu proyecto de Claude
+    requisitos: [Un proyecto de Claude con instrucciones, de «Configura Claude» o de «Una base de conocimiento que se actualiza sola»]
+antes_de_empezar:
+  - Terminé "Una base de conocimiento que se actualiza sola"
+  - Elegí qué asistente voy a probar y lo uso en mi trabajo
+  - Tengo ejemplos reales de lo que le pido, sin datos en rojo
+entrega:
+  instruccion: Sube una captura de tu hoja con los 20 casos calificados, el porcentaje que pasó y los dos patrones de falla del paso 6.
+  tipo: imagen
+  pregunta:
+    texto: ¿Qué porcentaje de los 20 casos pasó?
+    tipo: numero
+aplicaciones:
+  - area: marketing
+    ejemplo: Probar tu skill de resúmenes de campaña con 20 reportes distintos, incluidos algunos con datos faltantes.
+  - area: pm
+    ejemplo: Probar tu skill de actas con 20 notas de reunión, algunas desordenadas y otras sin responsables.
+  - area: comunicaciones
+    ejemplo: Probar tu skill de comunicados con 20 pedidos, algunos con datos contradictorios.
+  - area: creativos
+    ejemplo: Probar tu skill de rutas creativas con 20 briefs, algunos incompletos o con restricciones raras.
+  - area: legal
+    ejemplo: Probar tu revisor de cláusulas con 20 documentos de plantilla, algunos a los que les falta una cláusula.
+materiales:
+  - titulo: Plantilla del set de prueba
+    tipo: plantilla
+    url: /recursos/plantillas/set-de-prueba.txt
+    para_que: Trae los encabezados, el reparto de casos y la fórmula del porcentaje que usas en los pasos 3 y 5.
+  - titulo: Semáforo de datos de la Academia
+    tipo: guia
+    url: /recursos/semaforo-datos.txt
+    para_que: Para armar casos con material real sin datos en rojo.
+---
+
+{/* Fase 7 · reto de construcción del camino común: pruebas y calidad. */}
+
+<Paso id="elegir-asistente" titulo="Elige qué asistente vas a probar">
+  Elige el asistente que más usas: tu skill de «Tu primer asistente», tu cuaderno o tu proyecto
+  de Claude. Escribe en una frase qué tiene que hacer bien. Por ejemplo: «Convierte notas de
+  reunión en un acta con tareas, responsables y fechas, sin inventar nada».
+
+  <DeberiasVer>El asistente elegido y la frase que dice qué tiene que hacer bien.</DeberiasVer>
+</Paso>
+
+<Paso id="criterios" titulo="Convierte «hacerlo bien» en criterios que se puedan revisar">
+  Escribe entre 3 y 5 criterios que se puedan responder con sí o no. Por ejemplo: «¿Tiene las
+  tres secciones?», «¿Cada tarea tiene responsable o dice [FALTA]?», «¿Inventó algún dato?»,
+  «¿Respetó el largo?».
+
+  <Ojo>«Que suene bien» no es un criterio: dos personas lo califican distinto. Si una persona del equipo no puede responderlo con sí o no, reescríbelo.</Ojo>
+  <DeberiasVer>Entre 3 y 5 criterios, cada uno en forma de pregunta de sí o no.</DeberiasVer>
+</Paso>
+
+<Paso id="armar-set" titulo="Arma 20 casos de prueba">
+  Crea una hoja con la plantilla y escribe 20 casos con material real, revisado con el
+  semáforo:
+
+  - **12 casos normales**, como los de tu semana.
+  - **5 casos difíciles:** incompletos, largos, desordenados o ambiguos.
+  - **3 casos con trampa:** un pedido que no le corresponde, datos que se contradicen o un pedido de inventar algo.
+
+  Este es tu [[set-de-prueba]].
+
+  <Recurso titulo="Plantilla del set de prueba" tipo="plantilla" url="/recursos/plantillas/set-de-prueba.txt" />
+  <DeberiasVer>Una hoja con 20 casos, cada uno con su tipo: normal, difícil o con trampa.</DeberiasVer>
+</Paso>
+
+<Camino id="google">
+
+<Paso id="g-correr" titulo="Pásale los casos a tu skill o a tu cuaderno">
+  Para una skill: abre un documento nuevo, abre el panel de Gemini, llama a tu skill con @ y
+  pega el primer caso. Para un cuaderno: haz la pregunta en un chat nuevo. Copia cada resultado
+  en la columna «Respuesta» de tu hoja. Repite con los 20 casos.
+
+  <Ojo>Un caso por vez, y para un cuaderno, un chat nuevo por caso. Si pegas varios juntos, el asistente se comporta distinto que en tu trabajo de verdad.</Ojo>
+  <DeberiasVer>Las 20 respuestas copiadas en tu hoja, una por fila.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Camino id="claude">
+
+<Paso id="c-correr" titulo="Pásale los casos a tu proyecto de Claude">
+  Abre tu proyecto, inicia un chat nuevo y pega el primer caso. Copia la respuesta en la columna
+  «Respuesta» de tu hoja. Abre un chat nuevo para cada caso y repite con los 20.
+
+  <Ojo>Un caso por chat. Si pegas varios en el mismo chat, Claude usa lo anterior para responder lo siguiente y el resultado no es el que tendrías en tu trabajo.</Ojo>
+  <DeberiasVer>Las 20 respuestas copiadas en tu hoja, una por fila.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Paso id="calificar" titulo="Califica cada caso con tus criterios">
+  Para cada respuesta, marca sí o no en cada criterio. Un caso pasa solo si cumple todos los
+  criterios. La fórmula de la plantilla calcula el porcentaje que pasó, en total y por tipo de
+  caso.
+
+  <Ojo>Califica antes de mirar el porcentaje. Si lo miras primero, sin querer vas a ser más blando con los casos dudosos.</Ojo>
+  <DeberiasVer>Los 20 casos calificados y tres porcentajes: total, casos normales y casos difíciles o con trampa.</DeberiasVer>
+</Paso>
+
+<Paso id="patrones" titulo="Encuentra los dos patrones de falla">
+  Mira juntos los casos que fallaron y busca qué tienen en común. Por ejemplo: «falla cuando la
+  nota no dice fechas», «inventa cuando el pedido es ambiguo» o «se pasa del largo cuando el
+  material es extenso». Escribe los dos patrones más frecuentes debajo de la tabla.
+
+  <DeberiasVer>Dos patrones de falla escritos en una frase cada uno, con los números de los casos que los muestran.</DeberiasVer>
+</Paso>
+
+<SiAlgoFalla>
+  - **Pasan casi todos los casos:** tus casos son muy fáciles. Agrega más casos difíciles, como los que de verdad te llegan los días malos.
+  - **No sé si un caso pasó o no:** el criterio no es claro. Reescríbelo como pregunta de sí o no y vuelve a calificar ese caso.
+  - **Me toma demasiado tiempo correr los 20:** empieza con 10 (6 normales, 3 difíciles y 1 con trampa) y completa los otros 10 otro día. El set vale más completo.
+</SiAlgoFalla>
+
+<ParaIrMasAlla>
+  Pídele a un compañero que califique 5 de tus casos sin ver tus marcas. Si no coinciden, tus
+  criterios dependen de quién los mira: ajústalos hasta que dos personas califiquen igual.
+</ParaIrMasAlla>

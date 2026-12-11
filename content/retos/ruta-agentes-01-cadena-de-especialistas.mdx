@@ -4,12 +4,17 @@ tipo: reto
 titulo: Cadena de especialistas
 resumen: Un flujo donde un especialista saca una lista de tareas y otro redacta un mensaje por cada una, pasándole a cada uno solo lo que necesita.
 para_que_sirve: Aprender a pasar el contexto justo entre pasos de IA. Es la base de cualquier sistema de agentes, y lo que más mejora la calidad y baja el costo.
+idea_clave: >-
+  Un solo asistente que hace todo se confunde; varios especialistas que hacen una cosa cada uno, en
+  cadena, se equivocan menos. La clave es el contrato de contexto: qué recibe y qué entrega cada
+  especialista. Pasarle a cada uno solo lo que necesita mejora el resultado y lo hace más fácil de
+  revisar.
 categorias: [automatizacion]
 nivel: 3
 areas: [todas]
 recorrido: ruta
 ruta: agentes
-orden: 2
+orden: 1
 duracion_min: 60
 herramientas: [workspace-studio, n8n, claude-code, gemini, claude, gpt]
 version: 1
@@ -36,7 +41,7 @@ aplicaciones:
   - area: legal
     ejemplo: De una lista de pendientes de un caso, un recordatorio a cada abogado con su plazo.
 antes_de_empezar:
-  - Terminé "Tu primer agente" (nivel 2)
+  - Terminé "Tu primer flujo con IA" (camino común)
   - Elegí mi camino y tengo acceso
   - Tengo un ejemplo real de notas o lista, sin datos en rojo
 materiales:

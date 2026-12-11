@@ -1,0 +1,126 @@
+---
+id: tu-lista-de-automatizaciones
+tipo: reto
+titulo: Tu lista de automatizaciones
+resumen: Una hoja con las tareas que vale la pena automatizar, cuántas horas al mes te ahorraría cada una y por cuál vas a empezar.
+para_que_sirve: Elegir con números qué automatizar primero, en vez de empezar por lo que se ve más interesante.
+idea_clave: >-
+  No todo lo que se puede automatizar vale la pena. La prioridad sale de comparar cuánto tiempo
+  devuelve una automatización con cuánto cuesta armarla y mantenerla, y de descartar lo que toca datos
+  sensibles o cambia demasiado cada vez. Elegir con números evita el error más común: empezar por lo
+  más vistoso en vez de lo que más ahorra.
+categorias: [automatizacion, prompts-criterio]
+nivel: 1
+areas: [todas]
+recorrido: ruta
+ruta: camino-comun
+orden: 2
+duracion_min: 50
+herramientas: [google-sheets, gemini]
+version: 1
+verificado: pendiente      # fase 3 · reto de salida · probar con la cuenta de trabajo antes de publicar
+antes_de_empezar:
+  - Terminé "Mapea un proceso antes de automatizarlo"
+  - Tengo a mano mi calendario y mi correo de las últimas dos semanas
+entrega:
+  instruccion: Sube una captura de tu hoja ordenada por puntaje y del párrafo que describe tu primera automatización.
+  tipo: imagen
+  pregunta:
+    texto: ¿Cuántas horas al mes suman las tareas que quedaron en tu lista?
+    tipo: numero
+aplicaciones:
+  - area: marketing
+    ejemplo: Bajar los números de las plataformas y armar el resumen semanal de cada campaña.
+  - area: pm
+    ejemplo: Pasar los acuerdos de cada reunión al tracker y avisar a los responsables.
+  - area: comunicaciones
+    ejemplo: Armar el resumen diario de lo que se publicó sobre un cliente.
+  - area: creativos
+    ejemplo: Exportar las piezas aprobadas en todos los formatos y subirlas a la carpeta del cliente.
+  - area: legal
+    ejemplo: Registrar cada pedido de revisión que llega por correo y avisar el plazo.
+materiales:
+  - titulo: Plantilla de la lista de automatizaciones
+    tipo: plantilla
+    url: /recursos/plantillas/lista-de-automatizaciones.txt
+    para_que: Trae los encabezados y las fórmulas que usas en los pasos 2 y 4.
+  - titulo: Semáforo de datos de la Academia
+    tipo: guia
+    url: /recursos/semaforo-datos.txt
+    para_que: Para darle a cada tarea el color de los datos que usa, en el paso 2.
+---
+
+{/* Fase 3 · reto de salida. Criterio de la fase: tienes una lista priorizada con el ahorro estimado de cada automatización. */}
+
+<Paso id="inventario" titulo="Haz la lista de tus tareas repetitivas">
+  Revisa tu calendario y tu correo enviado de las últimas dos semanas, y el mapa que hiciste en
+  el reto anterior. Anota 10 tareas que repites, cada una en una frase que empiece con un verbo.
+
+  <Ojo>Lo que se repite cada semana con el mismo asunto en tu correo enviado casi siempre es una tarea que puedes anotar.</Ojo>
+  <DeberiasVer>Una lista de 10 tareas, por ejemplo «Enviar el resumen semanal de la campaña al cliente».</DeberiasVer>
+</Paso>
+
+<Paso id="crear-hoja" titulo="Pasa la lista a una hoja con sus números">
+  Crea una hoja de Google Sheets llamada "Lista de automatizaciones" con los encabezados de la
+  plantilla. Para cada tarea anota cuántas veces al mes la haces, cuántos minutos te toma cada
+  vez, si suele tener errores, si es igual cada vez y el color del semáforo de los datos que
+  usa. La columna «Horas al mes» se calcula sola con la fórmula de la plantilla.
+
+  <Recurso titulo="Plantilla de la lista de automatizaciones" tipo="plantilla" url="/recursos/plantillas/lista-de-automatizaciones.txt" />
+  <Ojo>Si las fórmulas te dan error, revisa el idioma de tu hoja: en español se separan con punto y coma; en inglés, con coma.</Ojo>
+  <DeberiasVer>Una hoja con 10 filas y la columna «Horas al mes» calculada.</DeberiasVer>
+</Paso>
+
+<Paso id="descartar" titulo="Saca lo que no conviene automatizar">
+  Pasa al final de la hoja, con una nota del porqué, las tareas que cumplan alguna de estas
+  reglas:
+
+  - Usan datos en rojo del semáforo.
+  - Cambian mucho cada vez y necesitan tu criterio en cada paso.
+  - Te toman menos de una hora al mes.
+
+  <DeberiasVer>Tu lista sin las tareas descartadas, que quedan al final con su nota.</DeberiasVer>
+</Paso>
+
+<Paso id="puntaje" titulo="Ponle un puntaje a cada tarea">
+  En la columna «Esfuerzo», pon 1 si lo pueden hacer las herramientas que ya usas, 2 si hay que
+  conectar dos cosas y 3 si hay que conectar varias o programar. La columna «Puntaje» divide las
+  horas al mes por el esfuerzo. Ordena la hoja por puntaje, de mayor a menor.
+
+  <DeberiasVer>Tu hoja ordenada, con las tareas que más horas ahorran por menos esfuerzo arriba.</DeberiasVer>
+</Paso>
+
+<Paso id="segunda-opinion" titulo="Pídele a Gemini una segunda opinión">
+  Copia la tabla, sin datos en rojo, y pégala en Gemini con este pedido:
+
+  ```text
+  Eres un consultor que ayuda a equipos de agencia a decidir qué automatizar.
+  Te paso mi lista de tareas repetitivas con sus horas al mes, su esfuerzo y su puntaje: [PEGA TU TABLA].
+  Dime qué estimaciones te parecen poco realistas, qué riesgos ves en las tres primeras y cuáles se podrían resolver con una función que Gmail, Docs o Sheets ya traen, sin automatizar nada.
+  Responde en una tabla de tres columnas: tarea, observación y por qué.
+  No cambies mis números; si dudas de uno, pregúntame.
+  ```
+
+  <Ojo>La decisión es tuya. Si Gemini te propone otro orden, quédate con el argumento, no con la conclusión.</Ojo>
+  <DeberiasVer>Dos o tres observaciones que cambian o confirman el orden de tu lista.</DeberiasVer>
+</Paso>
+
+<Paso id="elegir-primera" titulo="Elige tu primera automatización">
+  Marca en la hoja la tarea con la que vas a empezar. Debajo de la tabla, descríbela en cuatro
+  líneas: qué la dispara, qué pasos sigue, qué resultado deja y quién lo revisa antes de que
+  salga. Con esa descripción vas a construirla en «Un flujo tuyo que corre solo».
+
+  <DeberiasVer>La tarea marcada y su descripción en cuatro líneas: disparador, pasos, resultado y quién revisa.</DeberiasVer>
+</Paso>
+
+<SiAlgoFalla>
+  - **No llego a 10 tareas:** mira tu correo enviado y tu calendario. Lo que se repite cada semana con el mismo asunto o con las mismas personas es una tarea.
+  - **Casi todas me dan el mismo puntaje:** separa mejor el esfuerzo. Pregúntate si la tarea vive en una sola herramienta o si los datos pasan por varias.
+  - **La tarea con más puntaje usa datos en rojo:** no la automatices todavía. Pasa a la siguiente y anota la primera para hablarla con tu líder.
+</SiAlgoFalla>
+
+<ParaIrMasAlla>
+  Comparte tu hoja con tu equipo y pídeles que agreguen sus tareas en filas nuevas. Si dos
+  personas tienen la misma tarea, el ahorro se suma y sube en la lista: esas son las
+  automatizaciones que más valen para el área.
+</ParaIrMasAlla>

@@ -102,6 +102,13 @@ const comunes = {
   titulo: textoNoVacio,
   resumen: textoNoVacio,
   para_que_sirve: textoNoVacio,
+  /** La teoría del reto: el concepto detrás y por qué funciona (entrega 2026-12-08e). */
+  idea_clave: z
+    .string()
+    .trim()
+    .min(150, "la idea clave tiene al menos 150 caracteres")
+    .max(700, "la idea clave tiene como máximo 700 caracteres")
+    .optional(),
   categorias: categoriasSchema,
   areas: areasSchema,
   herramientas: z.array(textoNoVacio).min(1),

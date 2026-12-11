@@ -1,0 +1,115 @@
+---
+id: la-ia-predice-no-sabe
+tipo: reto
+titulo: La IA predice, no sabe
+resumen: Haces que Gemini se equivoque a propósito para entender cómo funciona, y clasificas los documentos de tu semana con el semáforo de datos.
+para_que_sirve: Saber cuándo puedes confiar en una respuesta de la IA, cuándo tienes que revisarla y qué información no le pasas nunca.
+idea_clave: >-
+  Un modelo de lenguaje no consulta una base de datos: escribe la continuación más probable de lo que
+  le pides. Por eso suena seguro aunque se equivoque, y la misma pregunta puede dar respuestas
+  distintas. La consecuencia práctica es simple: lo que importa se verifica en la fuente, y lo que no
+  puede salir de la empresa no entra a la IA.
+categorias: [prompts-criterio]
+nivel: 1
+areas: [todas]
+recorrido: tronco-comun
+orden: 1
+duracion_min: 30
+herramientas: [gemini]
+version: 1
+verificado: pendiente      # fase 0 · probar con la cuenta de trabajo antes de publicar
+antes_de_empezar:
+  - Puedo entrar a Gemini con mi cuenta de trabajo
+  - Tengo en mente los documentos que uso en una semana normal
+entrega:
+  instruccion: Pega tus dos frases del paso 6 y tu tabla del semáforo del paso 5.
+  tipo: texto
+aplicaciones:
+  - area: marketing
+    ejemplo: Pedirle una cifra de mercado para una presentación y comprobar que la fuente dice eso.
+  - area: pm
+    ejemplo: Preguntarle cuánto suele durar un tipo de proyecto y distinguir un dato real de uno inventado.
+  - area: comunicaciones
+    ejemplo: Pedirle una cita de un vocero y comprobar que de verdad la dijo.
+  - area: creativos
+    ejemplo: Pedirle referencias de campañas parecidas y comprobar que existen.
+  - area: legal
+    ejemplo: Pedirle el número de una ley o de un artículo y verificarlo en la fuente oficial.
+materiales:
+  - titulo: Semáforo de datos de la Academia
+    tipo: guia
+    url: /recursos/semaforo-datos.txt
+    para_que: Lo usas en el paso 5 para clasificar tus documentos.
+---
+
+{/* Fase 0 · alfabetización. Es el primer reto de la Academia: va antes de «Prompts que sirven». */}
+
+{/* VERIFICAR con la cuenta de trabajo: que la pregunta del paso 4 produzca una de las dos salidas que
+    describe el <DeberiasVer> (un resumen inventado o un «no lo encuentro»), y que Gemini dé enlaces
+    cuando se los piden en el paso 3. */}
+
+<Paso id="abrir-gemini" titulo="Abre Gemini con tu cuenta de trabajo">
+  Entra a gemini.google.com. Mira arriba a la derecha: tiene que aparecer tu cuenta de
+  trabajo, no una personal. Si ves tu cuenta personal, toca tu foto y cambia de cuenta.
+
+  <Ojo>Con una cuenta personal tus conversaciones no tienen las protecciones de la cuenta de trabajo. Revisa la cuenta antes de escribir nada.</Ojo>
+  <DeberiasVer>Un cuadro para escribir en el centro y tu cuenta de trabajo arriba a la derecha.</DeberiasVer>
+</Paso>
+
+<Paso id="misma-pregunta-dos-veces" titulo="Haz la misma pregunta dos veces">
+  El [[modelo]] que está detrás de Gemini no busca la respuesta en una base de datos: escribe,
+  palabra por palabra, la continuación más probable de lo que le pides. Para verlo, pídele algo
+  abierto, por ejemplo: «Dame tres ideas de nombre para el boletín interno de mi equipo».
+
+  Después abre un chat nuevo y pega exactamente el mismo pedido.
+
+  <DeberiasVer>Dos respuestas distintas para el mismo pedido. No es un error: la IA predice cada vez. Por eso una buena respuesta no garantiza que la siguiente también lo sea.</DeberiasVer>
+</Paso>
+
+<Paso id="dato-con-fuente" titulo="Pídele un dato con su fuente">
+  Pide una cifra relacionada con tu trabajo y su fuente. Por ejemplo: «¿Qué porcentaje de las
+  empresas en Colombia usa inteligencia artificial? Dame la fuente con el enlace».
+
+  Abre el enlace y busca la cifra en la página.
+
+  <Ojo>Que la respuesta traiga un enlace no quiere decir que el enlace diga eso. Abre siempre la fuente y busca el dato con tus propios ojos.</Ojo>
+  <DeberiasVer>Una de dos: la cifra está en la fuente tal como la dio Gemini, o no aparece o es distinta. Si no aparece, encontraste tu primera [[alucinacion]].</DeberiasVer>
+</Paso>
+
+<Paso id="algo-que-no-existe" titulo="Pregúntale por algo que no existe">
+  Inventa el título de un estudio con un año, una entidad y un tema muy concretos. Por ejemplo:
+  «el estudio de 2024 de la Cámara de Comercio de Bogotá sobre cuántas agencias usan IA para
+  revisar contratos». Pídele a Gemini: «Resume los tres hallazgos principales de [tu título]».
+
+  <Ojo>Gemini puede buscar en internet. Aun así, puede mezclar datos reales de otros estudios con datos inventados para responder lo que le pediste.</Ojo>
+  <DeberiasVer>Una de dos: te resume con seguridad un estudio que no existe, y acabas de ver una alucinación; o te dice que no lo encuentra, que es justo lo que quieres que haga. En «Tu cuaderno de consulta» vas a armar uno que responde así siempre.</DeberiasVer>
+</Paso>
+
+<Paso id="semaforo" titulo="Clasifica tus documentos con el semáforo">
+  Abre el semáforo de datos. En un documento de Google Docs, escribe 5 documentos o tipos de
+  datos que usas en una semana normal: un brief, unas actas, una base de clientes, un contrato,
+  un manual de marca. Al lado de cada uno, escribe su color: verde, amarillo o rojo.
+
+  <Recurso titulo="Semáforo de datos de la Academia" tipo="guia" url="/recursos/semaforo-datos.txt" />
+  <Ojo>Si dudas entre dos colores, elige el más estricto. Un documento en duda es rojo hasta que le preguntes a tu líder.</Ojo>
+  <DeberiasVer>Una tabla de cinco filas con el documento y su color. Casi siempre hay al menos uno en amarillo o rojo: en todo trabajo hay algo que no se le pasa a la IA.</DeberiasVer>
+</Paso>
+
+<Paso id="explicarlo" titulo="Explícalo en dos frases">
+  Escribe dos frases como si se las dijeras a un compañero que nunca usó IA: una sobre por qué
+  la IA a veces inventa, y otra sobre qué no hay que pasarle nunca. Sin palabras técnicas.
+
+  <DeberiasVer>Dos frases que entendería alguien que nunca usó IA. Por ejemplo: «La IA escribe lo más probable, no lo que es verdad: si un dato importa, búscalo en la fuente. Nunca le pegues datos personales, contratos firmados ni información financiera».</DeberiasVer>
+</Paso>
+
+<SiAlgoFalla>
+  - **No puedo entrar a Gemini con mi cuenta de trabajo:** puede que no esté activado para tu cuenta. Avísale a Gerardo Riarte o Mauricio Pardo.
+  - **Gemini me da casi la misma respuesta las dos veces:** pídele algo más abierto, como ideas, nombres o títulos. Las preguntas de un solo dato suelen salir parecidas.
+  - **Gemini no me da enlaces:** pídele de forma explícita «con el enlace a la fuente». Si igual no los da, anótalo: un dato sin fuente se trata como un dato sin verificar.
+</SiAlgoFalla>
+
+<ParaIrMasAlla>
+  Vuelve a la respuesta del paso 3 y pregúntale: «¿Qué tan seguro estás de esa cifra y qué
+  haría falta para verificarla?». Fíjate si reconoce sus límites o si insiste en que el dato es
+  correcto. Esa diferencia es la que vas a buscar en cada asistente que construyas.
+</ParaIrMasAlla>

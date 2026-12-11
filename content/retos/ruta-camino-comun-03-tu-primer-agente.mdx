@@ -1,15 +1,20 @@
 ---
 id: tu-primer-agente
 tipo: reto
-titulo: Tu primer agente
-resumen: Un agente que recibe las solicitudes de tu área, revisa si están completas, las registra y le responde a quien las mandó.
-para_que_sirve: Dejar de perseguir datos que faltan y de copiar solicitudes a mano. El agente trabaja solo cada vez que llega una.
+titulo: Tu primer flujo con IA
+resumen: Un flujo que recibe las solicitudes de tu área, revisa si están completas, las registra y le responde a quien las mandó.
+para_que_sirve: Dejar de perseguir datos que faltan y de copiar solicitudes a mano. El flujo trabaja solo cada vez que llega una.
+idea_clave: >-
+  Un flujo es una receta fija: cuando pasa algo, se ejecutan siempre los mismos pasos en el mismo
+  orden. La IA entra como un paso más, el que lee y decide algo puntual, y el resto lo hacen las
+  herramientas. Esa combinación es predecible y fácil de revisar, por eso es el mejor punto de partida
+  para automatizar.
 categorias: [automatizacion]
 nivel: 2
 areas: [todas]
 recorrido: ruta
-ruta: agentes
-orden: 1
+ruta: camino-comun
+orden: 3
 duracion_min: 60
 herramientas: [workspace-studio, gemini, forms, sheets, claude]
 version: 1
@@ -22,14 +27,14 @@ caminos:
     titulo: Con Claude (revisa las solicitudes nuevas varias veces al día)
     requisitos: [Un plan pago de Claude con tu cuenta de trabajo, Conectores de Google activos en Claude]
 antes_de_empezar:
-  - Terminé el tronco común (sé crear una skill)
+  - Terminé «Tu lista de automatizaciones» y sé crear una skill
   - Elegí mi camino y tengo acceso
   - Sé qué solicitudes recibo seguido y qué datos suelen faltar
 entrega:
   instruccion: Sube una captura de tu hoja de registro con las dos solicitudes de prueba del paso 7.
   tipo: imagen
   pregunta:
-    texto: ¿Cuántos minutos por semana te ahorraría este agente?
+    texto: ¿Cuántos minutos por semana te ahorraría este flujo?
     tipo: numero
 aplicaciones:
   - area: creativos
@@ -62,6 +67,8 @@ para_aprender_mas:
     duracion_min: 3
 ---
 
+{/* Fase 4 · reto de construcción del camino común. Antes estaba en la ruta agentes (orden 1). */}
+
 {/* VERIFICAR, camino de Claude: el nombre en español de «Scheduled» en la barra lateral y que la tarea programada pueda agregar filas en Sheets y crear borradores en Gmail sin que alguien apruebe cada acción. */}
 
 {/* VERIFICAR al grabar los videos, con la interfaz de Workspace Studio en español, los
@@ -69,14 +76,14 @@ para_aprender_mas:
     «Extract», agregar una fila en Sheets, «Send an email», «Notify me in Chat», y los
     botones para probar y activar el flujo. Versión de la ayuda en inglés: answer/16765661. */}
 
-<Paso id="elegir-solicitudes" titulo="Elige qué solicitudes va a recibir tu agente">
+<Paso id="elegir-solicitudes" titulo="Elige qué solicitudes va a recibir tu flujo">
   Piensa en un pedido que te hacen seguido y que casi siempre llega incompleto. Los ejemplos
   de tu área, arriba, te pueden dar una idea.
 
   Escribe los **3 o 4 datos que toda solicitud debería traer**. Por ejemplo, para una pieza:
   objetivo, formato, fecha de entrega y referencias.
 
-  <DeberiasVer>Tu lista de 3 o 4 datos obligatorios. Esa lista es el criterio con el que tu [[agente]] va a revisar cada solicitud.</DeberiasVer>
+  <DeberiasVer>Tu lista de 3 o 4 datos obligatorios. Esa lista es el criterio con el que tu [[flujo]] va a revisar cada solicitud.</DeberiasVer>
 </Paso>
 
 <Paso id="crear-formulario" titulo="Crea el formulario de solicitudes">
@@ -84,7 +91,7 @@ para_aprender_mas:
   por cada dato de tu lista y una pregunta obligatoria más: «Tu correo».
 
   {/* MEDIA pendiente: <Media src="/media/tu-primer-agente/formulario.mp4" descripcion="Formulario de Google Forms con cuatro preguntas y la pregunta Tu correo" /> */}
-  <Ojo>Deja las preguntas de los datos como no obligatorias. Si las haces obligatorias, no vas a poder probar qué hace el agente cuando falta algo.</Ojo>
+  <Ojo>Deja las preguntas de los datos como no obligatorias. Si las haces obligatorias, no vas a poder probar qué hace el flujo cuando falta algo.</Ojo>
   <DeberiasVer>Tu formulario con una pregunta por dato y la pregunta «Tu correo». En la vista previa se puede llenar.</DeberiasVer>
 </Paso>
 
@@ -94,7 +101,7 @@ para_aprender_mas:
 
   **Fecha · Solicitante · Resumen · Estado · Faltantes**
 
-  <Ojo>Cada columna necesita un nombre distinto. Si dos se llaman igual, el agente no sabe dónde va cada dato.</Ojo>
+  <Ojo>Cada columna necesita un nombre distinto. Si dos se llaman igual, el flujo no sabe dónde va cada dato.</Ojo>
   <DeberiasVer>Una hoja vacía con los cinco encabezados en la primera fila.</DeberiasVer>
 </Paso>
 
@@ -124,26 +131,26 @@ para_aprender_mas:
 <Paso id="armar-inicio" titulo="Arma el inicio del flujo">
   Entra a studio.workspace.google.com con tu cuenta de trabajo y crea un [[flujo]] nuevo.
 
-  1. **Inicio:** elige «Cuando llega una respuesta del formulario» y selecciona tu formulario.
-  2. **Primer paso:** agrega «Preguntar a Gemini», suma tu skill "Revisor de solicitudes" y
+  1. **Inicio:** elige «Cuando el formulario reciba una respuesta» y selecciona tu formulario.
+  2. **Primer paso:** agrega «Pregúntale a Gemini», suma tu skill "Revisor de solicitudes" y
      escribe «Revisa esta solicitud:». Después inserta las respuestas del formulario: aparecen como
      botones con el nombre de cada pregunta. Cada botón es una [[variable]].
   3. **Segundo paso:** agrega «Extraer» y pídele que saque de la respuesta de Gemini cuatro
      datos: estado, faltantes, resumen y correo.
 
-  {/* MEDIA pendiente: <Media src="/media/tu-primer-agente/armar-inicio.mp4" descripcion="Workspace Studio con el inicio de formulario, el paso Preguntar a Gemini con la skill y las variables insertadas, y el paso de extraer" /> */}
+  {/* MEDIA pendiente: <Media src="/media/tu-primer-agente/armar-inicio.mp4" descripcion="Workspace Studio con el inicio de formulario, el paso Pregúntale a Gemini con la skill y las variables insertadas, y el paso de extraer" /> */}
   <DeberiasVer>Un flujo con el inicio del formulario y dos pasos debajo, sin avisos en rojo.</DeberiasVer>
 </Paso>
 
-<Paso id="agregar-acciones" titulo="Agrega lo que hace el agente">
+<Paso id="agregar-acciones" titulo="Agrega lo que hace el flujo">
   Debajo del paso de extraer, agrega tres pasos más:
 
-  1. **Agregar una fila en Sheets:** elige tu "Registro de solicitudes" y llena cada columna
+  1. **«Agrega una fila» (Hojas de cálculo):** elige tu "Registro de solicitudes" y llena cada columna
      con su variable: la fecha, el correo del solicitante, y el resumen, el estado y los
      faltantes que sacó el paso anterior.
-  2. **Enviar un correo:** para, la variable «Tu correo» del formulario. Asunto: "Recibimos tu
+  2. **«Enviar un correo electrónico»:** para, la variable «Tu correo» del formulario. Asunto: "Recibimos tu
      solicitud". Cuerpo: la variable del correo que escribió la skill.
-  3. **Avisarme en Chat:** «Nueva solicitud:» seguido del resumen y el estado.
+  3. **«Notificarme en Chat»:** «Nueva solicitud:» seguido del resumen y el estado.
 
   {/* MEDIA pendiente: <Media src="/media/tu-primer-agente/acciones.mp4" descripcion="Los tres pasos de acción configurados con sus variables" /> */}
   <Ojo>En el cuerpo del correo usa la variable del correo que sacó el paso «Extraer», no la respuesta completa de Gemini. Si no, el solicitante recibe también el ESTADO y los FALTANTES.</Ojo>
@@ -196,18 +203,18 @@ para_aprender_mas:
   la tarea programada y córrela ahora, sin esperar el horario.
 
   {/* MEDIA pendiente: <Media src="/media/tu-primer-agente/probar.mp4" descripcion="Hoja de registro con dos filas nuevas y el correo de respuesta en Gmail" /> */}
-  <Ojo>Si un paso te pide aprobación, es una regla de seguridad de la cuenta. Apruébala: hasta que no se apruebe, el agente no sigue.</Ojo>
+  <Ojo>Si un paso te pide aprobación, es una regla de seguridad de la cuenta. Apruébala: hasta que no se apruebe, el flujo no sigue.</Ojo>
   <DeberiasVer>Dos filas nuevas en tu registro, una COMPLETA y otra INCOMPLETA con el dato que falta, y dos correos: una confirmación y un pedido del dato faltante (enviados con Workspace Studio, en borradores con Claude).</DeberiasVer>
 </Paso>
 
 <SiAlgoFalla>
-  - **No aparece mi skill en «Preguntar a Gemini» (Workspace Studio):** revisa que esté activada en la sección de skills.
+  - **No aparece mi skill en «Pregúntale a Gemini» (Workspace Studio):** revisa que esté activada en la sección de skills.
   - **La hoja no recibe datos o los pone en otra columna:** revisa que la primera fila tenga los cinco encabezados, cada uno con un nombre distinto.
   - **El correo sale con todo el texto del revisor:** con Workspace Studio, el cuerpo tiene que tener solo la variable del correo que sacó «Extraer». Con Claude, agrega a las instrucciones «El borrador lleva solo el mensaje para el solicitante».
 </SiAlgoFalla>
 
 <ParaIrMasAlla>
-  Crea el mismo agente con la opción de armar un flujo con Gemini: descríbelo en una frase,
+  Crea el mismo flujo con la opción de armar un flujo con Gemini: descríbelo en una frase,
   como «Cuando alguien llene mi formulario de solicitudes, revisa si está completa con mi skill,
   regístrala en mi hoja y respóndele por correo». Revisa paso por paso lo que armó y
   compáralo con el tuyo. ¿Qué hizo distinto? ¿Qué corregirías?

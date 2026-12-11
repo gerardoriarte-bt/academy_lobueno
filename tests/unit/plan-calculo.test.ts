@@ -167,7 +167,7 @@ describe("cobertura por área (mapa §2.3)", () => {
     expect(cob(conN2).creativos.estado).toBe("cubierta");
   });
 
-  it("con el contenido REAL coincide con la tabla de docs/mapa-de-retos.md §2.3", () => {
+  it("con el contenido REAL: la ruta `analisis` (entrega 2026-12-08d) cubre a legal y a marketing", () => {
     const real = cargarContenido(path.join(process.cwd(), "content"), path.join(process.cwd(), "public"));
     const retos = real.retos.map(
       (r): RetoPlan => ({ id: r.id, slug: r.slug, titulo: r.titulo, nivel: r.nivel, areas: r.areas, recorrido: r.recorrido, ruta: r.ruta, orden: r.orden, verificado: r.verificado, porVerificar: 0 }),
@@ -176,11 +176,11 @@ describe("cobertura por área (mapa §2.3)", () => {
       coberturaPorArea({ retos, rutas: real.rutas, planeadas: real.plan.rutasPlaneadas }).map((x) => [x.area, x.estado]),
     );
     expect(c).toEqual({
-      marketing: "falta-n2",
+      marketing: "cubierta",
       pm: "cubierta",
       comunicaciones: "falta-n2",
       creativos: "falta-n2",
-      legal: "sin-ruta-propia",
+      legal: "cubierta",
     });
   });
 });

@@ -96,7 +96,7 @@ Toda página de reto tiene estas partes, en este orden:
 
 | # | Parte | De dónde sale | Para qué |
 |---|---|---|---|
-| 1 | **Qué vas a construir y cómo lo aplicas** | `resumen`, `para_que_sirve`, `aplicaciones` | La persona entiende qué gana antes de empezar. Los ejemplos de su área (según la nivelación) van primero |
+| 1 | **Qué vas a construir y cómo lo aplicas** | `resumen`, `para_que_sirve`, `idea_clave`, `aplicaciones` | La persona entiende qué gana antes de empezar. `idea_clave` se muestra en el recuadro «La idea detrás», debajo del título y antes de los pasos (150 a 700 caracteres; el concepto y por qué funciona, no los pasos; sin `[[glosario]]` por ahora). Los ejemplos de su área (según la nivelación) van primero |
 | 2 | **Antes de empezar** | `antes_de_empezar` | Requerimientos con check: accesos, reto previo, tarea o documentos elegidos |
 | 3 | **Materiales** | `materiales` | Lo que tiene que tener a mano o descargar, y para qué lo va a usar |
 | 4 | **Pasos** | `<Paso>` con `<DeberiasVer>` y, donde suele fallar, `<Ojo>` | Una acción por paso, con el aviso **antes** de que pase el error |

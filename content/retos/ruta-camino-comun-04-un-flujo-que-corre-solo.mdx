@@ -1,0 +1,179 @@
+---
+id: un-flujo-que-corre-solo
+tipo: reto
+titulo: Un flujo tuyo que corre solo
+resumen: Construyes la automatización que elegiste en tu lista, la dejas andando unos días con trabajo real y compruebas que te avisa cuando falla.
+para_que_sirve: Que una tarea de tu semana se haga sola, con un aviso cuando algo sale mal, sin tener que estar pendiente de ella.
+idea_clave: >-
+  Una automatización no está terminada cuando funciona la primera vez, sino cuando funciona sin que la
+  mires y te avisa si falla. Por eso se prueba varios días con casos reales, se provoca una falla a
+  propósito y todo lo que va a otras personas queda primero en borrador.
+categorias: [automatizacion]
+nivel: 2
+areas: [todas]
+recorrido: ruta
+ruta: camino-comun
+orden: 4
+duracion_min: 60
+herramientas: [workspace-studio, gemini, claude]
+version: 1
+verificado: pendiente      # fase 4 · reto de salida · probar ambos caminos con la cuenta de trabajo
+caminos:
+  - id: google
+    titulo: Con Workspace Studio (corre cuando pasa algo o en un horario)
+    requisitos: [Workspace Studio con tu cuenta de trabajo]
+  - id: claude
+    titulo: Con una tarea programada de Claude (corre en los horarios que elijas)
+    requisitos: [Un plan pago de Claude con tu cuenta de trabajo, Conectores de Google activos en Claude]
+antes_de_empezar:
+  - Terminé "Tu primer flujo con IA"
+  - Tengo elegida y descrita la primera tarea de mi lista de automatizaciones
+  - La tarea no usa datos en rojo del semáforo
+entrega:
+  instruccion: Sube una captura del historial de tu flujo con al menos tres ejecuciones reales y la que fallaste a propósito en el paso 5.
+  tipo: imagen
+  pregunta:
+    texto: ¿Cuántos minutos por semana te está ahorrando este flujo, medidos con los días que corrió?
+    tipo: numero
+aplicaciones:
+  - area: marketing
+    ejemplo: Cada lunes, resumir el correo con los resultados de la semana de una campaña y dejar el resumen en una hoja.
+  - area: pm
+    ejemplo: Cuando llegan las notas de una reunión, sacar las tareas y dejarlas como filas en tu tracker.
+  - area: comunicaciones
+    ejemplo: Cada mañana, resumir los correos de alertas de prensa de un cliente y avisarte en Chat.
+  - area: creativos
+    ejemplo: Cuando un cliente responde con comentarios sobre una pieza, ordenarlos en una lista de cambios.
+  - area: legal
+    ejemplo: Cuando llega un pedido de revisión con la etiqueta correcta, registrarlo con su plazo y avisarte.
+materiales:
+  - titulo: Plantilla de la lista de automatizaciones
+    tipo: plantilla
+    url: /recursos/plantillas/lista-de-automatizaciones.txt
+    para_que: Para releer la descripción de tu primera automatización en el paso 1.
+  - titulo: Semáforo de datos de la Academia
+    tipo: guia
+    url: /recursos/semaforo-datos.txt
+    para_que: Para confirmar que el flujo solo toca datos en verde o amarillo.
+para_aprender_mas:
+  - titulo: Guía de inicios y pasos en Workspace Studio
+    tipo: guia
+    url: https://support.google.com/workspace-studio/answer/16765661?hl=es
+    duracion_min: 10
+  - titulo: Qué hacer cuando un flujo falla en Workspace Studio
+    tipo: guia
+    url: https://support.google.com/workspace-studio/answer/16430806?hl=es
+    duracion_min: 5
+---
+
+{/* Fase 4 · reto de salida. Criterio de la fase: un flujo tuyo corre con trabajo real sin que lo toques y te avisa cuando falla. */}
+
+{/* VERIFICAR, camino de Google: los nombres en español de la pestaña «Actividad» y de «Mis flujos», y del punto
+    rojo de aviso en el ícono de Studio en Gmail (ayuda answer/16430806). Camino de Claude: dónde se ve el
+    historial de ejecuciones de una tarea programada. */}
+
+<Paso id="disenar-en-papel" titulo="Escribe el flujo antes de armarlo">
+  Abre tu lista de automatizaciones y relee la descripción de tu primera tarea. Pásala a este
+  esquema:
+
+  - **Inicio:** qué lo dispara. Un correo que llega, una respuesta de formulario, un archivo
+    nuevo en una carpeta, o un horario.
+  - **Pasos:** máximo cuatro, en orden.
+  - **Resultado:** qué deja al final. Una fila, un borrador, un documento o un aviso.
+  - **Revisión:** cómo te enteras de que terminó y cómo revisas lo que hizo.
+
+  <Ojo>La primera versión deja borradores o te avisa a ti. No le manda nada a otra persona hasta que la hayas visto funcionar varias veces.</Ojo>
+  <DeberiasVer>Tu flujo escrito en cuatro partes: inicio, pasos, resultado y revisión.</DeberiasVer>
+</Paso>
+
+<Camino id="google">
+
+<Paso id="g-armar" titulo="Arma el flujo en Workspace Studio">
+  Entra a studio.workspace.google.com y crea un [[flujo]] nuevo. Elige el inicio que escribiste:
+  por ejemplo, «Cuando recibo un correo electrónico», «Según un programa», «Cuando se agregue
+  un elemento a una carpeta» o «Cuando el formulario reciba una respuesta».
+
+  Después agrega tus pasos. Para la parte que piensa, usa «Pregúntale a Gemini», con tu skill si
+  la tarea la necesita. Para el resultado, usa el paso que corresponda: «Agrega una fila» en
+  Hojas de cálculo, «Redactar un correo electrónico» en Gmail o «Crea un documento». Termina
+  con «Notificarme en Chat», con un resumen de lo que hizo.
+
+  <Ojo>Usa «Redactar un correo electrónico» y no «Enviar un correo electrónico»: así el correo queda como borrador hasta que lo revises.</Ojo>
+  <DeberiasVer>Un flujo con tu inicio y tus pasos, el último «Notificarme en Chat», sin avisos en rojo.</DeberiasVer>
+</Paso>
+
+<Paso id="g-probar-activar" titulo="Pruébalo y actívalo">
+  Usa la opción de prueba del flujo con un caso real y revisa el resultado. Si está bien,
+  actívalo.
+
+  Cuando una ejecución falla, Studio te avisa con un punto rojo en el ícono de Studio dentro de
+  Gmail, con un mensaje en «Mis flujos» y con un punto rojo en la pestaña «Actividad». Ahí ves
+  qué paso falló y por qué.
+
+  <DeberiasVer>Tu flujo activado y una primera ejecución correcta en la pestaña «Actividad».</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Camino id="claude">
+
+<Paso id="c-tarea" titulo="Crea la tarea programada">
+  En Claude, entra a «Programadas» en la barra lateral y crea una tarea nueva con los horarios
+  que necesita tu tarea. Escribe las instrucciones como una lista de pasos numerados, a partir
+  de tu esquema, y termina siempre con estas dos líneas:
+
+  ```text
+  No envíes nada: deja borradores en Gmail o filas en la hoja.
+  Al final, dime qué hiciste en esta ejecución y, si algo no se pudo hacer, qué fue y por qué.
+  ```
+
+  <Ojo>Ese resumen del final es tu aviso de falla. Sin él, una ejecución que no hizo nada se ve igual que una que salió bien.</Ojo>
+  <DeberiasVer>Tu tarea en la lista de tareas programadas, con tus horarios y tus instrucciones.</DeberiasVer>
+</Paso>
+
+<Paso id="c-probar" titulo="Córrela ahora y revisa el resultado">
+  Abre la tarea y córrela ahora, sin esperar el horario. Revisa lo que dejó: los borradores, las
+  filas o el documento. Después lee el resumen del final.
+
+  <DeberiasVer>El resultado de la primera ejecución donde lo esperabas y un resumen que dice qué hizo.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Paso id="dejar-correr" titulo="Déjalo correr con trabajo real">
+  Deja que el flujo corra solo al menos tres veces con casos reales. Puede tomarte unos días.
+  Cada vez, revisa el resultado en un minuto y anota en tu lista de automatizaciones qué pasó:
+  lo usaste tal cual, lo corregiste o lo descartaste.
+
+  <DeberiasVer>Tres ejecuciones reales en el historial y tu nota de qué hiciste con cada resultado.</DeberiasVer>
+</Paso>
+
+<Paso id="forzar-falla" titulo="Provoca una falla a propósito">
+  Dale un caso que tu flujo no debería poder resolver: un correo sin el dato que necesita, un
+  formulario incompleto o un archivo vacío. Comprueba que te enteras.
+
+  Si no te enteras, agrega una regla al paso de Gemini o a las instrucciones de Claude: «Si
+  falta [DATO], no sigas y responde FALTA [DATO]», y haz que ese texto llegue en el aviso.
+
+  <DeberiasVer>Un aviso que te dice que esa ejecución no se pudo completar y por qué.</DeberiasVer>
+</Paso>
+
+<Paso id="medir-ahorro" titulo="Mide cuánto te ahorra de verdad">
+  Compara los minutos que te tomaba la tarea, según tu lista, con los minutos que te toma ahora
+  revisar lo que deja el flujo. Actualiza la fila de la tarea con el número real y marca cuál
+  es la siguiente que vas a automatizar.
+
+  <DeberiasVer>Tu lista con el ahorro real de esta tarea y la siguiente tarea marcada.</DeberiasVer>
+</Paso>
+
+<SiAlgoFalla>
+  - **El flujo no arranca cuando llega el correo:** revisa la condición del inicio. Si filtra por asunto o etiqueta, prueba con un correo que la cumpla exactamente.
+  - **La tarea de Claude corre pero no deja nada:** revisa que los conectores de Google estén activos y que las instrucciones digan el nombre exacto de la hoja o la etiqueta.
+  - **El resultado sale distinto cada vez:** fija el formato en el paso de Gemini o en las instrucciones con un ejemplo, y pídele «Usa exactamente esta estructura».
+</SiAlgoFalla>
+
+<ParaIrMasAlla>
+  Cuando el flujo lleve dos semanas sin fallas, cambia el borrador por un envío, pero solo para
+  el caso más simple. Los demás casos siguen dejando borradores. Así ganas tiempo sin perder el
+  control de lo que sale a nombre tuyo.
+</ParaIrMasAlla>

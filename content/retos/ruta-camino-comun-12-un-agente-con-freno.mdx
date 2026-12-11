@@ -1,0 +1,162 @@
+---
+id: un-agente-con-freno
+tipo: reto
+titulo: Un agente para tu trabajo, con freno
+resumen: Construyes un agente que decide qué hacer con cada caso de una tarea tuya, con opciones que tú defines, un límite, un aviso cuando duda y tu aprobación antes de que salga nada.
+para_que_sirve: Delegar tareas que necesitan una decisión en cada caso sin perder el control de lo que se hace en tu nombre.
+idea_clave: >-
+  Darle autonomía a un agente sin límites es delegar sin supervisar. Un agente seguro elige entre
+  opciones que tú definiste, tiene una salida para decir «no sé», un tope de casos por vez y deja en
+  borrador todo lo que va a otra persona. Su tasa de éxito medida te dice cuánto le puedes delegar.
+categorias: [automatizacion, asistentes]
+nivel: 2
+areas: [todas]
+recorrido: ruta
+ruta: camino-comun
+orden: 12
+duracion_min: 60
+herramientas: [workspace-studio, gemini, claude, gmail, google-sheets]
+version: 1
+verificado: pendiente      # fase 8 · reto de salida · probar ambos caminos con casos reales
+caminos:
+  - id: google
+    titulo: Con Workspace Studio y el paso «Decidir»
+    requisitos: [Workspace Studio con tu cuenta de trabajo]
+  - id: claude
+    titulo: Con una tarea programada de Claude
+    requisitos: [Un plan pago de Claude con tu cuenta de trabajo, Conectores de Google activos en Claude]
+antes_de_empezar:
+  - Terminé "Delega una investigación a un agente"
+  - Tengo en mi lista de automatizaciones una tarea en la que cada caso necesita una decisión
+  - Tengo 5 casos reales recientes de esa tarea para probar, sin datos en rojo
+entrega:
+  instruccion: Sube una captura de tu tabla con los 5 casos y la tasa de éxito, y de cómo configuraste las opciones, el límite y la duda.
+  tipo: imagen
+  pregunta:
+    texto: ¿Qué porcentaje de los casos decidió bien tu agente?
+    tipo: numero
+aplicaciones:
+  - area: marketing
+    ejemplo: Leer los correos de clientes con la etiqueta «pauta» y decidir si es un cambio de presupuesto, un pedido de reporte o una consulta, con el borrador que corresponde.
+  - area: pm
+    ejemplo: Revisar los pedidos de cambio que llegan y decidir si entran en el alcance, si hay que cotizarlos o si hay que escalarlos.
+  - area: comunicaciones
+    ejemplo: Clasificar las solicitudes de prensa en entrevista, dato o descartar, y dejar el borrador de respuesta.
+  - area: creativos
+    ejemplo: Leer los comentarios de un cliente sobre una pieza y decidir si son ajustes, cambios de alcance o aprobación.
+  - area: legal
+    ejemplo: Revisar los pedidos que llegan y decidir si es una revisión de plantilla, una consulta rápida o un caso que necesita reunión.
+materiales:
+  - titulo: Semáforo de datos de la Academia
+    tipo: guia
+    url: /recursos/semaforo-datos.txt
+    para_que: Para confirmar que los casos y las herramientas del agente no tocan datos en rojo.
+  - titulo: Tu lista de automatizaciones
+    tipo: plantilla
+    url: /recursos/plantillas/lista-de-automatizaciones.txt
+    para_que: Para elegir la tarea en el paso 1 y anotar el resultado al final.
+para_aprender_mas:
+  - titulo: Guía de inicios y pasos en Workspace Studio (incluye «Decidir»)
+    tipo: guia
+    url: https://support.google.com/workspace-studio/answer/16765661?hl=es
+    duracion_min: 10
+---
+
+{/* Fase 8 · reto de salida. Criterio de la fase: tu agente tiene tasa de éxito medida, un límite y un punto de aprobación humana. */}
+
+{/* VERIFICAR, camino de Google: cómo se configuran en español las opciones del paso «Decidir» y las ramas
+    que salen de cada opción. Camino de Claude: que la tarea programada pueda crear borradores y agregar
+    filas sin aprobación de cada acción, y que no tenga permiso para enviar. */}
+
+<Paso id="elegir-tarea-con-decisiones" titulo="Elige una tarea en la que cada caso pide una decisión">
+  Busca en tu lista de automatizaciones una tarea donde, ante cada caso que llega, decides entre
+  2 y 4 acciones posibles. Por ejemplo: responder, pedir un dato que falta, pasárselo a otra
+  persona o descartarlo. Los ejemplos de tu área, arriba, te pueden dar ideas.
+
+  <DeberiasVer>La tarea elegida y sus 2 a 4 acciones posibles, cada una en una línea.</DeberiasVer>
+</Paso>
+
+<Paso id="disenar-freno" titulo="Escribe las opciones, el límite y la duda">
+  Antes de armar nada, escribe en un documento:
+
+  - **Opciones:** tus 2 a 4 acciones, con una regla para cada una. Por ejemplo: «PEDIR DATO si
+    falta la fecha o el presupuesto».
+  - **DUDA:** una opción más para cuando no está seguro. Ante la duda, no hace nada y te avisa.
+  - **Límite:** cuántos casos procesa como máximo por ejecución.
+  - **Aprobación:** todo lo que va a otra persona queda en borrador. Nada se envía sin ti.
+
+  <Ojo>La opción DUDA es el freno más importante. Un agente sin forma de decir «no sé» siempre elige algo, aunque sea al azar.</Ojo>
+  <DeberiasVer>Un documento con tus opciones y sus reglas, la opción DUDA, el límite por ejecución y la regla de aprobación.</DeberiasVer>
+</Paso>
+
+<Camino id="google">
+
+<Paso id="g-armar" titulo="Arma el agente en Workspace Studio">
+  Crea un flujo nuevo con el inicio que corresponde, por ejemplo «Cuando recibo un correo
+  electrónico» filtrado por una etiqueta. Agrega el paso «Decidir» y escribe tus opciones con
+  sus reglas, incluida DUDA. Para cada opción, agrega lo que hace: «Redactar un correo
+  electrónico», «Agrega una fila» o «Notificarme en Chat». Para DUDA, solo «Notificarme en Chat»
+  con el caso.
+
+  <Ojo>Usa «Redactar un correo electrónico», no «Enviar». Así cada respuesta te espera en borradores.</Ojo>
+  <DeberiasVer>Un flujo con el paso «Decidir» y un camino por cada opción, más el de DUDA, sin avisos en rojo. Funciona como un [[enrutador]].</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Camino id="claude">
+
+<Paso id="c-armar" titulo="Arma el agente como tarea programada de Claude">
+  En Claude, entra a «Programadas» y crea una tarea con este esqueleto, completado con tu
+  documento:
+
+  ```text
+  Revisas [DÓNDE LLEGAN LOS CASOS, por ejemplo los correos con la etiqueta X que no tienen la etiqueta "revisado"].
+  Procesa como máximo [LÍMITE] casos por ejecución.
+  Para cada caso elige UNA opción: [OPCIÓN 1 + su regla], [OPCIÓN 2 + su regla], [OPCIÓN 3 + su regla].
+  Si no estás seguro, elige DUDA y no hagas nada con ese caso.
+  Lo que va a otra persona queda como borrador en Gmail. No envíes nada.
+  Anota cada caso en mi hoja "[NOMBRE]" con: fecha, caso, opción elegida y por qué.
+  Al final, dime cuántos casos procesaste, cuántos quedaron en DUDA y si algo no se pudo hacer.
+  ```
+
+  <DeberiasVer>Tu tarea programada con el esqueleto completo, en la lista de tareas programadas.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Paso id="cinco-casos" titulo="Pruébalo con cinco casos reales">
+  Pasa por tu agente 5 casos reales recientes, de los que ya sabes qué decisión era la correcta.
+  Incluye al menos uno dudoso. En una hoja, anota para cada caso: qué decidió, qué hubieras
+  decidido tú, si el borrador sirve y si el freno funcionó.
+
+  <DeberiasVer>Una tabla con los 5 casos. El caso dudoso tiene que terminar en DUDA, no en una de tus opciones.</DeberiasVer>
+</Paso>
+
+<Paso id="tasa-de-exito" titulo="Calcula la tasa de éxito y ajusta una cosa">
+  Divide los casos en que decidió bien por 5. Si falló alguno, mira por qué y cambia una sola
+  regla, como aprendiste en «Ningún cambio sin pasar la prueba». Vuelve a pasar los 5 casos.
+
+  <Ojo>Si no llega a 4 de 5, no lo actives todavía. Revisa si las reglas de tus opciones se pisan entre sí: es la causa más común.</Ojo>
+  <DeberiasVer>La tasa de éxito antes y después del ajuste, y la regla que cambiaste.</DeberiasVer>
+</Paso>
+
+<Paso id="activar-con-freno" titulo="Actívalo y anótalo en tu lista">
+  Activa el flujo o deja programada la tarea. En tu lista de automatizaciones, anota en la fila
+  de esta tarea: que es un agente, su tasa de éxito, su límite por ejecución y dónde está tu
+  aprobación.
+
+  <DeberiasVer>Tu agente activo y la fila de tu lista con tasa de éxito, límite y punto de aprobación.</DeberiasVer>
+</Paso>
+
+<SiAlgoFalla>
+  - **Nunca elige DUDA, aunque el caso sea confuso:** escribe en la regla de DUDA ejemplos concretos de cuándo usarla, como «si el correo pide dos cosas distintas».
+  - **Elige bien pero el borrador no sirve:** la decisión y el borrador son dos trabajos distintos. Agrega a cada opción una línea sobre cómo tiene que ser el borrador, o usa tu skill.
+  - **Procesa el mismo caso dos veces:** márcalo al terminar, por ejemplo con una etiqueta «revisado», y pídele que ignore los casos que ya la tienen.
+</SiAlgoFalla>
+
+<ParaIrMasAlla>
+  Después de dos semanas, revisa los casos que terminaron en DUDA. Si muchos se parecen, ahí hay
+  una opción nueva que tu agente necesita. Agrégala con su regla y vuelve a pasar tus casos de
+  prueba antes de dejarla activa.
+</ParaIrMasAlla>

@@ -35,6 +35,21 @@ test("I4 · el reto 2 bloqueado no se abre por URL ni por API (403) y la página
   await expect(page.getByText("Se abre al terminar").first()).toBeVisible();
 });
 
+test("idea_clave · «La idea detrás» aparece antes de los pasos solo en el reto que tiene el campo", async ({ page, context }) => {
+  const email = await nuevoParticipante(context);
+  await page.goto(`/reto/${R1}`);
+  const idea = page.getByRole("region", { name: "La idea detrás" });
+  await expect(idea).toBeVisible();
+  await expect(idea).toContainText("La IA no adivina lo que no le dices");
+  await sinViolaciones(page);
+
+  // R2 (sin idea_clave) abierto: el recuadro no aparece, pero la página del reto sí se ve con sus pasos.
+  await sembrarAvance(email, { pasos: { [R1]: pasosDe(R1) }, entregas: [R1] });
+  await page.goto(`/reto/${R2}`);
+  await expect(page.getByRole("button", { name: /Paso 1 de/ })).toBeVisible();
+  await expect(page.getByRole("region", { name: "La idea detrás" })).toHaveCount(0);
+});
+
 test("la demo de punta a punta: reto 1 → marcar pasos → enviar → reto 2 abierto → Ger lo ve en Personas", async ({
   page,
   browser,

@@ -1,0 +1,36 @@
+LISTA DE AUTOMATIZACIONES · Academia IA
+Crea una hoja de Google Sheets llamada "Lista de automatizaciones" con estos encabezados en la fila 1,
+uno por columna (de la A a la I):
+
+A Tarea
+B Veces al mes
+C Minutos cada vez
+D Horas al mes
+E Errores o retrabajo        (bajo / medio / alto)
+F Qué tan igual es cada vez  (siempre igual / casi igual / cambia mucho)
+G Color del semáforo         (verde / amarillo / rojo)
+H Esfuerzo                   (1 = lo hacen las herramientas que ya usas; 2 = hay que conectar dos cosas; 3 = hay que conectar varias o programar)
+I Puntaje
+
+FÓRMULAS (escríbelas en la fila 2 y arrástralas hacia abajo)
+
+D2:  =B2*C2/60
+I2:  =SI(G2="rojo";0;D2/H2)
+
+Si tu hoja está en inglés, usa IF en lugar de SI y coma en lugar de punto y coma:
+I2:  =IF(G2="rojo",0,D2/H2)
+
+REGLAS PARA DESCARTAR (antes de ordenar)
+
+- Color rojo → fuera de la lista automática. Anótala para hablarla con tu líder.
+- Cambia mucho cada vez y necesita criterio → la IA te ayuda, pero no se automatiza entera.
+- Menos de 1 hora al mes → todavía no vale el esfuerzo.
+
+Después ordena la hoja por la columna I, de mayor a menor.
+
+TU PRIMERA AUTOMATIZACIÓN (escríbela debajo de la tabla)
+
+Qué la dispara: [un correo, un formulario, un horario, un archivo nuevo]
+Qué pasos sigue: [máximo 4]
+Qué resultado deja: [una fila, un borrador, un aviso, un documento]
+Quién lo revisa antes de que salga: [tu nombre]

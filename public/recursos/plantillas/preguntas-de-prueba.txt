@@ -1,0 +1,21 @@
+PREGUNTAS DE PRUEBA · Academia IA
+Crea una hoja de Google Sheets con estos encabezados en la fila 1, uno por columna:
+
+A  #
+B  Pregunta (como te la hacen a ti)
+C  Tipo                     (está en un documento / no está / junta dos documentos)
+D  Respuesta que esperas
+E  Documento de donde sale
+F  Resultado                (bien / mal / inventó)
+G  ¿La cita lleva al lugar correcto?  (sí / no / sin cita)
+H  Causa si falló           (falta documento / documento confuso / pregunta mal hecha / inventó)
+I  Qué cambiaste
+
+REPARTO DE LAS 8 PREGUNTAS
+- 5 cuya respuesta está en un documento.
+- 2 cuya respuesta no está en ningún documento. Lo correcto es «No está en los documentos».
+- 1 que necesita juntar dos documentos.
+
+CUENTA FINAL (debajo de la tabla)
+Preguntas bien, con la cita correcta:   =CONTAR.SI.CONJUNTO(F2:F9;"bien";G2:G9;"sí")
+(Si tu hoja está en inglés: =COUNTIFS(F2:F9,"bien",G2:G9,"sí"))
