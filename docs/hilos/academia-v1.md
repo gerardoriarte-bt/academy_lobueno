@@ -1,40 +1,41 @@
 # Hilo: academia-v1
-actualizado: 2026-12-02
+actualizado: 2026-12-14
 
 ## Dónde quedó
-- **Demo en línea: https://academy.lobueno.co** (actualizada 2026-12-02, commit `4b4232c`). Demo mínima en
-  AWS (`infra/aws/minimo/`): una EC2 t4g.small en us-east-2 (app demo + Postgres + MinIO + Caddy) detrás de
-  CloudFront con certificado de ACM en us-east-1 (CNAMEs en GoDaddy). **Demo pública** (`--publica`, sin
-  contraseña): Acceso de solo lectura, sin subida de archivos, `noindex`. Login con botones «Superadmin
-  (demo)» y 8 participantes ficticios. ~20 USD/mes encendida, ~7,5 apagada (`apagar.sh` / `encender.sh`).
-  Actualizar: `infra/aws/minimo/desplegar.sh --superadmin <correo> --si` (conserva dominio y modo público).
-- **Producción preparada, sin desplegar** (`infra/aws/academia.yaml`): ECS Fargate + ALB + RDS + S3,
-  ~60 USD/mes. Guías: `docs/deploy-aws.md` y `docs/configurar-google-oauth.md` (para TI).
-- **Plataforma** (rama `claude/feature/academia-ia-v1`): acceso y roles, retos con caminos y rutas,
-  progreso, entregas con captura y revisión, «Me trabé», evaluación inicial v3 con reporte, Personas,
-  Admin · Retos (con «Qué verificar» por reto), Admin · Plan (matriz ruta × nivel, huecos, cobertura por área,
-  checklist), inicio con mapa animado «Tres pasos, a tu ritmo», enlace a Admin para el superadmin, sistema de
-  diseño Lo Bueno. Última verificación: 578 tests, e2e 5 + 80.
-- **Contenido:** 17 retos. **Tronco común 1–4 verificado por Ger (2026-12-02)**: publicado. Los 13 retos de
-  rutas siguen pendientes. Migración Gems → skills de Workspace / NotebookLM aplicada (entrega 02c).
-  Organización por nivel y área: `docs/mapa-de-retos.md`; ideas y huecos: `content/plan.yml`.
-  Videos de los retos 1 y 3 sin grabar (quedan como «MEDIA pendiente» en el MDX).
+- **PRODUCCIÓN en https://academy.lobueno.co desde 2026-12-14** (commit `b10b00c`, imagen `prod-b10b00c`).
+  Es la misma EC2 t4g.small de la demo mínima (`infra/aws/minimo/`, ~20 USD/mes) pasada a
+  `--modo produccion`: login **solo con Google Workspace** (cliente OAuth del proyecto `academy-lobueno`,
+  secreto en Secrets Manager `SecretoGoogle`), sin login de pruebas, sin datos ficticios (se borraron).
+  Allowlist con un solo superadmin (Ger). La demo ya no existe.
+- **Respaldos:** copia de Postgres cada hora (`respaldo.sh` + timer systemd) al bucket privado
+  `academia-minimo-bucketrespaldos-…` (versionado, 35 días) + snapshot diario del disco (7 días). Primera
+  copia verificada en S3. Restaurar: cabecera de `infra/aws/minimo/respaldo.sh`. Guía: `docs/deploy-aws.md`,
+  «Producción mínima». Actualizar: `infra/aws/minimo/desplegar.sh --superadmin <correo> --si` (conserva el modo).
+- **Contenido:** 43 retos (entregas 08–08e: tronco común 1–7, camino común 1–16, Analizar 1–8, agentes,
+  creativa y proyectos), todos con `idea_clave`. Publicados por MDX: 4 del tronco (2, 4, 5, 6). Los otros
+  39 pendientes, entre ellos 3 del tronco (`la-ia-predice-no-sabe`, `tu-biblioteca-de-prompts`,
+  `que-otro-lo-use-sin-ti`) que bloquean el arranque del tronco.
+- **S8 (D18) en producción:** Ger verifica y publica retos desde Admin · Retos (botón «Verificar este reto»,
+  `528ab3b`). **S9 (D19) en producción:** «Nivelación» fuera del menú (la encuesta sigue obligatoria al
+  primer ingreso, I18), campana de avisos, Admin · Avisos (todos o por área, archivar) y avisos automáticos
+  «Reto nuevo»/«Reto actualizado» con línea base archivada. I28–I35 con «pasa» y «rojo al mutar» ✅,
+  **sin checker en contexto fresco** (⬜ cerrado).
+- Última verificación (2026-12-14): lint y typecheck limpios, 626/626 tests, e2e 5 + 86 con axe.
 
 ## Decisión pendiente
-1. **Google OAuth** (TI, `docs/configurar-google-oauth.md`) → desplegar producción en academy.lobueno.co
-   (`infra/aws/desplegar.sh --entorno prod`, certificado en us-east-2 para el ALB), cambiar el CNAME y
-   apagar la demo. Antes: confirmar con TI que las skills de Workspace estén habilitadas (y en español).
-2. **D9 backups:** probar una restauración de RDS en producción antes de abrir a todos.
-3. **Lista de invitados del piloto** para Admin → Acceso.
-4. **Probar la evaluación inicial** con 3–5 personas (< 7 min; si no, sacar E5).
-5. **Contenido:** verificar las rutas (empezar por Arquitectura de agentes 1 y Proyectos con IA 1, que son
-   nivel 2); escribir la ruta `documentos` (legal sin ruta propia), la entrada n2 de `creativa`, la ruta
-   `datos` y los atajos (prioridades en Admin · Plan). Grabar los videos del tronco.
-6. Deudas: atajos sin pantalla; pregunta de impacto no visible en Admin · Entregas; orientación EXIF;
-   `/eventos` sin límite; S6 completo (KPIs) y S7 (feedback) después del piloto; tomas 2 y 3 de la evaluación.
+1. **Verificar en Admin · Retos los 3 retos del tronco común que faltan** (ver arriba): sin eso nadie
+   puede empezar. Después, invitar a los primeros usuarios en Admin → Acceso.
+2. **Legal:** revisar el reto «Confidencialidad y secreto profesional con IA» antes de publicarlo.
+3. **¿Correr el checker sobre S8 y S9?** Hoy solo tienen mutaciones del maker y una propia; prioridad
+   del dueño fue tenerlo andando.
+4. **D9:** ensayar una restauración desde la copia horaria (pg_restore en una base aparte).
+5. Deudas: Ley 1581 (B9, antes de abrir fuera del piloto); export CSV de la nivelación (cuando lo pida);
+   la campana no aparece dentro de /admin; avisos automáticos sin evento propio; atajos sin pantalla;
+   tomas 2 y 3 de la evaluación; S6 (KPIs) y S7 (feedback).
 
 ## Por qué frené
-- Pedido del dueño ("documenta, seguimos luego") después de dejar la demo andando con la marca nueva.
+- Fin de la sesión (`/cierre`) con producción andando, login de Google probado por Ger y S9 desplegado y
+  pusheado. Lo siguiente depende de Ger (verificar retos e invitar gente), no de código.
 
 ## Descartado y por qué
 - **Desbloquear al aprobar Ger:** convierte al superadmin en cuello de botella de 15 personas.
@@ -58,3 +59,12 @@ actualizado: 2026-12-02
   Antpack, Percival, Hermano, Otra); reporte por empresa con el mismo umbral de 3; resultado tipo póster
   (`lib/nivelacion/resultado.ts`). `cuestionario_version` 3, `scoring_version` 2. El reporte solo cuenta tomas
   de la versión vigente: las tomas v2 de prueba salen del reporte (nadie real las había respondido).
+- **Stack completo `academia-prod` (ECS + ALB + RDS, ~60 USD/mes) para los primeros usuarios (2026-12-14):**
+  el dueño pidió reducir costos al máximo. Se borró sin uso (stack, bucket vacío y snapshot vacío). La
+  plantilla `infra/aws/academia.yaml` queda en el repo para cuando haga falta alta disponibilidad.
+- **Certificado SSL de GoDaddy:** se usa el gratuito de ACM (el de us-east-1 del CloudFront). El de us-east-2
+  pedido para el ALB quedó sin uso (gratis; se puede borrar).
+- **Publicar retos solo por MDX + despliegue:** reemplazado por D18 (verificar desde Admin · Retos, al instante).
+- **Correo en las notificaciones (D19):** solo campana; evita SES y una dependencia nueva.
+- **Editar avisos:** fuera de v1; se archiva y se escribe otro.
+- **Botón de exportar la nivelación a CSV:** el dueño dijo que todavía no hace falta (2026-12-14).
