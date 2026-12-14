@@ -66,6 +66,7 @@ docker build -t academia:prod .                                   # imagen de pr
 docker build --build-arg AUTH_TEST_PROVIDER=1 -t academia:demo .  # imagen DEMO (solo para mostrar la plataforma)
 infra/aws/desplegar.sh --entorno staging|prod|demo [--plan] [--si] # despliegue en AWS (--plan = solo mostrar; ver docs/deploy-aws.md)
 infra/aws/destruir.sh --entorno staging|prod|demo                  # apaga el entorno (conserva bucket y snapshot de RDS)
+infra/aws/minimo/desplegar.sh --superadmin <correo> [--modo demo|produccion] [--borrar-datos] [--si]  # UNA EC2 (~20 USD/mes): producción mínima desde 2026-12-14 (docs/deploy-aws.md)
 pnpm content:check  # valida retos (I8), links internos (I9) y externos con lychee; CONTENT_CHECK_EXTERNAL=0 salta los externos
 ```
 

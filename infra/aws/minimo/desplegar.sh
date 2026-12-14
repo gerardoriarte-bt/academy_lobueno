@@ -1,10 +1,15 @@
 #!/usr/bin/env bash
-# Despliegue de la DEMO MÍNIMA de Academy LoBueno (una EC2 + CloudFront; ver docs/deploy-aws.md).
-# Alternativa barata al despliegue completo (infra/aws/desplegar.sh), solo para que los stakeholders revisen.
+# Despliegue de Academy LoBueno en UNA EC2 + CloudFront (demo o producción mínima; ver docs/deploy-aws.md).
+# Alternativa barata al despliegue completo (infra/aws/desplegar.sh).
 #
 #   infra/aws/minimo/desplegar.sh --superadmin <tu-correo> --plan   # solo muestra qué haría (change set temporal)
 #   infra/aws/minimo/desplegar.sh --superadmin <tu-correo>          # crea o actualiza (pide confirmación; --si la omite)
 #   opciones: --tipo t4g.small|t4g.medium|t4g.large  --region us-east-2  --vpc vpc-… --subred subnet-…
+#   --modo demo|produccion   demo: login de pruebas y datos ficticios. produccion: imagen SIN login de pruebas,
+#                            login con Google (el secreto SecretoGoogleArn tiene que estar cargado) y sin datos
+#                            ficticios. Sin --modo se conserva el modo actual (al crear: demo).
+#   --borrar-datos           SOLO con --modo produccion en una actualización: borra la base y las capturas
+#                            (los datos ficticios de la demo) antes de arrancar. Pide confirmación escrita.
 #
 # Qué hace: verifica prerrequisitos -> crea el repo de ECR si falta -> construye y sube la imagen demo
 # (tag demo-<sha>) -> crea o actualiza el stack academia-minimo -> en una ACTUALIZACIÓN, manda por SSM
@@ -19,8 +24,8 @@ RAIZ="$(cd "$DIR/../../.." && pwd)"
 PLANTILLA="$DIR/academia-minimo.yaml"
 REPO_ECR="${REPO_ECR:-academia-lobueno}"
 
-SUPERADMIN=""; CONTACTOS="${CONTACTOS_SOPORTE:-}"; PUBLICA=""; DOMINIO="${DOMINIO:-}"; CERT_CF="${CERT_CF:-}"; TIPO=""; VPC_ID="${VPC_ID:-}"; SUBRED="${SUBRED:-}"; SOLO_PLAN=0; SI=0
-uso() { sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
+SUPERADMIN=""; CONTACTOS="${CONTACTOS_SOPORTE:-}"; PUBLICA=""; MODO=""; BORRAR_DATOS=0; DOMINIO="${DOMINIO:-}"; CERT_CF="${CERT_CF:-}"; TIPO=""; VPC_ID="${VPC_ID:-}"; SUBRED="${SUBRED:-}"; SOLO_PLAN=0; SI=0
+uso() { sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
 while [ $# -gt 0 ]; do
   case "$1" in
     --superadmin) SUPERADMIN="${2:-}"; shift 2 ;;
@@ -28,6 +33,8 @@ while [ $# -gt 0 ]; do
     --tipo) TIPO="${2:-}"; shift 2 ;;
     --dominio) DOMINIO="${2:-}"; shift 2 ;;
     --publica) PUBLICA=1; shift ;;
+    --modo) MODO="${2:-}"; shift 2 ;;
+    --borrar-datos) BORRAR_DATOS=1; shift ;;
     --privada) PUBLICA=0; shift ;;
     --certificado-cf) CERT_CF="${2:-}"; shift 2 ;;
     --region) REGION="${2:-}"; shift 2 ;;
@@ -43,7 +50,9 @@ done
 # ---------------------------------------------------------------- prerrequisitos
 [ -n "$SUPERADMIN" ] || error "Falta --superadmin <correo> (obligatorio; no se guarda en el repositorio)."
 [[ "$SUPERADMIN" =~ ^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$ ]] || error "--superadmin no parece un correo válido."
+case "$MODO" in ""|demo|produccion) ;; *) error "--modo tiene que ser demo o produccion." ;; esac
 command -v git >/dev/null || error "Falta git."
+command -v jq >/dev/null || error "Falta jq."
 iniciar_aws
 if [ "$SOLO_PLAN" = 0 ]; then
   command -v docker >/dev/null || error "Falta Docker."
@@ -98,7 +107,20 @@ PREFIJO_CF="$(aws ec2 describe-managed-prefix-lists --filters Name=prefix-list-n
   --query 'PrefixLists[0].PrefixListId' --output text)"
 [ -n "$PREFIJO_CF" ] && [ "$PREFIJO_CF" != "None" ] || error "No encontré la prefix list de CloudFront en $REGION."
 
-TAG="demo-$(git -C "$RAIZ" rev-parse --short=7 HEAD)"
+# Modo: se guarda en SSM para que una actualización sin --modo nunca devuelva producción a demo.
+PARAM_MODO="/academia-minimo/$STACK/modo"
+MODO_ACTUAL="$(aws ssm get-parameter --name "$PARAM_MODO" --query Parameter.Value --output text 2>/dev/null || echo demo)"
+[ "$EXISTE_STACK" = 1 ] || MODO_ACTUAL=demo
+[ -n "$MODO" ] || MODO="$MODO_ACTUAL"
+if [ "$EXISTE_STACK" = 0 ] && [ "$MODO" = produccion ]; then
+  error "Un stack nuevo arranca en demo (el secreto de Google nace con él). Créalo sin --modo, carga el secreto y vuelve a desplegar con --modo produccion."
+fi
+if [ "$BORRAR_DATOS" = 1 ] && { [ "$MODO" != produccion ] || [ "$EXISTE_STACK" = 0 ]; }; then
+  error "--borrar-datos solo se usa con --modo produccion al actualizar un stack existente."
+fi
+if [ "$MODO" = produccion ] && [ "$PUBLICA" = 1 ]; then error "--publica es solo para la demo."; fi
+
+if [ "$MODO" = produccion ]; then TAG="prod-$(git -C "$RAIZ" rev-parse --short=7 HEAD)"; else TAG="demo-$(git -C "$RAIZ" rev-parse --short=7 HEAD)"; fi
 if [ -n "$(git -C "$RAIZ" status --porcelain)" ]; then
   echo "AVISO: hay cambios sin commitear; la imagen $TAG no los representa del todo." >&2
 fi
@@ -147,7 +169,8 @@ cat <<EOF
 
 Se va a hacer lo siguiente (cuenta $CUENTA, región $REGION, perfil $AWS_PROFILE):
   - Repositorio ECR:  $REPO_ECR (se crea si falta)
-  - Imagen DEMO:      $URI:$TAG (con login de pruebas; linux/arm64)
+  - Modo:             $MODO$( [ "$MODO" != "$MODO_ACTUAL" ] && echo " (CAMBIA desde $MODO_ACTUAL)" )
+  - Imagen:           $URI:$TAG ($( [ "$MODO" = produccion ] && echo 'SIN login de pruebas' || echo 'DEMO, con login de pruebas' ); linux/arm64)$( [ "$BORRAR_DATOS" = 1 ] && printf '\n  - BORRAR DATOS:     se borran la base y las capturas de la instancia antes de arrancar (no hay vuelta atrás)' )
   - Stack:            $STACK ($( [ "$EXISTE_STACK" = 1 ] && echo 'se ACTUALIZA y se reinicia la app por SSM' || echo "se CREA: EC2 $TIPO, EBS 20 GB, IP elástica, CloudFront, 4 secretos, snapshots" ))
   - Superadmin:       el correo que pasaste en --superadmin (no queda en el repo)
 Esto genera costos en AWS (unos 20 USD/mes encendida; ver docs/deploy-aws.md).
@@ -155,6 +178,10 @@ EOF
 if [ "$SI" != 1 ]; then
   read -r -p "¿Continuar? Escribe 'si' para confirmar: " RESP
   [ "$RESP" = "si" ] || error "Cancelado."
+  if [ "$BORRAR_DATOS" = 1 ]; then
+    read -r -p "Para BORRAR la base y las capturas escribe 'borrar datos': " RESP
+    [ "$RESP" = "borrar datos" ] || error "Cancelado."
+  fi
 fi
 
 # ---------------------------------------------------------------- ECR, build y push
@@ -168,8 +195,12 @@ fi
 if aws ecr describe-images --repository-name "$REPO_ECR" --image-ids imageTag="$TAG" >/dev/null 2>&1; then
   info "La imagen $TAG ya está en ECR: no se vuelve a construir"
 else
-  info "Construyendo la imagen demo $TAG (linux/arm64)"
-  docker build --platform linux/arm64 --build-arg AUTH_TEST_PROVIDER=1 -t "$URI:$TAG" "$RAIZ"
+  info "Construyendo la imagen $TAG (linux/arm64)"
+  if [ "$MODO" = produccion ]; then
+    docker build --platform linux/arm64 -t "$URI:$TAG" "$RAIZ"
+  else
+    docker build --platform linux/arm64 --build-arg AUTH_TEST_PROVIDER=1 -t "$URI:$TAG" "$RAIZ"
+  fi
   aws ecr get-login-password | docker login --username AWS --password-stdin "$CUENTA.dkr.ecr.$REGION.amazonaws.com"
   docker push "$URI:$TAG"
 fi
@@ -177,12 +208,21 @@ fi
 # ---------------------------------------------------------------- stack
 info "Desplegando el stack $STACK (la primera vez tarda unos 10 a 15 minutos: CloudFront y el arranque de la instancia)"
 aws cloudformation deploy --stack-name "$STACK" --template-file "$PLANTILLA" --capabilities CAPABILITY_IAM \
-  --no-fail-on-empty-changeset --tags "app=academia" "entorno=demo-minima" \
+  --no-fail-on-empty-changeset --tags "app=academia" "entorno=minimo" \
   --parameter-overrides "${PARAMETROS[@]}"
 
 INSTANCIA="$(salida InstanciaId)"
 URL="$(salida UrlApp)"
 CMD_CLAVE="$(salida ComandoClave)"
+SECRETO_GOOGLE="$(salida SecretoGoogleArn)"
+BUCKET_RESPALDOS="$(salida BucketRespaldosNombre)"
+
+if [ "$MODO" = produccion ]; then
+  # Antes de tocar la instancia: el cliente de Google tiene que estar cargado (no se muestra).
+  aws secretsmanager get-secret-value --secret-id "$SECRETO_GOOGLE" --query SecretString --output text \
+    | jq -e '(.client_id // "" | length) > 0 and (.client_secret // "" | length) > 0' >/dev/null \
+    || error "El secreto de Google ($SECRETO_GOOGLE) está vacío. Cárgalo (docs/deploy-aws.md, Producción mínima) y vuelve a correr. La instancia no se tocó."
+fi
 
 if [ "$EXISTE_STACK" = 1 ]; then
   info "Actualizando la app en la instancia $INSTANCIA por SSM (baja la imagen, migra, siembra y reinicia)"
@@ -205,8 +245,25 @@ if [ "$EXISTE_STACK" = 1 ]; then
     LINEA_B64="$(printf 'CONTACTOS_SOPORTE="%s"\n' "$CONTACTOS" | base64 | tr -d '\n')"
     CMD_CONTACTOS="sed -i '/^CONTACTOS_SOPORTE=/d' /opt/academia/.env && echo $LINEA_B64 | base64 -d >> /opt/academia/.env"
   fi
+  # Scripts del repo: actualizar.sh (modo) y respaldo.sh (copia horaria de Postgres a S3, timer de systemd).
+  b64() { base64 < "$1" | tr -d '\n'; }
+  CMD_SCRIPTS="echo $(b64 "$DIR/actualizar.sh") | base64 -d > /opt/academia/actualizar.sh && chmod 700 /opt/academia/actualizar.sh && echo $(b64 "$DIR/respaldo.sh") | base64 -d > /opt/academia/respaldo.sh && chmod 700 /opt/academia/respaldo.sh"
+  CMD_CONF="cd /opt/academia && sed -i '/^SECRETO_GOOGLE=/d;/^BUCKET_RESPALDOS=/d' instancia.conf && printf \"SECRETO_GOOGLE='%s'\\nBUCKET_RESPALDOS='%s'\\n\" '$SECRETO_GOOGLE' '$BUCKET_RESPALDOS' >> instancia.conf"
+  UNIDAD_SVC="$(printf '[Unit]\nDescription=Copia de Postgres de Academy LoBueno a S3\nAfter=docker.service\n\n[Service]\nType=oneshot\nExecStart=/opt/academia/respaldo.sh\n' | base64 | tr -d '\n')"
+  UNIDAD_TMR="$(printf '[Unit]\nDescription=Copia horaria de Postgres de Academy LoBueno\n\n[Timer]\nOnCalendar=hourly\nRandomizedDelaySec=300\nPersistent=true\n\n[Install]\nWantedBy=timers.target\n' | base64 | tr -d '\n')"
+  CMD_TIMER="echo $UNIDAD_SVC | base64 -d > /etc/systemd/system/academia-respaldo.service && echo $UNIDAD_TMR | base64 -d > /etc/systemd/system/academia-respaldo.timer && systemctl daemon-reload && systemctl enable --now academia-respaldo.timer"
+  # Modo en el .env (el compose ya no fija las marcas de demo).
+  if [ "$MODO" = produccion ]; then
+    CMD_MODO="cd /opt/academia && sed -i '/^MODO=/d;/^MODO_DEMO=/d;/^AUTH_TEST_PROVIDER=/d;/^CONTENIDO_PENDIENTE_ABIERTO=/d;/^DEMO_PUBLICA=/d' .env && echo MODO=produccion >> .env"
+  else
+    CMD_MODO="cd /opt/academia && sed -i '/^MODO=/d;/^MODO_DEMO=/d;/^AUTH_TEST_PROVIDER=/d;/^CONTENIDO_PENDIENTE_ABIERTO=/d;/^AUTH_GOOGLE_ID=/d;/^AUTH_GOOGLE_SECRET=/d' .env && printf 'MODO=demo\\nMODO_DEMO=1\\nAUTH_TEST_PROVIDER=1\\nCONTENIDO_PENDIENTE_ABIERTO=1\\n' >> .env"
+  fi
+  # Borrar datos (solo producción, pedido explícito): base y capturas de la demo. Corre ANTES de actualizar.
+  CMD_BORRAR="true"
+  [ "$BORRAR_DATOS" = 1 ] && CMD_BORRAR="cd /opt/academia && docker compose down && docker volume rm -f academia_pgdata academia_miniodata && echo 'Datos borrados: base y capturas.'"
+  COMANDOS="$(for c in "$CMD_URL" "$CMD_COMPOSE" "$CMD_SCRIPTS" "$CMD_CONF" "$CMD_MODO" "$CMD_PUBLICA" "$CMD_CONTACTOS" "$CMD_BORRAR" "/opt/academia/actualizar.sh" "$CMD_TIMER"; do printf '%s' "$c" | jq -Rs .; done | jq -s -c '{commands: .}')"
   ID_CMD="$(aws ssm send-command --instance-ids "$INSTANCIA" --document-name AWS-RunShellScript \
-    --parameters "$(printf '{"commands":[%s,%s,%s,%s,"/opt/academia/actualizar.sh"]}' "$(printf '%s' "$CMD_URL" | jq -Rs .)" "$(printf '%s' "$CMD_COMPOSE" | jq -Rs .)" "$(printf '%s' "$CMD_PUBLICA" | jq -Rs .)" "$(printf '%s' "$CMD_CONTACTOS" | jq -Rs .)")" --timeout-seconds 900 --query Command.CommandId --output text)"
+    --parameters "$COMANDOS" --timeout-seconds 900 --query Command.CommandId --output text)"
   ESTADO_CMD="InProgress"
   for _ in $(seq 1 180); do
     ESTADO_CMD="$(aws ssm get-command-invocation --command-id "$ID_CMD" --instance-id "$INSTANCIA" --query Status --output text 2>/dev/null || echo Pending)"
@@ -219,14 +276,17 @@ if [ "$EXISTE_STACK" = 1 ]; then
   }
 fi
 
+aws ssm put-parameter --name "$PARAM_MODO" --value "$MODO" --type String --overwrite >/dev/null
 esperar_salud "$URL" || true
 echo
-info "Listo: $URL"
-echo "    Entra con cualquier usuario y la contraseña de la demo (el navegador la pide)."
-if [ "$EXISTE_STACK" = 0 ]; then
+info "Listo ($MODO): $URL"
+if [ "$MODO" = produccion ]; then
+  echo "    Se entra con Google. Respaldos: snapshot diario del disco + copia horaria de Postgres en s3://$BUCKET_RESPALDOS/postgres/"
+elif [ "$EXISTE_STACK" = 0 ]; then
+  echo "    Entra con cualquier usuario y la contraseña de la demo (el navegador la pide)."
   echo
   echo "    CONTRASEÑA DE LA DEMO (se muestra UNA sola vez; guárdala ahora): $(eval "$CMD_CLAVE")"
 else
-  echo "    La contraseña ya se mostró al crear. Para verla: $CMD_CLAVE"
+  echo "    Demo. La contraseña ya se mostró al crear. Para verla: $CMD_CLAVE"
 fi
 echo "    Apagar (pagas solo disco e IP): infra/aws/minimo/apagar.sh   |   Encender: infra/aws/minimo/encender.sh"

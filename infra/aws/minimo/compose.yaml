@@ -1,4 +1,4 @@
-# Academy LoBueno · demo mínima (una EC2). Este es el compose que corre en la instancia: la plantilla
+# Academy LoBueno · una EC2 (demo o producción mínima). Este es el compose que corre en la instancia: la plantilla
 # academia-minimo.yaml lo escribe tal cual en /opt/academia/compose.yaml (verificar-sync.sh comprueba
 # que sean idénticos). Variables: las lee de /opt/academia/.env (lo escribe el arranque desde Secrets Manager).
 #
@@ -29,13 +29,18 @@ services:
     image: ${IMAGEN_APP:?falta IMAGEN_APP}
     restart: unless-stopped
     environment:
-      # Imagen demo: login de pruebas + toda la plataforma detrás de la contraseña (Basic).
-      MODO_DEMO: "1"
-      AUTH_TEST_PROVIDER: "1"
-      CONTENIDO_PENDIENTE_ABIERTO: "1"
-      DEMO_PASSWORD: ${DEMO_PASSWORD:?falta DEMO_PASSWORD}
+      # Modo (lo escribe desplegar.sh --modo en el .env). Demo: MODO_DEMO=1, login de pruebas, retos
+      # pendientes abiertos y contraseña de sitio. Producción: las cuatro vacías y login con Google; la app
+      # se niega a arrancar si alguna de demo queda puesta sin MODO_DEMO (lib/auth/entorno.ts).
+      MODO_DEMO: ${MODO_DEMO:-}
+      AUTH_TEST_PROVIDER: ${AUTH_TEST_PROVIDER:-}
+      CONTENIDO_PENDIENTE_ABIERTO: ${CONTENIDO_PENDIENTE_ABIERTO:-}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-}
       # 1 = demo pública sin contraseña (Acceso solo lectura, sin subida de archivos, noindex).
       DEMO_PUBLICA: ${DEMO_PUBLICA:-0}
+      # Producción: cliente OAuth de Google Workspace (actualizar.sh lo lee de Secrets Manager).
+      AUTH_GOOGLE_ID: ${AUTH_GOOGLE_ID:-}
+      AUTH_GOOGLE_SECRET: ${AUTH_GOOGLE_SECRET:-}
       NEXTAUTH_URL: ${URL_PUBLICA:?falta URL_PUBLICA}
       NEXTAUTH_SECRET: ${NEXTAUTH_SECRET:?falta NEXTAUTH_SECRET}
       AUTH_TRUST_HOST: "true"

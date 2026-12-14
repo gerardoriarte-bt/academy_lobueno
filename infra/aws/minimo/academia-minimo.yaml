@@ -1,7 +1,7 @@
 AWSTemplateFormatVersion: "2010-09-09"
 Description: >-
-  Academy LoBueno, demo minima (alternativa barata a academia.yaml): UNA EC2 t4g.small con docker compose
-  (app demo, Postgres 17 y MinIO) detras de CloudFront (HTTPS sin dominio). Sin SSH: acceso por SSM Session Manager.
+  Academy LoBueno en UNA EC2 (demo o produccion minima; alternativa barata a academia.yaml): t4g.small con docker compose
+  (app, Postgres 17 y MinIO) detras de CloudFront (HTTPS sin dominio). Sin SSH: acceso por SSM Session Manager.
 
 # Que crea (todo en una sola maquina; solo para revision, sin alta disponibilidad):
 #   - EC2 + EBS gp3 cifrado + Elastic IP (el origen de CloudFront no cambia al apagar y encender).
@@ -97,6 +97,54 @@ Resources:
         PasswordLength: 32
         ExcludePunctuation: true
 
+  # Produccion minima: cliente OAuth de Google Workspace. Nace vacio; se carga a mano con
+  # put-secret-value (docs/deploy-aws.md) y actualizar.sh lo lee en modo produccion.
+  SecretoGoogle:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Description: Cliente OAuth de Google (client_id y client_secret) para el modo produccion
+      SecretString: '{"client_id":"","client_secret":""}'
+
+  # Copias horarias de Postgres (respaldo.sh). Privado, cifrado y versionado; se conserva si se borra el stack.
+  BucketRespaldos:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      VersioningConfiguration: { Status: Enabled }
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules: [{ ObjectOwnership: BucketOwnerEnforced }]
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: { SSEAlgorithm: AES256 }
+      LifecycleConfiguration:
+        Rules:
+          - Id: retencion
+            Status: Enabled
+            ExpirationInDays: 35
+            NoncurrentVersionExpiration: { NoncurrentDays: 7 }
+      Tags:
+        - { Key: app, Value: academia }
+
+  PoliticaBucketRespaldos:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref BucketRespaldos
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: SoloHttps
+            Effect: Deny
+            Principal: "*"
+            Action: "s3:*"
+            Resource: [!GetAtt BucketRespaldos.Arn, !Sub "${BucketRespaldos.Arn}/*"]
+            Condition: { Bool: { "aws:SecureTransport": "false" } }
+
   # El tag de la imagen vive aqui (no en el user-data) para actualizar sin reemplazar la instancia.
   ParametroImagen:
     Type: AWS::SSM::Parameter
@@ -140,7 +188,10 @@ Resources:
                 Resource: !Sub "arn:${AWS::Partition}:ecr:${AWS::Region}:${AWS::AccountId}:repository/${RepositorioEcr}"
               - Effect: Allow
                 Action: secretsmanager:GetSecretValue
-                Resource: [!Ref SecretoDemo, !Ref SecretoNextAuth, !Ref SecretoOrigen, !Ref SecretoPostgres]
+                Resource: [!Ref SecretoDemo, !Ref SecretoNextAuth, !Ref SecretoOrigen, !Ref SecretoPostgres, !Ref SecretoGoogle]
+              - Effect: Allow
+                Action: s3:PutObject
+                Resource: !Sub "${BucketRespaldos.Arn}/postgres/*"
               - Effect: Allow
                 Action: ssm:GetParameter
                 Resource: !Sub "arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter${ParametroImagen}"
@@ -232,7 +283,7 @@ Resources:
               fi
 
               cat > /opt/academia/compose.yaml <<'COMPOSE_EOF'
-              # Academy LoBueno · demo mínima (una EC2). Este es el compose que corre en la instancia: la plantilla
+              # Academy LoBueno · una EC2 (demo o producción mínima). Este es el compose que corre en la instancia: la plantilla
               # academia-minimo.yaml lo escribe tal cual en /opt/academia/compose.yaml (verificar-sync.sh comprueba
               # que sean idénticos). Variables: las lee de /opt/academia/.env (lo escribe el arranque desde Secrets Manager).
               #
@@ -263,13 +314,18 @@ Resources:
                   image: ${IMAGEN_APP:?falta IMAGEN_APP}
                   restart: unless-stopped
                   environment:
-                    # Imagen demo: login de pruebas + toda la plataforma detrás de la contraseña (Basic).
-                    MODO_DEMO: "1"
-                    AUTH_TEST_PROVIDER: "1"
-                    CONTENIDO_PENDIENTE_ABIERTO: "1"
-                    DEMO_PASSWORD: ${DEMO_PASSWORD:?falta DEMO_PASSWORD}
+                    # Modo (lo escribe desplegar.sh --modo en el .env). Demo: MODO_DEMO=1, login de pruebas, retos
+                    # pendientes abiertos y contraseña de sitio. Producción: las cuatro vacías y login con Google; la app
+                    # se niega a arrancar si alguna de demo queda puesta sin MODO_DEMO (lib/auth/entorno.ts).
+                    MODO_DEMO: ${MODO_DEMO:-}
+                    AUTH_TEST_PROVIDER: ${AUTH_TEST_PROVIDER:-}
+                    CONTENIDO_PENDIENTE_ABIERTO: ${CONTENIDO_PENDIENTE_ABIERTO:-}
+                    DEMO_PASSWORD: ${DEMO_PASSWORD:-}
                     # 1 = demo pública sin contraseña (Acceso solo lectura, sin subida de archivos, noindex).
                     DEMO_PUBLICA: ${DEMO_PUBLICA:-0}
+                    # Producción: cliente OAuth de Google Workspace (actualizar.sh lo lee de Secrets Manager).
+                    AUTH_GOOGLE_ID: ${AUTH_GOOGLE_ID:-}
+                    AUTH_GOOGLE_SECRET: ${AUTH_GOOGLE_SECRET:-}
                     NEXTAUTH_URL: ${URL_PUBLICA:?falta URL_PUBLICA}
                     NEXTAUTH_SECRET: ${NEXTAUTH_SECRET:?falta NEXTAUTH_SECRET}
                     AUTH_TRUST_HOST: "true"
@@ -434,6 +490,10 @@ Resources:
               MINIO_ROOT_PASSWORD=$(openssl rand -hex 24)
               URL_PUBLICA=$URL_PUBLICA
               SUPERADMIN_EMAIL=$SUPERADMIN
+              MODO=demo
+              MODO_DEMO=1
+              AUTH_TEST_PROVIDER=1
+              CONTENIDO_PENDIENTE_ABIERTO=1
               ENV
               fi
 
@@ -542,5 +602,11 @@ Outputs:
     Value: !Sub "aws ssm start-session --region ${AWS::Region} --target ${Instancia}"
   SecretoDemoArn:
     Value: !Ref SecretoDemo
+  SecretoGoogleArn:
+    Description: Secreto del cliente OAuth de Google (modo produccion). Se carga con put-secret-value.
+    Value: !Ref SecretoGoogle
+  BucketRespaldosNombre:
+    Description: Bucket de las copias horarias de Postgres
+    Value: !Ref BucketRespaldos
   ParametroImagenNombre:
     Value: !Ref ParametroImagen

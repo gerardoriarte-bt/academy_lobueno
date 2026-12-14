@@ -295,6 +295,47 @@ cuando haga falta (queda solo el snapshot final y el repo de ECR).
 - `compose.yaml` es la fuente: el que corre en la instancia va **incrustado** en `academia-minimo.yaml`. Si lo editas, corre
   `infra/aws/minimo/sincronizar-compose.sh` (y `--verificar` lo comprueba; `desplegar.sh` lo corre antes de tocar nada).
 
+## Producción mínima (una EC2, la que se usa desde 2026-12-14)
+
+Decisión del dueño (2026-12-14): para los primeros usuarios, producción corre en la **misma máquina barata de la demo
+mínima** (~20 USD/mes) en vez del stack completo (~60 USD/mes). El stack `academia-prod` se borró sin haberse usado.
+Se resigna la alta disponibilidad (si la máquina falla, se restaura desde el respaldo); se mantiene el registro completo
+de usuarios, progreso, entregas y eventos en Postgres.
+
+**Qué cambia frente a la demo** (`infra/aws/minimo/desplegar.sh --modo produccion`):
+
+- Imagen `prod-<sha>` **sin login de pruebas** (el `Dockerfile` falla si aparece). Se entra con **Google Workspace**.
+- Sin datos ficticios: `actualizar.sh` solo corre `seed.ts` (el superadmin de `--superadmin`). Los retos vienen del repo.
+- El cliente OAuth de Google vive en Secrets Manager (`SecretoGoogleArn`); la instancia lo lee al actualizar.
+- **Respaldos:** snapshot diario del disco (DLM, 7 días) **y** copia de Postgres **cada hora** al bucket privado
+  `BucketRespaldosNombre` (`respaldo.sh` + `academia-respaldo.timer`; versionado, 35 días). Pérdida máxima: ~1 hora.
+- El modo queda guardado en SSM (`/academia-minimo/academia-minimo/modo`): desplegar sin `--modo` lo conserva.
+
+**Pasar la demo a producción (una vez):**
+
+```bash
+# 1) Infraestructura nueva (secreto de Google y bucket de respaldos), todavía en demo
+infra/aws/minimo/desplegar.sh --superadmin <correo> --si
+
+# 2) Cargar el cliente de Google. En TU terminal (no en un chat): el secreto no se muestra ni queda en el historial
+ARN="$(aws cloudformation describe-stacks --stack-name academia-minimo --region us-east-2 \
+  --query "Stacks[0].Outputs[?OutputKey=='SecretoGoogleArn'].OutputValue" --output text)"
+read -r -p "ID de cliente: " GID; read -rs -p "Secreto de cliente: " GSEC; echo
+aws secretsmanager put-secret-value --region us-east-2 --secret-id "$ARN" \
+  --secret-string "$(jq -n --arg i "$GID" --arg s "$GSEC" '{client_id:$i, client_secret:$s}')" >/dev/null && echo "Guardado."
+unset GID GSEC
+
+# 3) Pasar a producción y borrar los datos ficticios de la demo (pide escribir «borrar datos» salvo --si)
+infra/aws/minimo/desplegar.sh --superadmin <correo> --modo produccion --borrar-datos
+```
+
+Si el secreto de Google está vacío, el paso 3 se detiene **antes** de tocar la instancia. La URI de redirección
+autorizada del cliente tiene que ser `https://academy.lobueno.co/api/auth/callback/google`.
+
+**Actualizar después:** `infra/aws/minimo/desplegar.sh --superadmin <correo> --si` (conserva el modo y los datos).
+
+**Restaurar la copia horaria:** ver la cabecera de `infra/aws/minimo/respaldo.sh`.
+
 ## Apagar un entorno
 
 `infra/aws/destruir.sh --entorno staging|prod|demo` pide escribir el nombre del stack. **Conserva el bucket de capturas**
