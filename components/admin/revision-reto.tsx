@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { Copy } from "lucide-react";
+import { ChevronDown, Copy } from "lucide-react";
 import { guardarRevision, marcarVerificado, quitarVerificado, type EstadoAccion } from "@/app/admin/retos/actions";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
@@ -163,9 +163,10 @@ export function RevisionReto({ fila }: { fila: FilaRetoAdmin }) {
   const pendienteEnRepo = fila.verificado === "pendiente";
   const verificadoAqui = pendienteEnRepo && fila.verificacionPlataforma !== null;
   return (
-    <details className="w-full border-t border-neutral-200 pt-2">
-      <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-semibold text-neutral-900">
-        {items.length > 0 ? `Qué verificar (${items.length})` : "Verificar"}
+    <details className="group w-full border-t border-neutral-200 pt-2">
+      <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-card border border-neutral-300 bg-neutral-0 px-4 text-sm font-semibold text-neutral-900 hover:border-accent-600 hover:text-accent-800 focus-visible:outline-2 focus-visible:outline-offset-2 [&::-webkit-details-marker]:hidden">
+        {verificadoAqui ? "Ver verificación" : items.length > 0 ? `Verificar este reto · ${items.length} ${items.length === 1 ? "punto" : "puntos"}` : "Verificar este reto"}
+        <Icon as={ChevronDown} size={16} className="transition-transform duration-150 ease-out group-open:rotate-180" />
       </summary>
       <div className="mt-2 space-y-4 pb-2">
         {items.length > 0 && (

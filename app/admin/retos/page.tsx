@@ -63,7 +63,7 @@ export default async function RetosAdminPage() {
           bloqueados. {pendientes} de {filas.length} siguen pendientes de verificar.
         </p>
         <p className="mt-2 max-w-[70ch] text-sm text-neutral-700">
-          Para publicar uno: hazlo completo con tu cuenta de trabajo, marca cada punto de «Qué verificar» como
+          Para publicar uno: hazlo completo con tu cuenta de trabajo, pulsa «Verificar este reto», marca cada punto como
           «Funciona» o «Hay un problema» y pulsa «Marcar como verificado»: se publica al instante. Después usa
           «Copiar para Claude» para que él ponga el reto al día en el repo con tus notas y la fecha.
         </p>

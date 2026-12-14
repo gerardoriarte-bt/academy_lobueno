@@ -36,7 +36,7 @@ test("D18 · el superadmin revisa los puntos, verifica y un participante ve el r
   await page.waitForLoadState("networkidle");
   const fila = page.locator("ul.divide-y > li").filter({ hasText: TITULO });
   await expect(fila.getByText(/Pendiente/)).toBeVisible();
-  await fila.getByText("Qué verificar (2)").click();
+  await fila.getByText("Verificar este reto · 2 puntos").click();
   await expect(fila.getByText("0 de 2 revisados · 0 con problema")).toBeVisible();
 
   const punto = (n: number) => fila.locator("form").nth(n);
@@ -51,7 +51,7 @@ test("D18 · el superadmin revisa los puntos, verifica y un participante ve el r
   // Lo guardado sobrevive a recargar.
   await page.reload();
   const fila2 = page.locator("ul.divide-y > li").filter({ hasText: TITULO });
-  await fila2.getByText("Qué verificar (2)").click();
+  await fila2.getByText("Verificar este reto · 2 puntos").click();
   await expect(fila2.getByText("2 de 2 revisados · 1 con problema")).toBeVisible();
   await expect(fila2.getByLabel("Nota (opcional)").nth(1)).toHaveValue("Tarda más de un minuto");
 
