@@ -2,12 +2,12 @@ import { Suspense } from "react";
 import { AppShell } from "@/components/shell/app-shell";
 import { BotonSalir } from "@/components/shell/boton-salir";
 import Link from "next/link";
+import { Campana } from "@/components/shell/campana";
 import { getUsuario, requireUsuario } from "@/lib/auth/dal";
 
 const ITEMS = [
   { href: "/", etiqueta: "Inicio" },
   { href: "/catalogo", etiqueta: "Catálogo" },
-  { href: "/nivelacion", etiqueta: "Nivelación" },
 ];
 
 /** Todo el participante exige sesión válida, verificada en el servidor contra la base (I22). */
@@ -17,6 +17,9 @@ export default function ParticipanteLayout({ children }: { children: React.React
       items={ITEMS}
       acciones={
         <>
+          <Suspense fallback={null}>
+            <Campana />
+          </Suspense>
           <Suspense fallback={null}>
             <EnlaceAdmin />
           </Suspense>

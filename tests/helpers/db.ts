@@ -7,7 +7,7 @@ import type { RetoRef } from "../../lib/unlock/tipos.ts";
 
 export async function limpiarBase() {
   await getDb().execute(
-    sql`truncate table verificaciones_retos, revision_items_reto, nivelacion_tomas, caminos_elegidos, aperturas_retos, progreso_pasos, entregas, desbloqueos_manuales, me_trabe, events, sessions, accounts, verification_tokens, allowlist, users restart identity cascade`,
+    sql`truncate table avisos_lecturas, avisos, verificaciones_retos, revision_items_reto, nivelacion_tomas, caminos_elegidos, aperturas_retos, progreso_pasos, entregas, desbloqueos_manuales, me_trabe, events, sessions, accounts, verification_tokens, allowlist, users restart identity cascade`,
   );
 }
 

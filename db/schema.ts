@@ -352,3 +352,48 @@ export const aperturasRetos = pgTable(
   },
   (t) => [unique("aperturas_retos_user_reto_unique").on(t.userId, t.retoSlug)],
 );
+
+/**
+ * Avisos de la campana (D19, I32–I34). `manual` los escribe el superadmin; `reto_nuevo` y
+ * `reto_actualizado` los genera la plataforma. `area` nulo = para todos. Archivado = deja de verse.
+ * `clave_auto` (solo en los automáticos) es ÚNICA: es lo que garantiza un solo aviso por reto (y por
+ * versión) aunque la detección corra muchas veces o en paralelo (I34).
+ */
+export const avisos = pgTable(
+  "avisos",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tipo: text("tipo").notNull(),
+    titulo: text("titulo").notNull(),
+    texto: text("texto").notNull(),
+    retoSlug: text("reto_slug"),
+    /** Clave de `lib/content/taxonomia.ts`; nulo = todos. */
+    area: text("area"),
+    claveAuto: text("clave_auto"),
+    creadoPor: text("creado_por").references(() => users.id, { onDelete: "set null" }),
+    creadoEn: timestamp("creado_en", { mode: "date", withTimezone: true }).notNull().default(sql`clock_timestamp()`),
+    archivadoEn: timestamp("archivado_en", { mode: "date", withTimezone: true }),
+  },
+  (t) => [
+    unique("avisos_clave_auto_unique").on(t.claveAuto),
+    check("avisos_tipo_valido", sql`${t.tipo} in ('manual', 'reto_nuevo', 'reto_actualizado')`),
+    check("avisos_auto_con_clave", sql`(${t.tipo} = 'manual') = (${t.claveAuto} is null)`),
+    index("avisos_creado_idx").on(t.creadoEn),
+  ],
+);
+
+/** Qué avisos leyó cada persona (I32): una fila por (aviso, persona); leer nunca afecta a las demás. */
+export const avisosLecturas = pgTable(
+  "avisos_lecturas",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    avisoId: uuid("aviso_id")
+      .notNull()
+      .references(() => avisos.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    leidoEn: timestamp("leido_en", { mode: "date", withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [unique("avisos_lecturas_aviso_user_unique").on(t.avisoId, t.userId)],
+);

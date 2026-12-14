@@ -67,6 +67,9 @@ Todos llevan: `id`, `tipo`, `user_id` (nulo solo en feedback anónimo), `reto_id
 | `uso_real_respondido` | Respuesta al seguimiento a 7 días | `respuesta` |
 | `reto_verificado` | El superadmin marca un reto como verificado en la plataforma (D18, I29); se abre al instante | `admin_id` |
 | `reto_verificacion_retirada` | El superadmin quita una verificación hecha en la plataforma (D18, I29/I30) | `admin_id` |
+| `aviso_creado` | El superadmin crea un aviso para la campana (D19, I33) | `aviso_id`, `destino` (`todos` o área), `con_reto` |
+| `aviso_archivado` | El superadmin archiva un aviso (D19) | `aviso_id`, `tipo` |
+| `aviso_leido` | Una persona abre la campana y el aviso se marca como leído para ella (D19, I32); uno por aviso y persona | `aviso_id`, `tipo` (sin texto ni datos personales) |
 
 No se registra el texto que la persona pega en Gemini o n8n: la plataforma no lo ve y no
 debe verlo.

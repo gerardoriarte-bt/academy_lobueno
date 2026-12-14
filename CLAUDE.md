@@ -77,14 +77,14 @@ Si un comando todavía no existe, crealo en el slice que lo necesita y actualiz�
 ```
 app/
   (participante)/       inicio, catálogo, mapa, reto/[slug], nivelación, perfil
-  admin/                panel del superadmin (resumen, personas, retos, plan, entregas, feedback)
+  admin/                panel del superadmin (resumen, personas, retos, avisos, plan, entregas, feedback)
   api/                  endpoints (todos con auth + authz en el servidor)
 content/
   retos/                <recorrido>-<orden>-<slug>.mdx
   recursos/muestras/    documentos de ejemplo NO confidenciales para los retos
   glosario.yml          términos con explicación en lenguaje simple
 db/                     schema.ts, migrations/
-lib/                    auth, progress, unlock, events, storage, nivelacion, content
+lib/                    auth, progress, unlock, events, storage, nivelacion, content, verificacion, avisos
 tests/                  unit/, integration/, e2e/, fixtures/
 ```
 

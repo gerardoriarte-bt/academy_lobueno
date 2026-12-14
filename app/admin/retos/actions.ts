@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requireSuperadmin } from "@/lib/auth/dal";
 import { demoPublica } from "@/lib/auth/entorno";
 import { listarRetosAdmin } from "@/lib/admin/retos";
+import { sincronizarAvisosAutomaticos } from "@/lib/avisos";
 import { esEstadoRevision, guardarRevisionItem, quitarVerificacion, verificarReto, type ResultadoVerificacion } from "@/lib/verificacion";
 
 export type EstadoAccion = { ok: boolean; mensaje: string } | null;
@@ -16,6 +17,15 @@ const MENSAJES: Record<Exclude<ResultadoVerificacion, { ok: true }>["motivo"], s
   ya_verificado: "Este reto ya estaba verificado.",
   no_verificado_en_plataforma: "Este reto no está verificado en la plataforma, así que no hay nada que quitar.",
 };
+
+/** Los avisos automáticos nunca deben impedir verificar un reto; la campana los vuelve a intentar sola. */
+async function sincronizarSinRomper() {
+  try {
+    await sincronizarAvisosAutomaticos();
+  } catch (e) {
+    console.error("No se pudieron sincronizar los avisos automáticos", e);
+  }
+}
 
 // Cada acción valida al superadmin en el servidor ANTES de tocar nada (I29): esconder el botón no basta.
 
@@ -41,8 +51,12 @@ export async function guardarRevision(_prev: EstadoAccion, datos: FormData): Pro
 export async function marcarVerificado(_prev: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
   const admin = await requireSuperadmin();
   if (demoPublica()) return SOLO_LECTURA;
+  // D19/I34: antes y después, para que la línea base (si es la primera vez) no se coma este «Reto nuevo».
+  await sincronizarSinRomper();
   const r = await verificarReto({ adminId: admin.id, slug: String(datos.get("slug") ?? ""), nota: String(datos.get("nota") ?? "") });
   if (!r.ok) return { ok: false, mensaje: MENSAJES[r.motivo] };
+  await sincronizarSinRomper();
+  revalidatePath("/admin/avisos");
   revalidatePath("/admin/retos");
   return { ok: true, mensaje: "Listo: el reto ya está publicado y se ve en el catálogo." };
 }
