@@ -106,18 +106,18 @@ test("teclado: abrir un paso con Enter, marcarlo hecho y se abre el siguiente", 
 
 test("el catálogo filtra con selects y muestra el estado vacío", async ({ page }) => {
   await page.goto("/catalogo");
-  await expect(page.getByText("Mostrando 5 de 5 retos")).toBeVisible();
+  await expect(page.getByText("Mostrando 6 de 6 retos")).toBeVisible();
   await page.getByLabel("Nivel").selectOption("2");
   await expect(page.getByRole("heading", { name: "Ningún reto coincide con estos filtros" })).toBeVisible();
   await page.getByRole("main").getByRole("button", { name: "Quitar filtros" }).last().click();
-  await expect(page.getByText("Mostrando 5 de 5 retos")).toBeVisible();
+  await expect(page.getByText("Mostrando 6 de 6 retos")).toBeVisible();
 });
 
 test("el catálogo filtra por categoría con los retos reales", async ({ page }) => {
   await page.goto("/catalogo");
   await page.getByLabel("Categoría").selectOption("asistentes");
   // D12: el filtro mira CUALQUIER categoría del reto (el de la ruta tiene `asistentes` como primera).
-  await expect(page.getByText("Mostrando 2 de 5 retos")).toBeVisible();
+  await expect(page.getByText("Mostrando 2 de 6 retos")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Tu primer bot" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Reto con caminos" })).toBeVisible();
 });

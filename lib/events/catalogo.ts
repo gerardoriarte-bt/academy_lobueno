@@ -17,6 +17,8 @@ export const TIPOS_DE_EVENTO = [
   "camino_elegido",
   "feedback_enviado",
   "uso_real_respondido",
+  "reto_verificado",
+  "reto_verificacion_retirada",
 ] as const;
 
 export type TipoDeEvento = (typeof TIPOS_DE_EVENTO)[number];

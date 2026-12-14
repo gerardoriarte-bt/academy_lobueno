@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import { NivelacionClient } from "@/components/encuesta/nivelacion-client";
 import { ResultadoNivelacion } from "@/components/encuesta/resultado-nivelacion";
 import { requireUsuario } from "@/lib/auth/dal";
-import { getRetos } from "@/lib/content/retos";
-import { aMeta } from "@/lib/content/tipos";
+import { retosVigentesMeta } from "@/lib/verificacion";
 import type { Respuestas } from "@/lib/nivelacion/cuestionario";
 import { armarResultado } from "@/lib/nivelacion/resultado-vista";
 import { obtenerToma1 } from "@/lib/nivelacion/toma";
@@ -18,7 +17,7 @@ export const metadata: Metadata = { title: "Evaluación inicial" };
 export default async function NivelacionPage() {
   const usuario = await requireUsuario();
   const toma = await obtenerToma1(usuario.id);
-  const retos = getRetos().map(aMeta);
+  const retos = await retosVigentesMeta();
   const primero = retos
     .filter((r) => r.recorrido === "tronco-comun" && r.estado === "publicado")
     .sort((a, b) => a.orden - b.orden)[0];

@@ -215,6 +215,47 @@ export const desbloqueosManuales = pgTable(
 );
 
 /**
+ * Verificaciones de retos hechas en la plataforma (D18, I28–I30). SOLO se insertan filas: nunca se edita
+ * ni se borra una (I29). La vigente de un reto es la última acción; si es `verificar`, el reto se abre.
+ */
+export const verificacionesRetos = pgTable(
+  "verificaciones_retos",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    retoSlug: text("reto_slug").notNull(),
+    /** Versión del reto en el MDX en el momento de la acción (I31). */
+    retoVersion: integer("reto_version").notNull(),
+    accion: text("accion").notNull(),
+    adminId: text("admin_id").references(() => users.id, { onDelete: "set null" }),
+    nota: text("nota"),
+    // clock_timestamp (no now): dos acciones seguidas siempre quedan en orden, aunque sea en el mismo milisegundo.
+    creadoEn: timestamp("creado_en", { mode: "date", withTimezone: true }).notNull().default(sql`clock_timestamp()`),
+  },
+  (t) => [
+    check("verificaciones_retos_accion", sql`${t.accion} in ('verificar', 'retirar')`),
+    index("verificaciones_retos_slug_idx").on(t.retoSlug, t.creadoEn),
+  ],
+);
+
+/** Revisión de cada punto de «Qué verificar» (D18, I31). La clave sale del texto del punto: si cambia, queda sin revisar. */
+export const revisionItemsReto = pgTable(
+  "revision_items_reto",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    retoSlug: text("reto_slug").notNull(),
+    clave: text("clave").notNull(),
+    estado: text("estado").notNull(),
+    nota: text("nota"),
+    adminId: text("admin_id").references(() => users.id, { onDelete: "set null" }),
+    actualizadoEn: timestamp("actualizado_en", { mode: "date", withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    unique("revision_items_reto_clave_unique").on(t.retoSlug, t.clave),
+    check("revision_items_reto_estado", sql`${t.estado} in ('funciona', 'problema')`),
+  ],
+);
+
+/**
  * "Me trabé" (I21). Nunca anónimo: persona, reto y paso son NOT NULL en la base. Ger lo ve en
  * Admin · Personas.
  */

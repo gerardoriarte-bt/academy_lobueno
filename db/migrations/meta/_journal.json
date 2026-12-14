@@ -50,6 +50,13 @@
       "when": 1796152684168,
       "tag": "0006_s2b_caminos_aperturas_impacto",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797257987512,
+      "tag": "0007_s8_verificacion_plataforma",
+      "breakpoints": true
     }
   ]
 }

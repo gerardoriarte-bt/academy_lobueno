@@ -1,4 +1,5 @@
-import { getAtajos, getPlan, getRetos, getRutas } from "../content/retos.ts";
+import { getAtajos, getPlan, getRutas } from "../content/retos.ts";
+import { retosVigentes } from "../verificacion/index.ts";
 import {
   armarChecklist,
   construirMatriz,
@@ -20,11 +21,11 @@ export type VistaPlan = {
 };
 
 /** Junta el contenido real (`content/`) con `content/plan.yml` y calcula las cuatro vistas de `/admin/plan`. */
-export function vistaPlan(): VistaPlan {
+export async function vistaPlan(): Promise<VistaPlan> {
   const plan = getPlan();
   const rutas = getRutas();
-  const porVerificar = new Map(listarRetosAdmin().map((f) => [f.slug, f.porVerificar]));
-  const retosReales = getRetos();
+  const porVerificar = new Map((await listarRetosAdmin()).map((f) => [f.slug, f.porVerificar]));
+  const retosReales = await retosVigentes(); // I28: el estado vigente, con lo verificado en la plataforma
   const retos: RetoPlan[] = retosReales.map((r) => ({
     id: r.id,
     slug: r.slug,

@@ -11,6 +11,7 @@ import {
 import { getRetos } from "../content/retos.ts";
 import { aMeta, type RetoMeta } from "../content/tipos.ts";
 import { registrarEvento } from "../events/index.ts";
+import { retosVigentesMeta } from "../verificacion/index.ts";
 import type { EstadoReto, InfoReto, RetoRef } from "./tipos.ts";
 
 export type { EstadoReto, InfoReto, RetoRef } from "./tipos.ts";
@@ -37,6 +38,11 @@ export const datosVacios = (): DatosDeProgreso => ({
   caminos: new Map(),
 });
 
+/**
+ * Los retos tal como dice el MDX, SIN lo verificado en la plataforma (D18): un `pendiente` sigue cerrado.
+ * Es solo para pruebas y para código que ya recibe la lista; los gates usan `retosVigentesMeta()` en cada
+ * pedido (I28). Si algún camino se quedara con esta, falla «cerrado» (Próximamente), nunca abre.
+ */
 export function retosDelCatalogo(): RetoMeta[] {
   return getRetos().map(aMeta);
 }
@@ -197,9 +203,11 @@ export async function registrarAperturas(
 
 export async function estadosDe(
   userId: string,
-  retos: RetoRef[] = retosDelCatalogo(),
+  retosDados?: RetoRef[],
   db: Db = getDb(),
 ): Promise<{ estados: Map<string, InfoReto>; datos: DatosDeProgreso }> {
+  // I28: sin lista explícita, los retos vigentes (MDX + verificación en la plataforma) de ESTE pedido.
+  const retos = retosDados ?? (await retosVigentesMeta(db));
   const datos = (await cargarDatos([userId], db)).get(userId)!;
   const estados = calcularEstados(retos, datos);
   await registrarAperturas(userId, retos, estados, datos, db);
@@ -218,9 +226,10 @@ export type AccesoReto<R extends RetoRef = RetoRef> =
 export async function puedeAbrir<R extends RetoRef = RetoMeta>(
   userId: string,
   retoSlug: string,
-  retos: R[] = retosDelCatalogo() as unknown as R[],
+  retosDados?: R[],
   db: Db = getDb(),
 ): Promise<AccesoReto<R>> {
+  const retos = retosDados ?? ((await retosVigentesMeta(db)) as unknown as R[]);
   const reto = retos.find((r) => r.slug === retoSlug);
   if (!reto) return { ok: false, motivo: "no_existe" };
   const { estados } = await estadosDe(userId, retos, db);
@@ -238,9 +247,10 @@ export async function puedeAbrir<R extends RetoRef = RetoMeta>(
 export async function puedeAbrirPara<R extends RetoRef = RetoMeta>(
   usuario: { id: string; rol: string },
   retoSlug: string,
-  retos: R[] = retosDelCatalogo() as unknown as R[],
+  retosDados?: R[],
   db: Db = getDb(),
 ): Promise<AccesoReto<R>> {
+  const retos = retosDados ?? ((await retosVigentesMeta(db)) as unknown as R[]);
   if (usuario.rol === "superadmin") {
     const reto = retos.find((r) => r.slug === retoSlug);
     return reto ? { ok: true, reto, estado: "disponible" } : { ok: false, motivo: "no_existe" };
@@ -258,9 +268,10 @@ export type ResultadoDesbloqueo =
  */
 export async function desbloquearManualmente(
   entrada: { adminId: string; userId: string; retoSlug: string },
-  retos: RetoRef[] = retosDelCatalogo(),
+  retosDados?: RetoRef[],
   db: Db = getDb(),
 ): Promise<ResultadoDesbloqueo> {
+  const retos = retosDados ?? (await retosVigentesMeta(db));
   const reto = retos.find((r) => r.slug === entrada.retoSlug);
   if (!reto) return { ok: false, motivo: "reto_no_existe" };
   if (reto.estado === "borrador") return { ok: false, motivo: "reto_no_disponible" };

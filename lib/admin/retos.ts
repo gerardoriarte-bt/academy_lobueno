@@ -1,7 +1,10 @@
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import path from "node:path";
 import { dirContenido } from "../content/cargar.ts";
-import { getRetos, getRutas } from "../content/retos.ts";
+import { getDb, type Db } from "../../db/index.ts";
+import { revisionItemsReto } from "../../db/schema.ts";
+import { getRutas } from "../content/retos.ts";
+import { claveDeItem, esEstadoRevision, retosVigentes, verificacionesVigentes, type EstadoRevision } from "../verificacion/index.ts";
 
 export type FilaRetoAdmin = {
   slug: string;
@@ -16,11 +19,24 @@ export type FilaRetoAdmin = {
   /** Comentarios `VERIFICAR` que quedan en el MDX: lo que falta confirmar en una cuenta real. */
   porVerificar: number;
   /** El detalle de cada `VERIFICAR`: dónde está (paso o «General») y qué hay que confirmar. */
-  itemsVerificar: ItemVerificar[];
+  itemsVerificar: ItemRevisable[];
   archivo: string;
+  /** Versión del reto en el MDX ahora. */
+  version: number;
+  /**
+   * D18: verificado en la plataforma (su última acción es «verificar»): fecha ISO y versión que se verificó.
+   * Solo aplica a un reto con `verificado: pendiente` en el MDX.
+   */
+  verificacionPlataforma: { fecha: string; version: number } | null;
+  /** I31: la versión del MDX es mayor que la verificada en la plataforma (el reto sigue publicado). */
+  cambioDesdeVerificacion: boolean;
+  /** La nota general que dejó quien verificó en la plataforma (solo la ve el superadmin). */
+  notaGeneral: string | null;
 };
 
 export type ItemVerificar = { donde: string; texto: string };
+/** Un punto de «Qué verificar» con su clave (sale del texto, I31) y su revisión, si la hay. */
+export type ItemRevisable = ItemVerificar & { clave: string; revision: { estado: EstadoRevision; nota: string | null } | null };
 
 /**
  * Lista de lo que falta confirmar en un reto, leída del MDX: comentarios `{/* VERIFICAR … *\/}` del cuerpo
@@ -59,12 +75,17 @@ function contarVerificar(): Map<string, { archivo: string; items: ItemVerificar[
 }
 
 /** Todos los retos para la revisión interna del superadmin, en el orden del catálogo. */
-export function listarRetosAdmin(): FilaRetoAdmin[] {
+export async function listarRetosAdmin(db: Db = getDb()): Promise<FilaRetoAdmin[]> {
   const rutas = getRutas();
   const titulos = new Map(rutas.map((r) => [r.id, r.titulo]));
   const orden = new Map(rutas.map((r, i) => [r.id, i + 1]));
   const verificar = contarVerificar();
-  return getRetos()
+  const revisiones = new Map<string, { estado: EstadoRevision; nota: string | null }>();
+  for (const f of await db.select().from(revisionItemsReto)) {
+    if (esEstadoRevision(f.estado)) revisiones.set(`${f.retoSlug}:${f.clave}`, { estado: f.estado, nota: f.nota });
+  }
+  const vigentes = await verificacionesVigentes(db);
+  return (await retosVigentes(db))
     .map((r) => {
       const v = verificar.get(r.slug);
       return {
@@ -78,7 +99,14 @@ export function listarRetosAdmin(): FilaRetoAdmin[] {
         pasos: r.pasos.length,
         caminos: r.caminos.map((c) => c.id),
         porVerificar: v?.items.length ?? 0,
-        itemsVerificar: v?.items ?? [],
+        itemsVerificar: (v?.items ?? []).map((it) => {
+          const clave = claveDeItem(it);
+          return { ...it, clave, revision: revisiones.get(`${r.slug}:${clave}`) ?? null };
+        }),
+        version: r.version,
+        verificacionPlataforma: r.verificacionPlataforma ?? null,
+        notaGeneral: vigentes.get(r.slug)?.nota ?? null,
+        cambioDesdeVerificacion: !!r.verificacionPlataforma && r.version > r.verificacionPlataforma.version,
         archivo: v?.archivo ?? `${r.slug}.mdx`,
         _g: r.recorrido === "ruta" ? (orden.get(r.ruta ?? "") ?? 99) : 0,
       };

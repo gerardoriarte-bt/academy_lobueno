@@ -8,6 +8,7 @@ import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { ErrorMessage } from "@/components/ui/error-message";
 import { getGlosario, getReto, getRetos } from "@/lib/content/retos";
 import { aMeta } from "@/lib/content/tipos";
+import { retosVigentes } from "@/lib/verificacion";
 import { requireNivelado } from "@/lib/auth/dal";
 import { areaDe } from "@/lib/nivelacion/toma";
 import { contactosSoporte } from "@/lib/contacto";
@@ -30,14 +31,17 @@ export async function generateMetadata({ params }: PageProps<"/reto/[slug]">): P
 
 export default async function RetoPage({ params }: PageProps<"/reto/[slug]">) {
   const { slug } = await params;
-  const completo = getReto(slug);
-  if (!completo) notFound();
+  if (!getReto(slug)) notFound();
 
   // I18: sin la toma 1 de la nivelación no se ve ningún reto (servidor + base).
   const usuario = await requireNivelado();
   const contactos = contactosSoporte();
   // D12: el área recomienda, no limita: todos ven todos los retos.
-  const retos = getRetos().map(aMeta);
+  // I28: los retos vigentes de este pedido (MDX + lo verificado en la plataforma), nunca el estado del MDX solo.
+  const vigentes = await retosVigentes();
+  const completo = vigentes.find((r) => r.slug === slug);
+  if (!completo) notFound();
+  const retos = vigentes.map(aMeta);
   const reto = aMeta(completo);
   // I4: el gate se decide AQUÍ, en el servidor, con la base. El candado del catálogo solo lo refleja.
   const acceso = await puedeAbrirPara(usuario, slug, retos);

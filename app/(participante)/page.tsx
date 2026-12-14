@@ -4,8 +4,8 @@ import {
   Clock,
   Gauge,
 } from "lucide-react";
-import { getRetos, getRutas } from "@/lib/content/retos";
-import { aMeta, type RetoMeta } from "@/lib/content/tipos";
+import { getRutas } from "@/lib/content/retos";
+import type { RetoMeta } from "@/lib/content/tipos";
 import { NIVEL_LABEL } from "@/lib/content/taxonomia";
 import { buttonVariants } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
@@ -13,6 +13,7 @@ import { requireNivelado } from "@/lib/auth/dal";
 import { pasosEfectivos } from "@/lib/progress/caminos";
 import { areaDe } from "@/lib/nivelacion/toma";
 import { estadosDe, ordenCatalogo } from "@/lib/unlock";
+import { retosVigentesMeta } from "@/lib/verificacion";
 import type { EstadoReto } from "@/lib/unlock/tipos";
 import { cn } from "@/lib/utils";
 import { NIVELES_MAPA, construirMapa } from "@/lib/content/mapa";
@@ -23,7 +24,7 @@ import { MapaAnimado } from "@/components/inicio/mapa-animado";
 export default async function InicioPage() {
   // I18: sin la toma 1 de la nivelación no hay inicio (servidor + base). D12: el área recomienda, no limita.
   const usuario = await requireNivelado();
-  const retos = getRetos().map(aMeta);
+  const retos = await retosVigentesMeta();
   const area = await areaDe(usuario.id);
   const { estados, datos } = await estadosDe(usuario.id, retos);
   const estadoDe = (id: string) => estados.get(id)!.estado;

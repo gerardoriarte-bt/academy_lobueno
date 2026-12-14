@@ -7,7 +7,8 @@ import { AREA_LABEL } from "../content/taxonomia.ts";
 import { EMPRESA_LABEL, etiquetaConOtra } from "../nivelacion/cuestionario.ts";
 import { FRASE_NIVEL, areaDeE1 } from "../nivelacion/toma.ts";
 import { pasosEfectivos } from "../progress/caminos.ts";
-import { calcularEstados, cargarDatos, ordenCatalogo, retosDelCatalogo } from "../unlock/index.ts";
+import { calcularEstados, cargarDatos, ordenCatalogo } from "../unlock/index.ts";
+import { retosVigentesMeta } from "../verificacion/index.ts";
 
 export type FilaMeTrabe = {
   id: string;
@@ -86,9 +87,11 @@ function resolverMeTrabe(
  */
 export async function listarMeTrabe(
   opciones: { limite?: number } = {},
-  retos: RetoMeta[] = retosDelCatalogo(),
+  retosDados?: RetoMeta[],
   db: Db = getDb(),
 ): Promise<FilaMeTrabe[]> {
+  // I28: sin lista explícita, los retos vigentes de ESTE pedido (MDX + verificación en la plataforma).
+  const retos = retosDados ?? (await retosVigentesMeta(db));
   const filas = await db
     .select({
       id: meTrabe.id,
@@ -114,9 +117,11 @@ export async function listarMeTrabe(
  * comparaciones: orden alfabético por email (regla 7).
  */
 export async function listarPersonas(
-  retos: RetoMeta[] = retosDelCatalogo(),
+  retosDados?: RetoMeta[],
   db: Db = getDb(),
 ): Promise<FilaPersona[]> {
+  // I28: sin lista explícita, los retos vigentes de ESTE pedido (MDX + verificación en la plataforma).
+  const retos = retosDados ?? (await retosVigentesMeta(db));
   const base = await db
     .select({
       email: allowlist.email,

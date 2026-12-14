@@ -5,7 +5,7 @@ import { allowlist, entregas, users } from "../../db/schema.ts";
 import type { RetoMeta } from "../content/tipos.ts";
 import { registrarEvento } from "../events/index.ts";
 import { esUuid } from "../progress/index.ts";
-import { retosDelCatalogo } from "../unlock/index.ts";
+import { retosVigentesMeta } from "../verificacion/index.ts";
 
 export const MAX_COMENTARIO = 2000;
 
@@ -22,9 +22,11 @@ export type ResultadoRevision =
  */
 export async function revisarEntrega(
   entrada: { adminId: string; entregaId: string; resultado: "aprobada" | "ajuste_pedido"; comentario?: string | null },
-  retos: RetoMeta[] = retosDelCatalogo(),
+  retosDados?: RetoMeta[],
   db: Db = getDb(),
 ): Promise<ResultadoRevision> {
+  // I28: sin lista explícita, los retos vigentes de ESTE pedido (MDX + verificación en la plataforma).
+  const retos = retosDados ?? (await retosVigentesMeta(db));
   if (entrada.resultado !== "aprobada" && entrada.resultado !== "ajuste_pedido") return { ok: false, motivo: "resultado_invalido" };
   if (!esUuid(entrada.entregaId)) return { ok: false, motivo: "entrega_no_existe" };
   const comentario = (entrada.comentario ?? "").trim();
@@ -90,9 +92,11 @@ export type FilaRevision = {
  */
 export async function listarColaRevision(
   opciones: { limiteRevisadas?: number } = {},
-  retos: RetoMeta[] = retosDelCatalogo(),
+  retosDados?: RetoMeta[],
   db: Db = getDb(),
 ): Promise<{ pendientes: FilaRevision[]; revisadas: FilaRevision[] }> {
+  // I28: sin lista explícita, los retos vigentes de ESTE pedido (MDX + verificación en la plataforma).
+  const retos = retosDados ?? (await retosVigentesMeta(db));
   const anterior = alias(entregas, "anterior");
   const base = () =>
     db

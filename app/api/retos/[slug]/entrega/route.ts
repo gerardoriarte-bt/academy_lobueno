@@ -3,7 +3,7 @@ import { cuerpoInvalido, exigirRetoAbierto, leerJson, respuesta } from "@/lib/ap
 import { enviarEntrega, type MotivoEntregaRechazada } from "@/lib/entregas";
 import { MAX_BYTES_IMAGEN } from "@/lib/entregas/imagen";
 import { demoPublica } from "@/lib/auth/entorno";
-import { estadosDe, retosDelCatalogo } from "@/lib/unlock";
+import { estadosDe } from "@/lib/unlock";
 
 const MENSAJES: Record<MotivoEntregaRechazada, string> = {
   intento_invalido: "No pudimos leer lo que enviaste. Recarga la página e inténtalo de nuevo.",
@@ -105,7 +105,7 @@ export async function POST(request: Request, ctx: RouteContext<"/api/retos/[slug
  */
 async function guardarAperturas(userId: string) {
   try {
-    await estadosDe(userId, retosDelCatalogo());
+    await estadosDe(userId);
   } catch (e) {
     console.error("No se pudieron guardar las aperturas:", e instanceof Error ? e.message : e);
   }

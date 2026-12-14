@@ -64,6 +64,11 @@ export type RetoMeta = {
   /** `pendiente` o la fecha AAAA-MM-DD en que se probó en la cuenta real. */
   verificado: string;
   estado: EstadoPublicacion;
+  /**
+   * D18: el superadmin lo verificó en la plataforma (la última acción registrada es «verificar»). Lo pone
+   * `lib/verificacion` en cada pedido; el MDX nunca lo trae. `version` es la que se verificó (I31).
+   */
+  verificacionPlataforma?: { fecha: string; version: number };
   antesDeEmpezar: string[];
   entrega: { instruccion: string; tipo: TipoEntrega; pregunta?: PreguntaImpacto };
   aplicaciones: { area: Area; ejemplo: string }[];

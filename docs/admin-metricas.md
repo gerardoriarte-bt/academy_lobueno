@@ -65,6 +65,8 @@ Todos llevan: `id`, `tipo`, `user_id` (nulo solo en feedback anónimo), `reto_id
 | `camino_elegido` | La persona elige o cambia el camino de un reto (D13) | `camino`, `anterior` |
 | `feedback_enviado` | Rating, comentario o comentario global | `canal`, `rating`; **sin `user_id` si es anónimo** |
 | `uso_real_respondido` | Respuesta al seguimiento a 7 días | `respuesta` |
+| `reto_verificado` | El superadmin marca un reto como verificado en la plataforma (D18, I29); se abre al instante | `admin_id` |
+| `reto_verificacion_retirada` | El superadmin quita una verificación hecha en la plataforma (D18, I29/I30) | `admin_id` |
 
 No se registra el texto que la persona pega en Gemini o n8n: la plataforma no lo ve y no
 debe verlo.

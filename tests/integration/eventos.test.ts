@@ -96,6 +96,6 @@ describe("I13 / I17 · idempotencia real contra Postgres", () => {
     await expect(
       registrarEvento({ tipo: "inventado" as never, userId: null, idempotencyKey: "x" }),
     ).rejects.toThrow(/desconocido/);
-    expect(TIPOS_DE_EVENTO).toHaveLength(17);
+    expect(TIPOS_DE_EVENTO).toHaveLength(19);
   });
 });

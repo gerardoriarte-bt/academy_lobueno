@@ -2,25 +2,47 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CircleCheck, Eye, TriangleAlert } from "lucide-react";
 import { Icon } from "@/components/ui/icon";
+import { RevisionReto } from "@/components/admin/revision-reto";
 import { requireSuperadmin } from "@/lib/auth/dal";
 import { listarRetosAdmin, type FilaRetoAdmin } from "@/lib/admin/retos";
 
 export const metadata: Metadata = { title: "Retos · Admin" };
 
 function Estado({ fila }: { fila: FilaRetoAdmin }) {
-  if (fila.verificado === "pendiente") {
+  const clase = "inline-flex flex-col gap-0.5 text-sm font-semibold text-neutral-900";
+  if (fila.verificado !== "pendiente") {
     return (
-      <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-neutral-900">
-        <Icon as={TriangleAlert} size={16} />
-        Pendiente
-        {fila.porVerificar > 0 && <span className="font-normal text-neutral-700">· {fila.porVerificar} por verificar</span>}
+      <span className={clase}>
+        <span className="inline-flex items-center gap-1.5">
+          <Icon as={CircleCheck} size={16} />
+          Verificado el {fila.verificado} (en el repo)
+        </span>
+      </span>
+    );
+  }
+  if (fila.verificacionPlataforma) {
+    return (
+      <span className={clase}>
+        <span className="inline-flex items-center gap-1.5">
+          <Icon as={CircleCheck} size={16} />
+          Verificado en la plataforma el {fila.verificacionPlataforma.fecha.slice(0, 10)}
+        </span>
+        {fila.cambioDesdeVerificacion && (
+          <span className="inline-flex items-center gap-1.5 font-normal text-accent-800">
+            <Icon as={TriangleAlert} size={16} />
+            Cambió desde tu verificación: revísalo de nuevo
+          </span>
+        )}
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-neutral-900">
-      <Icon as={CircleCheck} size={16} />
-      Verificado el {fila.verificado}
+    <span className={clase}>
+      <span className="inline-flex items-center gap-1.5">
+        <Icon as={TriangleAlert} size={16} />
+        Pendiente
+        {fila.porVerificar > 0 && <span className="font-normal text-neutral-700">· {fila.porVerificar} por verificar</span>}
+      </span>
     </span>
   );
 }
@@ -28,8 +50,8 @@ function Estado({ fila }: { fila: FilaRetoAdmin }) {
 // Revisión interna del contenido (D7: el superadmin abre cualquier reto, también los pendientes).
 export default async function RetosAdminPage() {
   await requireSuperadmin();
-  const filas = listarRetosAdmin();
-  const pendientes = filas.filter((f) => f.verificado === "pendiente").length;
+  const filas = await listarRetosAdmin();
+  const pendientes = filas.filter((f) => f.verificado === "pendiente" && !f.verificacionPlataforma).length;
   const grupos = [...new Set(filas.map((f) => f.grupo))];
 
   return (
@@ -41,8 +63,9 @@ export default async function RetosAdminPage() {
           bloqueados. {pendientes} de {filas.length} siguen pendientes de verificar.
         </p>
         <p className="mt-2 max-w-[70ch] text-sm text-neutral-700">
-          Para publicar uno: hazlo completo con tu cuenta de trabajo revisando su lista «Qué verificar» y pásale a
-          Claude lo que encontraste. Él corrige el reto, quita las marcas y lo marca como verificado.
+          Para publicar uno: hazlo completo con tu cuenta de trabajo, marca cada punto de «Qué verificar» como
+          «Funciona» o «Hay un problema» y pulsa «Marcar como verificado»: se publica al instante. Después usa
+          «Copiar para Claude» para que él ponga el reto al día en el repo con tus notas y la fecha.
         </p>
       </header>
 
@@ -74,24 +97,7 @@ export default async function RetosAdminPage() {
                     <Icon as={Eye} size={16} />
                     Revisar<span className="sr-only"> {f.titulo}</span>
                   </Link>
-                  {f.itemsVerificar.length > 0 && (
-                    <details className="w-full border-t border-neutral-200 pt-2">
-                      <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-semibold text-neutral-900">
-                        Qué verificar ({f.itemsVerificar.length})
-                      </summary>
-                      <ul className="mt-1 space-y-2 pb-1">
-                        {f.itemsVerificar.map((it, i) => (
-                          <li key={i} className="flex gap-3 text-sm">
-                            <span aria-hidden="true" className="mt-0.5 inline-block size-4 shrink-0 border-2 border-neutral-900" />
-                            <span>
-                              <span className="font-semibold text-neutral-900">{it.donde}:</span>{" "}
-                              <span className="text-neutral-700">{it.texto}</span>
-                            </span>
-                          </li>
-                        ))}
-                      </ul>
-                    </details>
-                  )}
+                  {(f.itemsVerificar.length > 0 || f.verificado === "pendiente") && <RevisionReto fila={f} />}
                 </li>
               ))}
           </ul>

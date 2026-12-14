@@ -1,6 +1,5 @@
 import { contactosSoporte } from "../contacto.ts";
 import { puedeAbrirPara, textoQueFalta } from "../unlock/index.ts";
-import { retosDelCatalogo } from "../unlock/index.ts";
 import { tieneToma1 } from "../nivelacion/toma.ts";
 import { cookiesDesdeHeader, tokenDeSesionActiva, usuarioDesdeToken, type UsuarioSesion } from "../auth/sesion.ts";
 import type { RetoMeta } from "../content/tipos.ts";
@@ -38,7 +37,7 @@ export async function exigirRetoAbierto(
 
   // D12: el área recomienda, no limita: todos ven el mismo catálogo. D7: el superadmin abre cualquier
   // reto (también borrador); el desbloqueo no lo frena.
-  const acceso = await puedeAbrirPara(usuario, slug, retosDelCatalogo());
+  const acceso = await puedeAbrirPara(usuario, slug);
   if (!acceso.ok) {
     if (acceso.motivo === "no_existe") return respuesta({ error: "Ese reto no existe." }, 404);
     const previo = acceso.previo;

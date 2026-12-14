@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Plan · Admin" };
 // el contenido vive en el repo (content/ y content/plan.yml), no se edita en la web.
 export default async function PlanAdminPage() {
   await requireSuperadmin();
-  const { resumen, matriz, cobertura, checklist } = vistaPlan();
+  const { resumen, matriz, cobertura, checklist } = await vistaPlan();
   const numeros: { valor: number; texto: string }[] = [
     { valor: resumen.publicados, texto: "publicados" },
     { valor: resumen.verificados, texto: "verificados" },
