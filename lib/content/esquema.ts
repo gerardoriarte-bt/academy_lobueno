@@ -157,11 +157,11 @@ export const retoSchema = z
     if (r.recorrido === "ruta" && !r.ruta) fallo(["ruta"], "un reto de una ruta necesita `ruta: <id de content/rutas.yml>`");
     if (r.recorrido === "tronco-comun" && r.ruta) fallo(["ruta"], "el tronco común no lleva `ruta`");
 
-    // D13: nivel 1 sin caminos; nivel 2 y 3 con al menos google y claude.
+    // D13: nivel 2 y 3 con al menos google y claude. Nivel 1: caminos opcionales (dueño, 2026-12-16),
+    // pero si los tiene, también google y claude («Configura tu asistente»).
     const ids = (r.caminos ?? []).map((c) => c.id);
     if (new Set(ids).size !== ids.length) fallo(["caminos"], "un camino está repetido");
-    if (r.nivel === 1 && ids.length > 0) fallo(["caminos"], "el nivel 1 no lleva caminos (D13)");
-    if (r.nivel >= 2) {
+    if (r.nivel >= 2 || ids.length > 0) {
       for (const obligatorio of CAMINOS_OBLIGATORIOS) {
         if (!ids.includes(obligatorio)) fallo(["caminos"], `el nivel ${r.nivel} necesita el camino «${obligatorio}» (D13)`);
       }

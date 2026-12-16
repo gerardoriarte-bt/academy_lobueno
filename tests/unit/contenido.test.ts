@@ -100,7 +100,7 @@ describe("I8 · el schema del reto", () => {
       /máximo 3 ejemplos por área/,
     ],
     ["un reto de nivel 1 con una lectura que requiere código", (t) => rompe(t, "url: https://example.com/guia", "url: https://example.com/guia\n    requiere_codigo: true"), /nivel 1 o 2 no puede tener materiales ni lecturas con `requiere_codigo: true`/],
-    ["un reto de nivel 1 con caminos", (t) => rompe(t, "entrega:", "caminos:\n  - id: google\n    titulo: Con Google\nentrega:"), /el nivel 1 no lleva caminos/],
+    ["un reto de nivel 1 con caminos sin el camino `claude`", (t) => rompe(t, "entrega:", "caminos:\n  - id: google\n    titulo: Con Google\nentrega:"), /el nivel 1 necesita el camino «claude»/],
     ["recorrido ruta sin `ruta`", (t) => rompe(t, "recorrido: tronco-comun", "recorrido: ruta"), /necesita `ruta:/],
     ["tronco común con `ruta`", (t) => rompe(t, "recorrido: tronco-comun", "recorrido: tronco-comun\nruta: demo"), /el tronco común no lleva `ruta`/],
     ["`bloquea` que no es booleano", (t) => rompe(t, "orden: 1", "orden: 1\nbloquea: quizás"), /frontmatter · bloquea/],
@@ -188,6 +188,12 @@ describe("I8 · caminos (D13)", () => {
       expect(r.reto).toBeUndefined();
     });
   }
+
+  it("acepta un reto de nivel 1 con los caminos google y claude (dueño, 2026-12-16)", () => {
+    const r = validar(rompe(CON_CAMINOS, "nivel: 2", "nivel: 1"), NOMBRE_CAMINOS);
+    expect(r.errores).toEqual([]);
+    expect(r.reto?.caminos.map((c) => c.id)).toEqual(["google", "claude"]);
+  });
 
   it("los pasos quedan en orden de documento, cada uno con su camino (o ninguno si es común)", () => {
     const r = validar(CON_CAMINOS, NOMBRE_CAMINOS);
@@ -425,12 +431,14 @@ describe("contenido real (content/)", () => {
     expect(real.retos.filter((r) => r.requiereEquipo === "mac-apple").map((r) => r.id).sort()).toEqual(["conecta-claude-con-davinci", "edicion-con-claude-y-davinci"]);
   });
 
-  it("D13: todo reto de nivel 2 o 3 tiene los caminos google y claude; los de nivel 1 no tienen caminos", () => {
+  it("D13: todo reto de nivel 2 o 3 tiene los caminos google y claude; los de nivel 1 no tienen caminos o tienen esos dos", () => {
     for (const r of real.retos) {
       const ids = r.caminos.map((c) => c.id);
-      if (r.nivel === 1) expect(ids, r.id).toEqual([]);
-      else expect(ids, r.id).toEqual(expect.arrayContaining(["google", "claude"]));
+      if (r.nivel === 1 && ids.length === 0) continue;
+      expect(ids, r.id).toEqual(expect.arrayContaining(["google", "claude"]));
     }
+    // El único de nivel 1 con caminos hoy (2026-12-16).
+    expect(real.retos.filter((r) => r.nivel === 1 && r.caminos.length > 0).map((r) => r.id)).toEqual(["configura-claude"]);
   });
 
   it("idea_clave (entrega 2026-12-08e): los 43 retos la traen", () => {
@@ -445,13 +453,13 @@ describe("contenido real (content/)", () => {
     }
   });
 
-  it("solo se publica lo verificado: los 4 retos del tronco que Ger verificó el 2026-12-02; el resto sigue pendiente", () => {
+  it("solo se publica lo verificado: los 4 retos del tronco que Ger verificó (2026-12-02 y 2026-12-16); el resto sigue pendiente", () => {
     for (const r of real.retos) {
       if (r.verificado === "pendiente") expect(r.estado, r.id).toBe("borrador");
       else expect(r.estado, r.id).toBe("publicado");
     }
     expect(real.retos.filter((r) => r.estado === "publicado").map((r) => r.id).sort()).toEqual(
-      ["configura-claude", "prompts-que-sirven", "tu-cuaderno-de-consulta", "tu-primer-asistente"],
+      ["prompts-que-sirven", "tu-biblioteca-de-prompts", "tu-cuaderno-de-consulta", "tu-primer-asistente"],
     );
     expect(real.retos.filter((r) => r.recorrido === "ruta").every((r) => r.verificado === "pendiente")).toBe(true);
   });

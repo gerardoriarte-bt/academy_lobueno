@@ -217,7 +217,7 @@ Orden fijo: pasos → `<SiAlgoFalla>` → `<ParaIrMasAlla>` (opcional). El resto
 | `<Media src descripcion>` | mp4/webm en loop, sin audio, ≤ 15 s y ≤ 2 MB. La `descripcion` es obligatoria. |
 | `<Recurso titulo tipo url>` | Ayuda puntual dentro del paso. |
 | `<SiAlgoFalla>` | Los 3 errores **reales** que aparecieron al probarlo. |
-| `<Camino id>` | Solo en nivel 3 con `caminos` (sección 5). |
+| `<Camino id>` | Solo en retos con `caminos` (sección 5). |
 | `[[termino]]` | Enlaza al glosario. El término tiene que existir en `glosario.yml`. |
 
 Texto: botones de otras herramientas exactos y entre «», español neutro con tú (nada de voseo),
@@ -225,9 +225,9 @@ ninguna palabra técnica sin `[[glosario]]`.
 
 ---
 
-## 5. Caminos (nivel 2 y 3, obligatorios)
+## 5. Caminos (obligatorios en nivel 2 y 3, opcionales en nivel 1)
 
-Mismo concepto con distintas herramientas (D13). Nivel 1: sin caminos. Nivel 2 y 3: `caminos`
+Mismo concepto con distintas herramientas (D13). Nivel 1: sin caminos, salvo que el reto ofrezca `google` y `claude` (2026-12-16, «Configura tu asistente de IA»). Nivel 2 y 3: `caminos`
 obligatorio, con al menos `google` y `claude` (`google` abarca Gems, Workspace Studio, Gemini en
 Sheets o Gemini CLI). `n8n` y `chatgpt` son opcionales. Ninguna cuenta bloquea: tener la
 herramienta es un requisito recomendado (D14). En el frontmatter:

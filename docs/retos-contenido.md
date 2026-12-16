@@ -199,7 +199,7 @@ Reglas del schema:
 
 ### Caminos (retos con varias herramientas)
 
-Un reto de nivel 3 puede enseñar el mismo concepto con distintas herramientas. Cada opción es
+Un reto puede enseñar el mismo concepto con distintas herramientas (obligatorio en nivel 2 y 3 con `google` y `claude`; opcional en nivel 1, y si los tiene, también esos dos). Cada opción es
 un **camino**:
 
 ```yaml

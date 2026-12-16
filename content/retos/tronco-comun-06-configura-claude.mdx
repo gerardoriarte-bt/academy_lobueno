@@ -1,9 +1,9 @@
 ---
 id: configura-claude
 tipo: reto
-titulo: Configura Claude para tu trabajo
-resumen: Deja tu cuenta de Claude lista para trabajar, con tus instrucciones, la memoria, los conectores de Google y un proyecto para una tarea que repites cada semana.
-para_que_sirve: Que Claude te responda ya sabiendo quién eres y cómo trabajas, que pueda consultar tu correo, tu calendario y tus documentos, y que una tarea recurrente arranque con todo el contexto cargado.
+titulo: Configura tu asistente de IA para tu trabajo
+resumen: Deja Gemini o Claude listo para trabajar, con tus instrucciones, la memoria, el acceso a tu correo, tu calendario y tus documentos, y un espacio para una tarea que repites cada semana.
+para_que_sirve: Que tu asistente te responda ya sabiendo quién eres y cómo trabajas, que pueda consultar tu correo, tu calendario y tus documentos, y que una tarea recurrente arranque con todo el contexto cargado.
 idea_clave: >-
   Cada asistente trabaja con lo que sabe de ti en ese momento: tus instrucciones, su memoria y lo que
   puede consultar con sus conectores. Configurarlo bien una vez es darle contexto permanente, para no
@@ -16,44 +16,60 @@ recorrido: tronco-comun
 orden: 6
 bloquea: false
 duracion_min: 45
-herramientas: [claude]
-version: 2
-verificado: 2026-12-02      # verificado por Ger con la cuenta de trabajo
+herramientas: [gemini, workspace-studio, claude]
+version: 3
+verificado: pendiente      # v3 (2026-12-16): camino de Gemini nuevo; el de Claude se verificó el 2026-12-02. Volver a verificar los dos.
+caminos:
+  - id: google
+    titulo: Con Gemini
+    requisitos: [Gemini con tu cuenta de trabajo, La skill que creaste en «Tu primer asistente»]
+  - id: claude
+    titulo: Con Claude
+    requisitos: [Una cuenta de Claude de la empresa (te llegó la invitación por correo)]
 aplicaciones:
   - area: marketing
-    ejemplo: Un proyecto «Reportes de campaña» que ya conoce tu formato de informe y tus métricas de siempre.
+    ejemplo: Un espacio «Reportes de campaña» que ya conoce tu formato de informe y tus métricas de siempre.
   - area: pm
-    ejemplo: Un proyecto por cuenta con el cronograma y el brief, para escribir el correo de estado de cada semana.
+    ejemplo: Un espacio por cuenta con el cronograma y el brief, para escribir el correo de estado de cada semana.
   - area: comunicaciones
-    ejemplo: Un proyecto con el manual de tono de la marca, para que cada borrador ya salga con la voz correcta.
+    ejemplo: Un espacio con el manual de tono de la marca, para que cada borrador ya salga con la voz correcta.
   - area: creativos
-    ejemplo: Un proyecto con la guía de marca de un cliente, para revisar textos y proponer variaciones dentro de la marca.
+    ejemplo: Un espacio con la guía de marca de un cliente, para revisar textos y proponer variaciones dentro de la marca.
   - area: legal
-    ejemplo: Un proyecto con tus modelos de cláusulas aprobadas, para explicarlas en lenguaje simple, sin datos de casos reales.
+    ejemplo: Un espacio con tus modelos de cláusulas aprobadas, para explicarlas en lenguaje simple, sin datos de casos reales.
 antes_de_empezar:
   - Terminé "Tu primer asistente"
-  - Tengo una cuenta de Claude de la empresa (me llegó la invitación por correo)
+  - Puedo entrar a Gemini o a Claude con mi cuenta de trabajo
   - Elegí una tarea que repito cada semana y de 1 a 3 documentos de referencia, sin datos en rojo
 entrega:
-  instruccion: Sube una captura de tu proyecto con la respuesta del paso 7.
+  instruccion: Sube una captura de la respuesta del último paso, dentro de tu proyecto de Claude o con tu skill de Gemini.
   tipo: imagen
   pregunta:
-    texto: ¿Cuántos minutos por semana te ahorraría tener esa tarea en un proyecto de Claude?
+    texto: ¿Cuántos minutos por semana te ahorraría tener esa tarea con tu asistente ya configurado?
     tipo: numero
 materiales:
-  - titulo: Plantilla de instrucciones para Claude
+  - titulo: Plantilla de instrucciones para tu asistente
     tipo: plantilla
     url: /recursos/plantillas/instrucciones-para-claude.txt
-    para_que: La llenas en el paso 2 y la pegas en tus instrucciones.
+    para_que: La llenas en el paso 1 y la pegas en las instrucciones de Gemini o de Claude.
   - titulo: Plantilla de la fórmula de 5 partes
     tipo: plantilla
     url: /recursos/plantillas/formula-prompt.txt
-    para_que: La usas en el paso 6 para escribir las instrucciones del proyecto.
+    para_que: La usas para escribir las instrucciones de tu tarea, en tu skill o en tu proyecto.
   - titulo: Semáforo de datos de la Academia
     tipo: guia
     url: /recursos/semaforo-datos.txt
-    para_que: Para decidir en los pasos 4 a 6 qué recuerda Claude y qué documentos le das.
+    para_que: Para decidir qué recuerda tu asistente y qué documentos le das.
 para_aprender_mas:
+  - titulo: Memoria de tus chats anteriores en Gemini (Google)
+    tipo: guia
+    url: https://support.google.com/gemini/answer/16598469?hl=es-419
+    duracion_min: 5
+  - titulo: Instrucciones personalizadas de Gemini en más apps de Workspace (Google)
+    tipo: guia
+    url: https://workspaceupdates.googleblog.com/2026/09/custom-instructions-for-gemini-in-Workspace-now-available-in-more-apps.html
+    idioma: en
+    duracion_min: 3
   - titulo: Comprender las funciones de personalización de Claude
     tipo: guia
     url: https://support.claude.com/es/articles/10185728
@@ -72,74 +88,114 @@ para_aprender_mas:
     duracion_min: 5
 ---
 
-<Paso id="entrar" titulo="Entra con tu cuenta de trabajo">
+<Paso id="preparar-instrucciones" titulo="Escribe tus instrucciones">
+  Llena la plantilla con tus datos: quién eres, en qué trabajas, con quién y cómo quieres las
+  respuestas. Sirve igual para Gemini y para Claude. Guárdala en un documento: la vas a pegar en
+  el paso siguiente.
+
+  <Recurso titulo="Plantilla de instrucciones para tu asistente" tipo="plantilla" url="/recursos/plantillas/instrucciones-para-claude.txt" />
+  <Ojo>Estas instrucciones se aplican a todos tus chats. Pon lo que vale siempre; lo de una tarea puntual va en tu skill o en tu proyecto.</Ojo>
+  <DeberiasVer>Tus instrucciones en 10 líneas o menos, sin datos en rojo del semáforo.</DeberiasVer>
+</Paso>
+
+<Camino id="google">
+
+<Paso id="g-instrucciones" titulo="Entra a Gemini y pega tus instrucciones">
+  Entra a gemini.google.com con tu cuenta de trabajo y revisa arriba a la derecha que sea la de
+  la empresa. Abre «Configuración y ayuda» > «Instrucciones para Gemini», toca «Agregar», pega
+  tu texto y guarda.
+
+  {/* VERIFICAR, camino de Google: nombre exacto en español del menú de instrucciones en la cuenta
+      Enterprise («Instrucciones para Gemini», «Contexto personal» u otro) y que las instrucciones
+      también se apliquen en el panel de Gemini de Gmail y Docs (novedad de septiembre de 2026). */}
+  <Ojo>Con una cuenta personal tus conversaciones no tienen las protecciones de la cuenta de trabajo. Revisa la cuenta antes de pegar nada.</Ojo>
+  <DeberiasVer>Tus instrucciones guardadas en la configuración de Gemini.</DeberiasVer>
+</Paso>
+
+<Paso id="g-memoria-apps" titulo="Decide qué hace la memoria y revisa tus apps">
+  En la misma configuración, busca el interruptor de [[memoria]] de tus chats anteriores.
+  Actívalo si quieres que Gemini recuerde tu contexto de trabajo de un chat a otro. Después
+  revisa en «Apps» que Gmail, Google Calendar y Google Drive estén activos. Para probar,
+  escribe en un chat nuevo: «¿Qué reuniones tengo mañana?».
+
+  {/* VERIFICAR, camino de Google: que la memoria de chats anteriores esté habilitada en la cuenta
+      Enterprise y cómo se llama en español; nombre de la sección «Apps» y si Gmail, Calendar y Drive
+      vienen activos por defecto. */}
+  <Ojo>Si no ves el interruptor de memoria, la organización todavía no la habilitó. Sigue con el reto: es un ajuste central, no de tu cuenta.</Ojo>
+  <DeberiasVer>La memoria activada o desactivada por decisión tuya, y una respuesta con tus reuniones reales de mañana.</DeberiasVer>
+</Paso>
+
+<Paso id="g-skill" titulo="Prepara tu skill para la tarea de cada semana">
+  Entra a studio.workspace.google.com y abre «Skills». Si la [[skill]] que creaste en «Tu primer
+  asistente» es para esta tarea, ábrela; si no, crea una nueva igual que en ese reto. Revisa que
+  las instrucciones sigan la fórmula de 5 partes y súmale de 1 a 3 documentos de referencia de
+  tu tarea.
+
+  <Recurso titulo="Plantilla de la fórmula de 5 partes" tipo="plantilla" url="/recursos/plantillas/formula-prompt.txt" />
+  <Ojo>Tus instrucciones del paso 2 valen para todo; lo propio de esta tarea va en la skill. Si lo mezclas, Gemini aplica reglas de una tarea donde no corresponde.</Ojo>
+  <DeberiasVer>Tu skill activa, con instrucciones de 5 partes y de 1 a 3 documentos de referencia.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Camino id="claude">
+
+<Paso id="instrucciones" titulo="Entra a Claude y pega tus instrucciones">
   Entra a claude.ai y elige «Continuar con Google» con tu correo de trabajo. Haz clic en tus
-  iniciales, abajo a la izquierda, y revisa que aparezca el nombre de la organización.
+  iniciales, abajo a la izquierda, y revisa que aparezca el nombre de la organización. Después
+  entra a «Configuración» > «Tu Claude», pega tu texto en «Instrucciones» y guarda.
 
   <Ojo>Usa siempre la cuenta de la empresa. En una cuenta personal, tus chats no tienen las protecciones ni las reglas de la organización.</Ojo>
-  <DeberiasVer>El menú de tu cuenta con el nombre de la organización, no solo tu nombre.</DeberiasVer>
+  <DeberiasVer>El nombre de la organización en tu cuenta y tus instrucciones guardadas.</DeberiasVer>
 </Paso>
 
-<Paso id="instrucciones" titulo="Escribe tus instrucciones">
-  Llena la plantilla con tus datos. Después haz clic en tus iniciales, entra a «Configuración»
-  > «Tu Claude» y pega tu texto en «Instrucciones». Guarda.
-
-  <Recurso titulo="Plantilla de instrucciones para Claude" tipo="plantilla" url="/recursos/plantillas/instrucciones-para-claude.txt" />
-  <Ojo>Estas instrucciones se aplican a todos tus chats. Pon lo que vale siempre; lo de una tarea puntual va en un proyecto (paso 6).</Ojo>
-  <DeberiasVer>Tus instrucciones guardadas, en 10 líneas o menos.</DeberiasVer>
-</Paso>
-
-<Paso id="probar-instrucciones" titulo="Comprueba que te conoce">
-  Abre un chat nuevo y pide algo típico de tu semana, sin explicar quién eres. Por ejemplo:
-  «Escribe el correo para avisar que la entrega se mueve un día».
-
-  <DeberiasVer>Una respuesta con tu tono y tu formato, que se nota escrita para tu rol aunque no lo explicaste.</DeberiasVer>
-</Paso>
-
-<Paso id="memoria" titulo="Decide qué hace la memoria">
-  En «Configuración» > «Tu Claude», revisa los dos interruptores de memoria: uno genera
-  [[memoria]] a partir de tus chats y el otro le permite buscar en tus conversaciones
-  anteriores. Actívalos si quieres que Claude recuerde tu contexto de trabajo de un chat a
-  otro. Lo que guarda lo puedes leer, editar y borrar en esa misma sección.
-
-  <Ojo>Si no ves los interruptores, la organización todavía no habilitó la memoria. Sigue con el reto: es un ajuste central, no de tu cuenta.</Ojo>
-  <DeberiasVer>La memoria activada o desactivada por decisión tuya, y sabes dónde ver lo que Claude recuerda.</DeberiasVer>
-</Paso>
-
-<Paso id="conectores" titulo="Conecta tu correo, tu calendario y tu Drive">
-  En un chat nuevo, toca el botón «+» debajo del cuadro para escribir y entra a «Conectores».
-  Activa Gmail, Google Calendar y Google Drive, e inicia sesión con tu cuenta de trabajo. Para
+<Paso id="c-memoria-conectores" titulo="Decide qué hace la memoria y conecta tus apps">
+  En «Configuración» > «Tu Claude», revisa los dos interruptores de [[memoria]]: uno la genera a
+  partir de tus chats y el otro le permite buscar en tus conversaciones anteriores. Actívalos si
+  quieres que Claude recuerde tu contexto de trabajo. Después, en un chat nuevo, toca «+» >
+  «Conectores» y activa Gmail, Google Calendar y Google Drive con tu cuenta de trabajo. Para
   probar, pregunta: «¿Qué reuniones tengo mañana?».
 
   <Ojo>Cada [[conector]] actúa con tu permiso: antes de enviar un correo o mover un archivo, Claude te pide que lo apruebes. Léelo antes de aceptar.</Ojo>
-  <DeberiasVer>Los tres conectores activos y una respuesta con tus reuniones reales de mañana.</DeberiasVer>
+  <DeberiasVer>La memoria decidida por ti, los tres conectores activos y una respuesta con tus reuniones reales de mañana.</DeberiasVer>
 </Paso>
 
 <Paso id="crear-proyecto" titulo="Crea un proyecto para tu tarea de cada semana">
   Entra a «Proyectos» en la barra lateral y toca «+ Nuevo proyecto». Ponle el nombre de tu
   tarea. En «Establecer instrucciones del proyecto», escribe cómo quieres esa tarea con la
-  fórmula de 5 partes de «Prompts que sirven». Después agrega tus documentos de referencia al conocimiento
-  del proyecto.
+  fórmula de 5 partes de «Prompts que sirven». Después agrega tus documentos de referencia al
+  conocimiento del proyecto.
 
   <Recurso titulo="Plantilla de la fórmula de 5 partes" tipo="plantilla" url="/recursos/plantillas/formula-prompt.txt" />
   <Ojo>Agrega los documentos desde Google Drive cuando puedas: así Claude usa siempre la versión más reciente.</Ojo>
   <DeberiasVer>Un [[proyecto-claude]] con nombre, instrucciones y de 1 a 3 documentos de referencia.</DeberiasVer>
 </Paso>
 
-<Paso id="probar-proyecto" titulo="Pruébalo con la tarea real">
-  Abre un chat dentro del proyecto y pide la tarea de esta semana en una sola línea, sin pegar
-  contexto. Después pide lo mismo en un chat fuera del proyecto y compara.
+</Camino>
 
-  <DeberiasVer>Dentro del proyecto, una respuesta que ya usa tus instrucciones y tus documentos. Afuera, una más genérica que tendrías que corregir.</DeberiasVer>
+<Paso id="probar-instrucciones" titulo="Comprueba que te conoce">
+  Abre un chat nuevo en tu asistente y pide algo típico de tu semana, sin explicar quién eres.
+  Por ejemplo: «Escribe el correo para avisar que la entrega se mueve un día».
+
+  <DeberiasVer>Una respuesta con tu tono y tu formato, que se nota escrita para tu rol aunque no lo explicaste.</DeberiasVer>
+</Paso>
+
+<Paso id="probar-tarea-real" titulo="Pruébalo con la tarea real">
+  Pide la tarea de esta semana en una sola línea, sin pegar contexto. Con Gemini, abre un
+  documento, abre el panel de Gemini y llama a tu skill con @. Con Claude, abre un chat dentro
+  de tu proyecto. Después pide lo mismo sin la skill o fuera del proyecto, y compara.
+
+  <DeberiasVer>Con tu skill o tu proyecto, una respuesta que ya usa tus instrucciones y tus documentos. Sin ellos, una más genérica que tendrías que corregir.</DeberiasVer>
 </Paso>
 
 <SiAlgoFalla>
-  - **No aparece el nombre de la organización:** entraste con una cuenta personal o la invitación no se aceptó. Sal, vuelve a entrar con tu correo de trabajo y busca la invitación en tu bandeja.
-  - **Claude ignora tus instrucciones:** son largas o se contradicen. Déjalas en 10 líneas y abre un chat nuevo para probarlas: los chats viejos no las toman.
-  - **No ves los conectores de Google:** la organización todavía no los habilitó. Avisa en el canal de la Academia y sigue con el paso 6.
+  - **No aparece tu cuenta de trabajo o el nombre de la organización:** entraste con una cuenta personal o, en Claude, la invitación no se aceptó. Sal, vuelve a entrar con tu correo de trabajo y busca la invitación en tu bandeja.
+  - **Ignora tus instrucciones:** son largas o se contradicen. Déjalas en 10 líneas y abre un chat nuevo para probarlas: los chats viejos no las toman.
+  - **No ves la memoria, las apps o los conectores de Google:** la organización todavía no los habilitó. Avísale a Gerardo Riarte o Mauricio Pardo y sigue con el paso de la skill o del proyecto.
 </SiAlgoFalla>
 
 <ParaIrMasAlla>
-  Comparte tu proyecto con una persona de tu equipo que haga la misma tarea. Si los dos lo usan
-  una semana, van a ver qué falta en las instrucciones mucho más rápido que solos.
+  Haz el otro camino con la misma tarea y compara: ¿qué asistente te dio una respuesta más
+  usable sin corregir? También puedes compartir tu skill o tu proyecto con una persona de tu
+  equipo que haga la misma tarea y usarlo los dos una semana.
 </ParaIrMasAlla>

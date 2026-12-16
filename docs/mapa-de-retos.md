@@ -57,7 +57,7 @@ dan la profundidad.
 ```
 TRONCO COMÚN (fases 0–2, obligatorio, en orden, ~4 h 45 min)
   1 La IA predice, no sabe ─ 2 Prompts que sirven ─ 3 Tu biblioteca de prompts
-  4 Tu cuaderno de consulta ─ 5 Tu primer asistente ─ 6 Configura Claude (no bloquea)
+  4 Tu cuaderno de consulta ─ 5 Tu primer asistente ─ 6 Configura tu asistente de IA (no bloquea; Gemini o Claude)
   7 Que otra persona lo use sin ti
         │
         ▼  al terminar el tronco se abren TODAS las rutas a la vez (regla actual, D12)
@@ -91,7 +91,7 @@ Estado: **V** verificado y publicado · **E** escrito, falta verificar · **N** 
 | 3 | 1 | Salida | Tu biblioteca de prompts | 1 | E |
 | 4 | 2 | Construcción | Tu cuaderno de consulta | 1 | V |
 | 5 | 2 | Construcción | Tu primer asistente | 1 | V |
-| 6 | 2 | Opcional (`bloquea: false`) | Configura Claude | 1 | V |
+| 6 | 2 | Opcional (`bloquea: false`) | Configura tu asistente de IA (caminos Gemini y Claude, v3) | 1 | E |
 | 7 | 2 | Salida | Que otra persona lo use sin ti | 1 | E |
 
 ### Camino común (`camino-comun`, fases 3–10)
