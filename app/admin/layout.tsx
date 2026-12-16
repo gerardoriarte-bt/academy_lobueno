@@ -4,6 +4,7 @@ import { BotonSalir } from "@/components/shell/boton-salir";
 import { SoloSuperadmin } from "@/components/admin/solo-superadmin";
 
 const ITEMS = [
+  { href: "/admin/tablero", etiqueta: "Tablero" },
   { href: "/admin/personas", etiqueta: "Personas" },
   { href: "/admin/entregas", etiqueta: "Entregas" },
   { href: "/admin/retos", etiqueta: "Retos" },

@@ -23,7 +23,7 @@ export type FilaMeTrabe = {
   creadoEn: Date;
 };
 
-function etiquetaEmpresa(r: Record<string, unknown>): string | null {
+export function etiquetaEmpresa(r: Record<string, unknown>): string | null {
   const e = r.EMPRESA;
   if (typeof e !== "string") return null; // tomas de antes de la v3 no tienen empresa
   return e === "otra" ? etiquetaConOtra("Otra", r.EMPRESA_otra) : (EMPRESA_LABEL[e] ?? null);
