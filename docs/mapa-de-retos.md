@@ -38,12 +38,36 @@ puede comprobar. El **nivel** (1 a 3) sigue diciendo qué se permite hacer con l
 **Ramas.** Cuatro, por tipo de trabajo y no por cargo. Una rama cambia el material y la profundidad de la
 herramienta; nunca cambia la competencia de la fase ni su criterio de salida.
 
-| Rama | Ruta en la plataforma | Áreas recomendadas | Para quién |
-|---|---|---|---|
-| Crear | `creativa` | creativos, comunicaciones, marketing | Quien produce piezas y contenido |
-| Coordinar | `gestion-proyectos` | pm | Quien lleva proyectos y equipos |
-| Analizar | `analisis` | legal, marketing, pm | Quien revisa documentos y datos para decidir |
-| Construir | `agentes` | todas | Quien quiere ir a fondo con código, conectores y agentes |
+| Rama | Título en la plataforma | Ruta | Áreas recomendadas | Para quién |
+|---|---|---|---|---|
+| Crear | Crear · Diseño, contenido y video | `creativa` | creativos, comunicaciones, marketing | Quien produce piezas y contenido |
+| Coordinar | Coordinar · Cuentas y proyectos | `gestion-proyectos` | pm | Quien lleva cuentas, proyectos y equipos |
+| Analizar | Analizar · Legal, datos y documentos | `analisis` | legal, marketing, pm | Quien revisa documentos y datos para decidir |
+| Construir | Construir · Desarrollo y agentes | `agentes` | todas | Quien quiere ir a fondo con código, conectores y agentes |
+
+Los títulos dicen el verbo y para quién (decisión del dueño, 2026-12-16): «Analizar» solo no le decía nada a un
+equipo legal. El catálogo muestra los roles de `para_quien` debajo de cada ruta.
+
+### Mapa de roles (para el lanzamiento y la comunicación)
+
+Todas las personas hacen el tronco común y el camino común. La rama cambia según el rol. Es una recomendación:
+cualquiera puede hacer cualquier rama.
+
+| Rol | Rama recomendada | Retos destacados |
+|---|---|---|
+| Abogado/a, asistente legal | Analizar | Tu criterio de revisión · Compara dos versiones de un documento · Un revisor con skill · Revisión de antecedentes con un agente · Confidencialidad y secreto profesional |
+| Ejecutivo/a de cuentas | Coordinar (y Analizar) | Un tracker que la IA entiende · Un reporte semanal que se arma solo |
+| Project manager, productor/a | Coordinar | Un tracker que la IA entiende · Estimador con tu histórico · Radar de tu portafolio |
+| Estratega, analista, medios | Analizar | Un reporte semanal que se arma solo · Trae datos públicos a tu análisis · Un tablero que responde una decisión |
+| Diseñador/a, redactor/a, director/a de arte | Crear | Tu brandbook en la web · Piezas de marca con una skill de tono (N) |
+| Editor/a audiovisual, motion | Crear | Animaciones de marca con Remotion · Conecta la IA con DaVinci Resolve · Edición de video con IA |
+| Comunicaciones, PR, redes | Crear | Un brief que la IA entiende (N) · Piezas hechas con IA sin riesgos (N) |
+| Desarrollador/a, QA | Construir | Cadena de especialistas · Tu primer bucle agéntico · Un agente que delega |
+| Líderes y dirección | Camino común | Rediseña tu semana con IA · Tu caso de negocio |
+
+(N) = todavía por escribir. Huecos conocidos: legal solo tiene la rama Analizar (la ruta `documentos` está
+planeada) y Crear tiene 4 de 9 retos escritos. Desarrollo, estrategia y dirección no tienen área propia en la
+nivelación: si el piloto muestra que entran muchas personas de esos roles, sumar la pregunta de rol (pendiente).
 
 **Teoría.** Cada reto trae una `idea_clave` (decisión del dueño, 2026-12-08): de 3 a 5 líneas con el concepto
 detrás del reto y por qué funciona, en lenguaje simple. Se muestra al principio del reto, antes de los pasos.

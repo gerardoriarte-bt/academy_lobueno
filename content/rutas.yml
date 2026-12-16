@@ -12,29 +12,29 @@
 camino-comun:
   titulo: Camino común
   descripcion: Las fases 3 a 10 para todas las personas, de ordenar un proceso a decidir dónde conviene invertir en IA.
-  para_quien: Todas las personas, después del tronco común. Es la columna del programa; las ramas la acompañan.
+  para_quien: Todas las personas, después del tronco común, incluidos líderes y dirección. Es la columna del programa; las ramas la acompañan.
   areas: [marketing, pm, comunicaciones, creativos, legal]
 
 creativa:
-  titulo: Crear · Producción creativa
+  titulo: Crear · Diseño, contenido y video
   descripcion: Piezas de marca, animaciones y video con IA, de la idea al archivo final.
-  para_quien: Quien produce contenido visual, audiovisual o escrito para públicos externos.
+  para_quien: Diseñadores, directores de arte, redactores, editores audiovisuales y de motion, y equipos de comunicaciones, PR y redes.
   areas: [creativos, comunicaciones, marketing]
 
 gestion-proyectos:
-  titulo: Coordinar · Proyectos con IA
+  titulo: Coordinar · Cuentas y proyectos
   descripcion: Seguimiento, estimación y alertas de riesgo sin perseguir a nadie por correo.
-  para_quien: Quien lleva proyectos y quiere ver riesgos y desvíos antes de que lleguen.
+  para_quien: Project managers, productores y ejecutivos de cuentas que quieren ver riesgos y desvíos antes de que lleguen.
   areas: [pm]
 
 analisis:
-  titulo: Analizar · Documentos y datos
+  titulo: Analizar · Legal, datos y documentos
   descripcion: Revisa, compara y saca conclusiones de documentos y datos con IA, sabiendo cuánto confiar en el resultado.
-  para_quien: Quien revisa contratos, normas, informes o números para tomar decisiones.
+  para_quien: Abogados y asistentes legales, estrategas, analistas y equipos de medios; en general, quien revisa contratos, normas, informes o números para decidir.
   areas: [legal, marketing, pm]
 
 agentes:
-  titulo: Construir · Arquitectura de agentes
+  titulo: Construir · Desarrollo y agentes
   descripcion: Delega trabajo en asistentes que leen, deciden y te dejan todo listo para revisar.
-  para_quien: Quien quiere ir más profundo con código asistido, conectores y agentes, siempre con control humano.
+  para_quien: Desarrolladores, QA y cualquier persona que quiera ir más profundo con código asistido, conectores y agentes, siempre con control humano.
   areas: [marketing, pm, comunicaciones, creativos, legal]
