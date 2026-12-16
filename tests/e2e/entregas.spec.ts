@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./base";
 import { pngConMetadatos } from "../helpers/imagenes";
 import { conBase, entrarComo, nuevoParticipante, pasosDe, sembrarAvance, SUPERADMIN } from "./helpers";
 

@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./base";
 import { entrarComo, nuevoParticipante, pasosDe, sembrarAvance, SUPERADMIN } from "./helpers";
 
 /** Mapa animado del inicio (participante) y /admin/plan (superadmin): axe, 375 px sin scroll horizontal y los gates en el servidor. */

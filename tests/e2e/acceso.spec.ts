@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./base";
 import { conBase, emailUnico, entrarComo, invitarEnBase, PARTICIPANTE, SUPERADMIN } from "./helpers";
 
 const usuariosDe = (email: string) =>
@@ -44,7 +44,7 @@ test.describe("I1 · ingreso y allowlist (proveedor de pruebas, mismo gate)", ()
     await page.getByLabel("Email de prueba").fill(PARTICIPANTE);
     await page.getByRole("button", { name: "Ingresar como prueba" }).click();
     await expect(page).toHaveURL(/\/$/);
-    await expect(page.locator("h1")).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await page.getByRole("button", { name: "Salir" }).click();
     await expect(page).toHaveURL(/\/ingresar/);
     await page.goto("/catalogo");

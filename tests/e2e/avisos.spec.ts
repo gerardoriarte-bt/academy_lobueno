@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type BrowserContext, type Page } from "@playwright/test";
+import { expect, test, type BrowserContext, type Page } from "./base";
 import { conBase, emailUnico, entrarComo, invitarEnBase, nuevoParticipante, SUPERADMIN } from "./helpers";
 
 // D19 / I32–I35: menú sin «Nivelación», campana y Admin · Avisos. Los avisos de esta spec llevan un sufijo único
