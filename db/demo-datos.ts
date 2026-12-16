@@ -325,12 +325,12 @@ export const DEMO_PARTICIPANTES: PersonaDemo[] = [
 export const DEMO_EMAILS: string[] = [DEMO_SUPERADMIN.email, ...DEMO_PARTICIPANTES.map((p) => p.email)];
 
 /** Pasos del tronco común (ids estables del MDX). */
-const T1 = ["abrir-gemini", "pedido-como-siempre", "formula-5-partes", "comparar", "ajustar", "plantilla"];
+const T1 = ["pedido-como-siempre", "formula-5-partes", "comparar", "ajustar", "plantilla"];
 const T2 = ["elegir-documentos", "crear-cuaderno", "agregar-fuentes", "primera-pregunta", "verificar-cita", "cruzar-documentos", "pregunta-trampa", "guardar-nota"];
 const T3 = ["elegir-tarea", "nueva-skill", "instrucciones", "archivos-de-referencia", "probar", "ajustar-y-guardar"];
 
 export const RETOS_DEMO = {
-  t1: { slug: "prompts-que-sirven", id: "prompts-que-sirven", version: 2 },
+  t1: { slug: "prompts-que-sirven", id: "prompts-que-sirven", version: 3 },
   t2: { slug: "tu-cuaderno-de-consulta", id: "tu-cuaderno-de-consulta", version: 2 },
   t3: { slug: "tu-primer-asistente", id: "tu-primer-asistente", version: 2 },
 } as const;
@@ -342,8 +342,8 @@ export const PROGRESO_DEMO: { persona: string; reto: keyof typeof RETOS_DEMO; pa
   { persona: "camila-demo@academia.test", reto: "t3", pasos: T3.slice(0, 4) },
   { persona: "mateo-demo@academia.test", reto: "t1", pasos: T1 },
   { persona: "valentina-demo@academia.test", reto: "t1", pasos: T1 },
-  { persona: "santiago-demo@academia.test", reto: "t1", pasos: T1.slice(0, 4) },
-  { persona: "daniela-demo@academia.test", reto: "t1", pasos: T1.slice(0, 2) },
+  { persona: "santiago-demo@academia.test", reto: "t1", pasos: T1.slice(0, 3) },
+  { persona: "daniela-demo@academia.test", reto: "t1", pasos: T1.slice(0, 1) },
   { persona: "julian-demo@academia.test", reto: "t1", pasos: T1 },
   { persona: "julian-demo@academia.test", reto: "t2", pasos: T2 },
   { persona: "julian-demo@academia.test", reto: "t3", pasos: T3 },
@@ -426,7 +426,7 @@ export const ME_TRABE_DEMO = [
   {
     persona: "andres-demo@academia.test",
     reto: "t1" as const,
-    pasoId: "abrir-gemini",
+    pasoId: "pedido-como-siempre",
     motivo: "no-encuentro-boton",
     texto: null,
   },
