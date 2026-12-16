@@ -50,6 +50,8 @@ export async function elegirCamino(
   if (!reto.caminos?.some((c) => c.id === camino)) throw new ErrorDeCamino("camino_invalido");
 
   return db.transaction(async (tx) => {
+    // De a una por (persona, reto): sin esto, un doble clic lee el mismo `anterior` y emite el evento dos veces.
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${"camino:" + userId + ":" + reto.slug}))`);
     const anterior = await caminoElegido(userId, reto.slug, tx as unknown as Db);
     if (anterior === camino) return { cambio: false, anterior };
     await tx

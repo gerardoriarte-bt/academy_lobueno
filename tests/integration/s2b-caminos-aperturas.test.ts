@@ -152,6 +152,17 @@ describe("I26 · cambiar de camino no borra ni duplica el progreso común; se co
     expect(await db().select().from(events).where(eq(events.tipo, "camino_elegido"))).toHaveLength(1);
   });
 
+  it("elecciones paralelas repetidas: cada cambio deja un solo evento (la carrera no se esconde tras abrir conexiones)", async () => {
+    const p = await personaConSesion("ana@academia.test");
+    for (let ronda = 1; ronda <= 20; ronda++) {
+      const camino = ronda % 2 ? "claude" : "google";
+      const r = await Promise.all([1, 2, 3, 4].map(() => elige(p.userId, camino)));
+      expect(r.filter((x) => x.cambio), `ronda ${ronda}`).toHaveLength(1);
+      expect(await db().select().from(events).where(eq(events.tipo, "camino_elegido"))).toHaveLength(ronda);
+    }
+    expect(await db().select().from(caminosElegidos).where(eq(caminosElegidos.userId, p.userId))).toHaveLength(1);
+  });
+
   it("la elección es por persona: lo que elige Ana no cambia lo de Beto", async () => {
     const ana = await personaConSesion("ana@academia.test");
     const beto = await personaConSesion("beto@academia.test");
