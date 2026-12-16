@@ -112,10 +112,10 @@ Estado: **V** verificado y publicado · **E** escrito, falta verificar · **N** 
 |---|---|---|---|---|---|
 | 1 | 0 | Construcción y salida | La IA predice, no sabe | 1 | E |
 | 2 | 1 | Construcción | Prompts que sirven | 1 | V |
-| 3 | 1 | Salida | Tu biblioteca de prompts | 1 | E |
+| 3 | 1 | Salida | Tu biblioteca de prompts | 1 | V |
 | 4 | 2 | Construcción | Tu cuaderno de consulta | 1 | V |
 | 5 | 2 | Construcción | Tu primer asistente | 1 | V |
-| 6 | 2 | Opcional (`bloquea: false`) | Configura tu asistente de IA (caminos Gemini y Claude, v3) | 1 | E |
+| 6 | 2 | Opcional (`bloquea: false`) | Configura tu asistente de IA (caminos Gemini y Claude, v3) | 1 | V |
 | 7 | 2 | Salida | Que otra persona lo use sin ti | 1 | E |
 
 ### Camino común (`camino-comun`, fases 3–10)

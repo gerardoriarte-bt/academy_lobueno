@@ -453,13 +453,13 @@ describe("contenido real (content/)", () => {
     }
   });
 
-  it("solo se publica lo verificado: los 4 retos del tronco que Ger verificó (2026-12-02 y 2026-12-16); el resto sigue pendiente", () => {
+  it("solo se publica lo verificado: los 5 retos del tronco que Ger verificó (2026-12-02 y 2026-12-16); el resto sigue pendiente", () => {
     for (const r of real.retos) {
       if (r.verificado === "pendiente") expect(r.estado, r.id).toBe("borrador");
       else expect(r.estado, r.id).toBe("publicado");
     }
     expect(real.retos.filter((r) => r.estado === "publicado").map((r) => r.id).sort()).toEqual(
-      ["prompts-que-sirven", "tu-biblioteca-de-prompts", "tu-cuaderno-de-consulta", "tu-primer-asistente"],
+      ["configura-claude", "prompts-que-sirven", "tu-biblioteca-de-prompts", "tu-cuaderno-de-consulta", "tu-primer-asistente"],
     );
     expect(real.retos.filter((r) => r.recorrido === "ruta").every((r) => r.verificado === "pendiente")).toBe(true);
   });
