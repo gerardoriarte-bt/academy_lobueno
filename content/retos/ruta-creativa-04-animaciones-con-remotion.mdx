@@ -42,7 +42,7 @@ materiales:
   - titulo: Guion de animación
     tipo: plantilla
     url: /recursos/plantillas/guion-animacion.txt
-    para_que: Lo llenas en el paso 1 y se lo pasas a tu asistente en el paso 5.
+    para_que: Lo llenas en el paso 1 y se lo pasas a tu asistente en el paso 4.
 entrega:
   instruccion: Pega el link de Drive a tu MP4 (con acceso para Ger) y al guion que usaste.
   tipo: link
@@ -80,27 +80,9 @@ para_aprender_mas:
 
 <Camino id="claude">
 
-<Paso id="c-abrir" titulo="Abre Claude Code en una carpeta nueva">
+<Paso id="c-crear-proyecto" titulo="Pídele a tu asistente que prepare el proyecto">
   Crea una carpeta llamada "animaciones", abre la [[terminal]] en ella y escribe `claude`.
 
-  <DeberiasVer>Claude Code abierto en la carpeta "animaciones".</DeberiasVer>
-</Paso>
-
-</Camino>
-
-<Camino id="google">
-
-<Paso id="g-abrir" titulo="Abre Gemini CLI en una carpeta nueva">
-  Crea una carpeta llamada "animaciones", abre la [[terminal]] en ella y escribe `gemini`.
-  Si todavía no lo instalaste, sigue primero la guía de la Academia.
-
-  <Recurso titulo="Gemini CLI con tu cuenta de trabajo" tipo="guia" url="/recursos/gemini-cli-empresa.txt" />
-  <DeberiasVer>Gemini CLI abierto en la carpeta "animaciones".</DeberiasVer>
-</Paso>
-
-</Camino>
-
-<Paso id="crear-proyecto" titulo="Pídele a tu asistente que prepare el proyecto">
   Pide:
 
   ```text
@@ -117,7 +99,35 @@ para_aprender_mas:
   <DeberiasVer>Una carpeta "mi-animacion" con el proyecto creado y las skills instaladas, sin mensajes de error en rojo.</DeberiasVer>
 </Paso>
 
-<Paso id="abrir-studio" titulo="Abre Remotion Studio y tu asistente">
+</Camino>
+
+<Camino id="google">
+
+<Paso id="g-crear-proyecto" titulo="Pídele a tu asistente que prepare el proyecto">
+  Crea una carpeta llamada "animaciones", abre la [[terminal]] en ella y escribe `gemini`.
+  Si todavía no lo instalaste, sigue primero la guía de la Academia.
+
+  <Recurso titulo="Gemini CLI con tu cuenta de trabajo" tipo="guia" url="/recursos/gemini-cli-empresa.txt" />
+
+  Pide:
+
+  ```text
+  Revisa si tengo Node.js. Si no, instálalo sin permisos de administrador y explícame qué instalas.
+  Después crea un proyecto de Remotion en blanco llamado mi-animacion con «npx create-video@latest --yes --blank mi-animacion»
+  e instala las skills de Remotion dentro de ese proyecto con «npx remotion skills add», en la carpeta de skills que usa este asistente.
+  Antes de cada comando, explícame en una línea qué hace.
+  ```
+
+  Remotion necesita [[node-js]] para funcionar. Cada [[skill]] es un paquete de instrucciones:
+  estas le enseñan a tu asistente a trabajar bien con Remotion.
+
+  {/* MEDIA pendiente: <Media src="/media/animaciones-con-remotion/crear-proyecto.mp4" descripcion="Terminal creando el proyecto de Remotion e instalando las skills" /> */}
+  <DeberiasVer>Una carpeta "mi-animacion" con el proyecto creado y las skills instaladas, sin mensajes de error en rojo.</DeberiasVer>
+</Paso>
+
+</Camino>
+
+<Paso id="abrir-studio" titulo="Arranca Remotion Studio">
   Sal de tu asistente con `/exit`, entra al proyecto con `cd mi-animacion` y vuelve a abrirlo
   con `claude` o `gemini`: así carga las skills del proyecto. Copia también tu archivo tokens.json del reto
   anterior a la carpeta mi-animacion.

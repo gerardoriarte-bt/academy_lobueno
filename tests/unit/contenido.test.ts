@@ -189,6 +189,15 @@ describe("I8 · caminos (D13)", () => {
     });
   }
 
+  it("«se enseña una vez» (2026-12-16): avisa, sin frenar, un paso «Abre…» desde el nivel 2; en nivel 1 no", () => {
+    const conAbre = rompe(CON_CAMINOS, 'titulo="Paso de Claude"', 'titulo="Abre Claude Code en tu carpeta"');
+    const n2 = validar(conAbre, NOMBRE_CAMINOS);
+    expect(n2.errores).toEqual([]);
+    expect(n2.avisos.map((a) => a.mensaje).join("\n")).toMatch(/«Abre Claude Code en tu carpeta» \(c-uno\) parece obvio para el nivel 2/);
+    const n1 = validar(rompe(conAbre, "nivel: 2", "nivel: 1"), NOMBRE_CAMINOS);
+    expect(n1.avisos.map((a) => a.mensaje).join("\n")).not.toMatch(/parece obvio/);
+  });
+
   it("acepta un reto de nivel 1 con los caminos google y claude (dueño, 2026-12-16)", () => {
     const r = validar(rompe(CON_CAMINOS, "nivel: 2", "nivel: 1"), NOMBRE_CAMINOS);
     expect(r.errores).toEqual([]);

@@ -304,6 +304,7 @@ fuente:
 
 ## 8. Checklist antes de mandar
 
+- [ ] Ningún paso repite algo ya enseñado en un reto anterior; desde el nivel 2, nada de pasos «Abre…» o «Entra…» (`docs/retos-contenido.md` §5, 1.b y 1.c)
 - [ ] Cada archivo usa la plantilla de la sección 3 (o 6 si es atajo) y los valores de la tabla.
 - [ ] Ids de pasos únicos; ningún id viejo reutilizado con otro significado.
 - [ ] Cada paso tiene un `<DeberiasVer>` y como máximo un `<Ojo>`, antes del `<DeberiasVer>`.

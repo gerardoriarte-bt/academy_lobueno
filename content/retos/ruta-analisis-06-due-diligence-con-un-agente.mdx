@@ -30,7 +30,7 @@ antes_de_empezar:
   - Elegí una empresa real que necesito revisar, no una persona
   - Tengo mi carpeta `mis-scripts` y sé abrir mi asistente ahí
 entrega:
-  instruccion: Sube una captura del informe del agente con tu verificación de fuentes del paso 5.
+  instruccion: Sube una captura del informe del agente con tu verificación de fuentes del paso 4.
   tipo: imagen
   pregunta:
     texto: ¿Cuántos puntos de la lista quedaron sin una fuente que puedas verificar?
@@ -65,27 +65,10 @@ materiales:
 
 <Camino id="claude">
 
-<Paso id="c-abrir" titulo="Abre Claude Code en una carpeta de antecedentes">
-  En la terminal, entra a `mis-scripts` y escribe `claude`. Pídele que cree una subcarpeta
+<Paso id="c-encargo-con-freno" titulo="Dale el encargo con sus frenos">
+  Abre Claude Code en `mis-scripts`. Pídele que cree una subcarpeta
   `antecedentes` y guarda ahí tu lista como `lista.md`.
 
-  <DeberiasVer>Claude Code abierto, con `antecedentes/lista.md` creado.</DeberiasVer>
-</Paso>
-
-</Camino>
-
-<Camino id="google">
-
-<Paso id="g-abrir" titulo="Abre Gemini CLI en una carpeta de antecedentes">
-  En la terminal, entra a `mis-scripts` y escribe `gemini`. Pídele que cree una subcarpeta
-  `antecedentes` y guarda ahí tu lista como `lista.md`.
-
-  <DeberiasVer>Gemini CLI abierto, con `antecedentes/lista.md` creado.</DeberiasVer>
-</Paso>
-
-</Camino>
-
-<Paso id="encargo-con-freno" titulo="Dale el encargo con sus frenos">
   Pega el encargo de la plantilla con el nombre de la empresa. Sus frenos son: como máximo 3
   búsquedas por punto, «NO ENCONTRADO» si no aparece, ninguna conclusión sin fuente y una pausa
   para preguntarte si hay dos empresas con el mismo nombre.
@@ -101,6 +84,32 @@ materiales:
 
   <DeberiasVer>Tu asistente empieza a buscar y te pide permiso para cada búsqueda o página que abre.</DeberiasVer>
 </Paso>
+
+</Camino>
+
+<Camino id="google">
+
+<Paso id="g-encargo-con-freno" titulo="Dale el encargo con sus frenos">
+  Abre Gemini CLI en `mis-scripts`. Pídele que cree una subcarpeta
+  `antecedentes` y guarda ahí tu lista como `lista.md`.
+
+  Pega el encargo de la plantilla con el nombre de la empresa. Sus frenos son: como máximo 3
+  búsquedas por punto, «NO ENCONTRADO» si no aparece, ninguna conclusión sin fuente y una pausa
+  para preguntarte si hay dos empresas con el mismo nombre.
+
+  ```text
+  Lee antecedentes/lista.md y revisa cada punto sobre la empresa [NOMBRE, NIT si lo tienes].
+  Para cada punto haz como máximo 3 búsquedas en las fuentes aceptadas.
+  Si no lo encuentras, escribe NO ENCONTRADO. No deduzcas nada que no diga una fuente.
+  Si aparecen dos empresas con nombres parecidos, detente y pregúntame cuál es.
+  Escribe antecedentes/informe-[empresa].md con una tabla: punto, hallazgo, fuente (enlace) y qué tan confiable es la fuente.
+  Al final, guarda el informe en un commit.
+  ```
+
+  <DeberiasVer>Tu asistente empieza a buscar y te pide permiso para cada búsqueda o página que abre.</DeberiasVer>
+</Paso>
+
+</Camino>
 
 <Paso id="observar-y-frenar" titulo="Míralo trabajar y frénalo si se desvía">
   Aprueba las búsquedas que tienen sentido y rechaza las que se salen de la lista. Cuenta las

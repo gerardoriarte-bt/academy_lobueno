@@ -77,28 +77,11 @@ para_aprender_mas:
 
 <Camino id="claude">
 
-<Paso id="c-abrir" titulo="Abre Claude Desktop con el conector">
+<Paso id="c-transcribir" titulo="Transcribe los clips con voz">
   Pon todos tus clips y tu animación de Remotion en una carpeta, y no los muevas hasta
   terminar. Abre Claude Desktop, toca el botón «+» debajo del cuadro para escribir y revisa en
   «Conectores» que resolve-pilot esté activo.
 
-  <DeberiasVer>Tus clips en una carpeta y resolve-pilot activo en Claude Desktop.</DeberiasVer>
-</Paso>
-
-</Camino>
-
-<Camino id="google">
-
-<Paso id="g-abrir" titulo="Abre Gemini CLI con el conector">
-  Pon todos tus clips y tu animación de Remotion en una carpeta, y no los muevas hasta
-  terminar. Abre la terminal en esa carpeta, escribe `gemini` y después `/mcp`.
-
-  <DeberiasVer>Tus clips en una carpeta y resolve-pilot conectado en Gemini CLI.</DeberiasVer>
-</Paso>
-
-</Camino>
-
-<Paso id="transcribir" titulo="Transcribe los clips con voz">
   En tu asistente, con el [[conector]] resolve-pilot activo, pega la ruta de la carpeta y pide: «Transcribe el audio de cada clip de esta carpeta y escribe un SRT al lado de
   cada uno: [ruta de la carpeta]. Después dame la lista de nombres propios y cifras que aparecen».
 
@@ -108,6 +91,26 @@ para_aprender_mas:
   <Ojo>Revisa la lista de nombres y cifras y corrige lo que esté mal ahora. La IA va a elegir las frases leyendo ese texto.</Ojo>
   <DeberiasVer>Un archivo [[srt]] junto a cada clip con voz, y los nombres y cifras corregidos en la conversación.</DeberiasVer>
 </Paso>
+
+</Camino>
+
+<Camino id="google">
+
+<Paso id="g-transcribir" titulo="Transcribe los clips con voz">
+  Pon todos tus clips y tu animación de Remotion en una carpeta, y no los muevas hasta
+  terminar. Abre la terminal en esa carpeta, escribe `gemini` y después `/mcp`.
+
+  En tu asistente, con el [[conector]] resolve-pilot activo, pega la ruta de la carpeta y pide: «Transcribe el audio de cada clip de esta carpeta y escribe un SRT al lado de
+  cada uno: [ruta de la carpeta]. Después dame la lista de nombres propios y cifras que aparecen».
+
+  La [[transcripcion]] se hace en tu computador: el audio no se sube a ningún lado y a la IA
+  solo le llega el texto.
+
+  <Ojo>Revisa la lista de nombres y cifras y corrige lo que esté mal ahora. La IA va a elegir las frases leyendo ese texto.</Ojo>
+  <DeberiasVer>Un archivo [[srt]] junto a cada clip con voz, y los nombres y cifras corregidos en la conversación.</DeberiasVer>
+</Paso>
+
+</Camino>
 
 <Paso id="primer-corte" titulo="Pídele que arme el primer corte">
   Pega tu pauta y escribe: «Con esta pauta y las transcripciones, arma un corte preliminar y

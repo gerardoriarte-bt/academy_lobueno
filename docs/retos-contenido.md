@@ -255,6 +255,21 @@ Reglas para la documentación oficial (Google, Claude, OpenAI, n8n):
 ## 5. Cómo se escribe un buen reto
 
 1. **Un paso = una acción.** Si un paso tiene "y después", son dos pasos.
+1.b **Se enseña una vez** (dueño, 2026-12-16). Una acción se explica como paso solo la primera vez que
+   aparece en el recorrido. Después pasa a `antes_de_empezar` como requisito con check («Tengo Gemini abierto
+   con mi cuenta de trabajo») o queda en media línea dentro de un paso con contenido. Ejemplo: «Abre Gemini
+   con tu cuenta de trabajo» es paso en «La IA predice, no sabe» y requisito en «Prompts que sirven».
+1.c **Menos ayuda a medida que sube el nivel** (efecto inverso de la experticia: la guía detallada ayuda al
+   que empieza y estorba al que ya sabe).
+
+   | Nivel | Un paso es… | Ayuda |
+   |---|---|---|
+   | 1 | Una acción nueva, con los botones exactos | «Deberías ver» y «Ojo» completos |
+   | 2 | Una decisión o una configuración, no un clic | «Deberías ver» describe el resultado; «Ojo» solo para fallos que aparecieron al probar |
+   | 3 | Un objetivo con su criterio de éxito | El cómo va como pista; la persona resuelve la navegación |
+
+   `content:check` avisa (no frena) cuando un reto de nivel 2 o 3 tiene un paso cuyo título empieza con
+   «Abre», «Entra», «Ingresa» o «Inicia sesión».
 2. Imperativo con tú: "Abre", "Copia", "Toca".
 3. Los botones de otras herramientas se nombran exactos y entre «».
 4. **Video en cada paso clave**: mp4 o webm en loop, sin audio, máximo 15 segundos y 2 MB,

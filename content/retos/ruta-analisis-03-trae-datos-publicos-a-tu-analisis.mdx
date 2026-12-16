@@ -30,7 +30,7 @@ antes_de_empezar:
   - Tengo una hoja con datos míos que se cruzan con un dato público (por ejemplo, montos en dólares)
   - Tengo mi carpeta `mis-scripts` y sé abrir mi asistente ahí
 entrega:
-  instruccion: Sube una captura de la pestaña con los datos públicos cruzados con los tuyos y de tu verificación del paso 6.
+  instruccion: Sube una captura de la pestaña con los datos públicos cruzados con los tuyos y de tu verificación del paso 5.
   tipo: imagen
 aplicaciones:
   - area: marketing
@@ -43,7 +43,7 @@ materiales:
   - titulo: Portal de datos abiertos de Colombia
     tipo: herramienta
     url: https://www.datos.gov.co
-    para_que: Lo usas en el paso 1 para elegir el conjunto de datos y en el paso 6 para verificar.
+    para_que: Lo usas en el paso 1 para elegir el conjunto de datos y en el paso 5 para verificar.
   - titulo: Conjunto de datos de la TRM en datos.gov.co
     tipo: documento
     url: https://www.datos.gov.co/d/32sa-8pi3
@@ -72,27 +72,10 @@ para_aprender_mas:
 
 <Camino id="claude">
 
-<Paso id="c-abrir" titulo="Abre Claude Code en tu carpeta de scripts">
-  En la terminal, entra a tu carpeta `mis-scripts` y escribe `claude`. Pídele que cree una
+<Paso id="c-entender-la-api" titulo="Pídele que te explique la API antes de usarla">
+  Abre Claude Code en `mis-scripts`. Pídele que cree una
   subcarpeta `datos-publicos` y que trabaje ahí.
 
-  <DeberiasVer>Claude Code abierto en `mis-scripts`, con la subcarpeta `datos-publicos` creada.</DeberiasVer>
-</Paso>
-
-</Camino>
-
-<Camino id="google">
-
-<Paso id="g-abrir" titulo="Abre Gemini CLI en tu carpeta de scripts">
-  En la terminal, entra a tu carpeta `mis-scripts` y escribe `gemini`. Pídele que cree una
-  subcarpeta `datos-publicos` y que trabaje ahí.
-
-  <DeberiasVer>Gemini CLI abierto en `mis-scripts`, con la subcarpeta `datos-publicos` creada.</DeberiasVer>
-</Paso>
-
-</Camino>
-
-<Paso id="entender-la-api" titulo="Pídele que te explique la API antes de usarla">
   Escribe:
 
   ```text
@@ -103,6 +86,27 @@ para_aprender_mas:
 
   <DeberiasVer>Una explicación corta de qué es una [[api]] y la lista de columnas del conjunto, con un ejemplo de fila.</DeberiasVer>
 </Paso>
+
+</Camino>
+
+<Camino id="google">
+
+<Paso id="g-entender-la-api" titulo="Pídele que te explique la API antes de usarla">
+  Abre Gemini CLI en `mis-scripts`. Pídele que cree una
+  subcarpeta `datos-publicos` y que trabaje ahí.
+
+  Escribe:
+
+  ```text
+  Explícame en tres frases qué es una API y cómo funciona la de datos.gov.co.
+  Después consulta 5 filas del conjunto [IDENTIFICADOR] y dime qué columnas trae y qué significa cada una.
+  No escribas el script todavía.
+  ```
+
+  <DeberiasVer>Una explicación corta de qué es una [[api]] y la lista de columnas del conjunto, con un ejemplo de fila.</DeberiasVer>
+</Paso>
+
+</Camino>
 
 <Paso id="pedir-script-api" titulo="Pídele el script que trae los datos a tu hoja">
   Escribe:

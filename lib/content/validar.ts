@@ -487,6 +487,9 @@ function estadoDe(verificado: string, ctx: ContextoValidacion): Reto["estado"] {
   return verificado === "pendiente" && !ctx.pendientesAbiertos ? "borrador" : "publicado";
 }
 
+/** Títulos de paso que solo abren o entran a una herramienta (aviso desde el nivel 2). */
+export const PASO_OBVIO = /^(Abre|Entra|Ingresa|Inicia sesión)\b/i;
+
 export function validarReto(nombreArchivo: string, fuente: string, ctx: ContextoValidacion): ResultadoValidacion {
   const a = analizar<FrontmatterReto>("reto", nombreArchivo, fuente, ctx);
   const { errores, avisos, enlacesExternos } = a;
@@ -522,6 +525,18 @@ export function validarReto(nombreArchivo: string, fuente: string, ctx: Contexto
     siAlgoFallaFuente: a.siAlgoFallaFuente,
     paraIrMasAllaFuente: a.paraIrMasAllaFuente,
   };
+  // «Se enseña una vez» (dueño, 2026-12-16): desde el nivel 2, abrir o entrar a una herramienta ya
+  // enseñada no es un paso; va en `antes_de_empezar` o en media línea dentro de un paso con contenido.
+  if (fm.nivel >= 2) {
+    for (const p of a.pasos) {
+      if (PASO_OBVIO.test(p.titulo)) {
+        avisos.push({
+          archivo: nombreArchivo,
+          mensaje: `el paso «${p.titulo}» (${p.id}) parece obvio para el nivel ${fm.nivel}: muévelo a antes_de_empezar o súmalo a un paso con contenido (regla «se enseña una vez»).`,
+        });
+      }
+    }
+  }
   return { errores, avisos, reto, enlacesExternos };
 }
 

@@ -30,7 +30,7 @@ antes_de_empezar:
   - Elegí de mi lista de automatizaciones una tarea de datos que vive en Google Sheets
   - Un compañero puede dedicarle 20 minutos a probarlo
 entrega:
-  instruccion: Sube una captura del historial de commits con el cambio del README del paso 6 y otra del resultado en la hoja de tu compañero.
+  instruccion: Sube una captura del historial de commits con el cambio del README del paso 5 y otra del resultado en la hoja de tu compañero.
   tipo: imagen
   pregunta:
     texto: ¿Cuántos minutos por mes le ahorra este script a tu equipo, contando a todos los que lo van a usar?
@@ -54,7 +54,7 @@ materiales:
   - titulo: Plantilla de README para un script
     tipo: plantilla
     url: /recursos/plantillas/readme-de-script.txt
-    para_que: La estructura que le pides a tu asistente en el paso 4.
+    para_que: La estructura que le pides a tu asistente en el paso 3.
   - titulo: Semáforo de datos de la Academia
     tipo: guia
     url: /recursos/semaforo-datos.txt
@@ -74,29 +74,10 @@ materiales:
 
 <Camino id="claude">
 
-<Paso id="c-abrir" titulo="Abre Claude Code en tu repositorio">
-  En la terminal, entra a tu carpeta `mis-scripts` con `cd ` y arrastrando la carpeta, y
-  escribe `claude`. Pídele que cree una subcarpeta con el nombre de tu tarea, por ejemplo
+<Paso id="c-entrevista" titulo="Pídele que te entreviste antes de escribir">
+  Abre Claude Code en `mis-scripts`. Pídele que cree una subcarpeta con el nombre de tu tarea, por ejemplo
   `dias-abiertos`, y que trabaje ahí.
 
-  <DeberiasVer>Claude Code abierto en `mis-scripts`, con la subcarpeta nueva creada.</DeberiasVer>
-</Paso>
-
-</Camino>
-
-<Camino id="google">
-
-<Paso id="g-abrir" titulo="Abre Gemini CLI en tu repositorio">
-  En la terminal, entra a tu carpeta `mis-scripts` con `cd ` y arrastrando la carpeta, y
-  escribe `gemini`. Pídele que cree una subcarpeta con el nombre de tu tarea, por ejemplo
-  `dias-abiertos`, y que trabaje ahí.
-
-  <DeberiasVer>Gemini CLI abierto en `mis-scripts`, con la subcarpeta nueva creada.</DeberiasVer>
-</Paso>
-
-</Camino>
-
-<Paso id="entrevista" titulo="Pídele que te entreviste antes de escribir">
   Pega tus tres líneas y agrega:
 
   ```text
@@ -111,6 +92,31 @@ materiales:
   <Ojo>Responde sus preguntas con datos de tu trabajo real. Si te pregunta algo que no sabes, dile qué pasa hoy cuando eso ocurre.</Ojo>
   <DeberiasVer>Un script en la subcarpeta, guardado en un commit, que escribe en una pestaña nueva y avisa cuando falta algo.</DeberiasVer>
 </Paso>
+
+</Camino>
+
+<Camino id="google">
+
+<Paso id="g-entrevista" titulo="Pídele que te entreviste antes de escribir">
+  Abre Gemini CLI en `mis-scripts`. Pídele que cree una subcarpeta con el nombre de tu tarea, por ejemplo
+  `dias-abiertos`, y que trabaje ahí.
+
+  Pega tus tres líneas y agrega:
+
+  ```text
+  Antes de escribir código, hazme las preguntas que necesites para que el script funcione con cualquier hoja que tenga estas columnas, no solo con la mía.
+  Cuando termines de preguntar, escribe el script de Apps Script con estas reglas:
+  - Nunca borra ni sobrescribe datos: escribe el resultado en una pestaña nueva.
+  - Si falta una pestaña o una columna, muestra un mensaje claro que diga cuál falta, y no sigue.
+  - Al final muestra un mensaje con cuántas filas procesó.
+  Guarda el script en un commit.
+  ```
+
+  <Ojo>Responde sus preguntas con datos de tu trabajo real. Si te pregunta algo que no sabes, dile qué pasa hoy cuando eso ocurre.</Ojo>
+  <DeberiasVer>Un script en la subcarpeta, guardado en un commit, que escribe en una pestaña nueva y avisa cuando falta algo.</DeberiasVer>
+</Paso>
+
+</Camino>
 
 <Paso id="readme-para-otro" titulo="Pídele un README para alguien que nunca abrió Apps Script">
   Pide:

@@ -16,10 +16,10 @@ recorrido: tronco-comun
 orden: 2
 duracion_min: 30
 herramientas: [gemini]
-version: 2
+version: 3
 verificado: 2026-12-02      # verificado por Ger con la cuenta de trabajo
 antes_de_empezar:
-  - Puedo entrar a Gemini con mi cuenta de trabajo
+  - Tengo Gemini abierto con mi cuenta de trabajo, no la personal (lo revisaste en «La IA predice, no sabe»)
   - Tengo en mente una tarea real de mi semana (un correo, un resumen, una idea)
 entrega:
   instruccion: Sube una captura de tu documento con el antes, el después y tu plantilla.
@@ -39,22 +39,13 @@ materiales:
   - titulo: Plantilla de la fórmula de 5 partes
     tipo: plantilla
     url: /recursos/plantillas/formula-prompt.txt
-    para_que: La copias en el paso 3 y la guardas al final como tu plantilla.
+    para_que: La copias en el paso 2 y la guardas al final como tu plantilla.
 para_aprender_mas:
   - titulo: Cómo escribir instrucciones eficaces (guía oficial de Google)
     tipo: guia
     url: https://workspace.google.com/intl/es-419/resources/ai/writing-effective-prompts
     duracion_min: 10
 ---
-
-<Paso id="abrir-gemini" titulo="Abre Gemini con tu cuenta de trabajo">
-  Entra a gemini.google.com. Mira arriba a la derecha: tiene que aparecer tu cuenta de
-  trabajo, no una personal. Si ves tu cuenta personal, toca tu foto y cambia de cuenta.
-
-  {/* MEDIA pendiente: <Media src="/media/r1/abrir-gemini.mp4" descripcion="Gemini abierto, con el cursor señalando la foto de la cuenta de trabajo arriba a la derecha" /> */}
-  <Ojo>Con una cuenta personal tus conversaciones no tienen las protecciones de la cuenta de trabajo. Revisa la cuenta antes de escribir nada.</Ojo>
-  <DeberiasVer>Un cuadro para escribir en el centro y tu cuenta de trabajo arriba a la derecha.</DeberiasVer>
-</Paso>
 
 <Paso id="pedido-como-siempre" titulo="Pide algo como lo pedirías siempre">
   Escribe un pedido corto sobre tu tarea real, como lo harías normalmente. Por ejemplo:
@@ -113,7 +104,7 @@ para_aprender_mas:
 </Paso>
 
 <Paso id="plantilla" titulo="Guarda tu fórmula como plantilla">
-  Copia tu pedido del paso 3 al final del documento, debajo de un subtítulo que diga
+  Copia tu pedido del paso 2 al final del documento, debajo de un subtítulo que diga
   **Mi plantilla**. Reemplaza lo específico de esta tarea por espacios para llenar:
   [ROL], [CONTEXTO], [TAREA], [FORMATO], [LÍMITES].
 
